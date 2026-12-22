@@ -1,0 +1,34 @@
+{
+  "name": "checkpost",
+  "version": "0.1.0",
+  "description": "A gateway between an agent and its MCP tools: every tool call is allowed, held for a person, or denied by a policy file.",
+  "license": "MIT",
+  "author": "Jainam Patel",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "checkpost": "bin/checkpost.js" },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["bin", "dist", "config", "docs/POLICY.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval": "tsx evals/run.ts",
+    "eval:bugs": "tsx evals/bugs.ts",
+    "bench": "tsx evals/bench.ts",
+    "checkpost": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}
