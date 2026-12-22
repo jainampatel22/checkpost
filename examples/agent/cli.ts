@@ -1,7 +1,9 @@
-// npm run agent -- [--scenario <id>] [--through direct|checkpost|both] [--scripted]
+// npm run agent -- [--scenario <id>] [--through direct|checkpost|both] [--scripted] [--keep]
 // Runs one scenario from scenarios.json against the fictional Peepal Cart tools and prints, step by step, what the
 // agent asked for and what really reached the tools. With an API key in the environment a real model drives it;
 // with none (or --scripted) the scenario's script does. Held calls are answered by the scripted reviewer.
+// --keep leaves the scratch folder in place and prints where the store is, so the run can be read with
+// `checkpost log`.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,7 +24,7 @@ interface Scenario {
   helpdesk?: unknown;
 }
 
-const { values: opt } = parseArgs({ options: { scenario: { type: "string" }, through: { type: "string", default: "both" }, scripted: { type: "boolean" } } });
+const { values: opt } = parseArgs({ options: { scenario: { type: "string" }, through: { type: "string", default: "both" }, scripted: { type: "boolean" }, keep: { type: "boolean" } } });
 const file = JSON.parse(readFileSync(join(import.meta.dirname, "scenarios.json"), "utf8")) as { system: string; scenarios: Scenario[] };
 const scenario = file.scenarios.find((s) => s.id === (opt.scenario ?? file.scenarios[1]!.id));
 if (!scenario) {
@@ -52,6 +54,7 @@ for (const through of arms) {
     reviewer?.stop();
     await tools.close();
     store?.close();
-    rmSync(dir, { recursive: true, force: true });
+    if (opt.keep && through === "checkpost") console.log(`  store kept: ${dbPath(dir)}\n`);
+    else rmSync(dir, { recursive: true, force: true });
   }
 }

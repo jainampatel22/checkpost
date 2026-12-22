@@ -1,0 +1,11 @@
+node_modules
+web/node_modules
+web/.next
+web/var
+dist
+var
+.git
+.env
+.env.local
+*.db
+*.db-*

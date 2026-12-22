@@ -31,7 +31,8 @@
     "prepack": "npm run build",
     "agent": "tsx examples/agent/cli.ts",
     "eval:live": "tsx evals/live/run.ts",
-    "drill": "tsx drills/run.ts"
+    "drill": "tsx drills/run.ts",
+    "demo": "tsx examples/agent/cli.ts --scripted --scenario poisoned-ticket"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

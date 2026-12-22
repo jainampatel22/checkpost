@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "peepal-cart": {
+      "command": "node",
+      "args": [
+        "/opt/checkpost/bin/checkpost.js",
+        "--agent", "support-bot",
+        "--policy", "/etc/checkpost/checkpost.yaml",
+        "--db", "/data/checkpost.db",
+        "--lock", "/etc/checkpost/checkpost.lock.json",
+        "--",
+        "node", "/opt/peepal/server.js"
+      ]
+    }
+  }
+}

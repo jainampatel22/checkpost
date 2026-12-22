@@ -1,0 +1,36 @@
+# Reference deployment for checkpost. NOT verified with Docker (no daemon on the machine this was written on).
+#
+#   docker compose up dashboard                      approvals page and audit views on http://127.0.0.1:3501
+#   docker compose run --rm checkpost approvals      the CLI against the same store
+#   docker compose run --rm checkpost verify
+#
+# The gateway itself does not appear as a long-running service: it is a child process of the agent's MCP client and
+# belongs in the agent's own container, with this volume mounted. See deploy/README.md.
+services:
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    ports:
+      - "127.0.0.1:3501:3501"        # the approvals page can approve refunds: keep it off the public interface
+    environment:
+      CHECKPOST_DB: /data/checkpost.db
+      CHECKPOST_POLICY: /etc/checkpost/checkpost.yaml
+    volumes:
+      - checkpost-data:/data
+      - ./config/peepal-cart.yaml:/etc/checkpost/checkpost.yaml:ro
+    restart: unless-stopped
+
+  checkpost:
+    build:
+      context: .
+      target: gateway
+    profiles: ["cli"]                 # only runs when asked: docker compose run --rm checkpost <command>
+    environment:
+      CHECKPOST_DB: /data/checkpost.db
+    volumes:
+      - checkpost-data:/data
+      - ./config/peepal-cart.yaml:/etc/checkpost/checkpost.yaml:ro
+
+volumes:
+  checkpost-data:                     # one SQLite file. A local volume on one host; not a network share.
