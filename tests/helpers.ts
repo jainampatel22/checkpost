@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { stringify } from "yaml";
+import { parse, stringify } from "yaml";
 import { Store } from "../src/index.ts";
 
 export const ROOT = resolve(import.meta.dirname, "..");
@@ -14,6 +14,13 @@ export const NODE = process.execPath;
 export const TS = ["--import", "tsx"];
 export const PEEPAL_SERVER = [NODE, ...TS, join(ROOT, "examples/peepal-cart-server.ts")];
 export const ECHO_SERVER = [NODE, ...TS, join(ROOT, "examples/echo-server.ts")];
+
+export const PEEPAL_POLICY = join(ROOT, "config/peepal-cart.yaml");
+
+/** A shipped policy file as a plain object with some top-level keys replaced. */
+export function policyFrom(path: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return { ...parse(readFileSync(path, "utf8")), ...overrides };
+}
 
 export interface Stack {
   client: Client;
@@ -71,7 +78,9 @@ export async function startStack(o: StackOptions): Promise<Stack> {
     executed: () => (existsSync(callLog) ? readFileSync(callLog, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []),
     text: (result) => ((result as { content: { text: string }[] }).content ?? []).map((c) => c.text).join("\n"),
     close: async () => {
-      store.close();
+      try {
+        store.close();
+      } catch {} // a test may have closed it already
       await client.close(); // closes stdin of checkpost, which stops the tool server and exits
       rmSync(dir, { recursive: true, force: true });
     },
