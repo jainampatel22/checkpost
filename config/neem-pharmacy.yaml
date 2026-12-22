@@ -1,0 +1,72 @@
+# Policy for "Neem Pharmacy", a second FICTIONAL customer. It runs the same order tools as Peepal Cart with very
+# different rules, to show that everything that differs per customer lives in this file and not in the code:
+# no automatic refunds at all, no SQL for anyone, tighter caps, more redaction, and its own approval window.
+version: 1
+customer: neem-pharmacy
+mode: enforce
+
+limits:
+  max_steps: 8
+  max_repeat: 1
+  max_spend: 0.10
+
+approval:
+  timeout_s: 300
+
+agents:
+  care-desk:
+    tools: ["get_order", "get_customer", "create_refund", "update_address", "send_email"]
+  stock-reader:
+    tools: ["get_order", "search_*"]
+
+tools:
+  get_order:
+    effect: read
+  search_orders:
+    effect: read
+  get_customer:
+    effect: read
+    rules:
+      - when: { field: customer_id, op: not_starts_with, value: "C-" }
+        then: deny
+        reason: Customer ids start with C-
+
+  create_refund:
+    effect: irreversible     # every refund waits for a pharmacist, whatever the amount
+    rules:
+      - when: { field: amount, op: gt, value: 3000 }
+        then: deny
+        reason: Refunds above 3,000 go through the finance desk, not the bot
+
+  update_address:
+    effect: write
+    rules:
+      - when: { field: city, op: not_in, value: ["Pune", "Kochi", "Ahmedabad"], optional: true }
+        then: hold
+        reason: We only deliver medicines in three cities
+
+  send_email:
+    effect: write
+    cost: 0.05
+    rules:
+      - when: { field: to, op: not_ends_with, value: "@neempharmacy.example" }
+        then: deny
+        reason: The bot never mails outside the company
+      - when: { field: subject, op: contains, value: "prescription" }
+        then: hold
+        reason: Anything about a prescription is read by a pharmacist first
+
+budgets:
+  - name: refunds-per-run
+    tool: create_refund
+    field: amount
+    max: 3000
+    per: run
+
+redact:
+  - name: card
+    pattern: '\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b'
+  - name: phone
+    pattern: '\+91[ -]?\d{5}[ -]?\d{5}\b'
+  - name: email
+    pattern: '[\w.+-]+@mail\.example'
