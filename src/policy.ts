@@ -56,6 +56,16 @@ function regexProblem(source: string, flags: string): string | null {
   }
 }
 
+/** An IANA name the runtime can turn into a calendar day. */
+function knownTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const conditionSchema = z
   .strictObject({
     field: z.string().min(1),
@@ -93,6 +103,8 @@ const policySchema = z.strictObject({
     })
     .default({}),
   approval: z.strictObject({ timeout_s: z.number().positive() }).default({ timeout_s: 120 }),
+  // the calendar day of a `per: day` budget is the day in this zone
+  timezone: z.string().refine(knownTimeZone, "not a time zone this runtime knows (use an IANA name such as Asia/Kolkata)").default("UTC"),
   agents: z.record(z.string().min(1), z.strictObject({ tools: z.array(z.string().min(1)) })),
   tools: z.record(z.string().min(1), toolSchema),
   budgets: z

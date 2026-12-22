@@ -106,7 +106,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       io.out(`agent ${name}: ${tools.join(", ") || "(no tools)"}`);
     }
     for (const [name, tool] of Object.entries(policy.tools)) io.out(`tool ${name}: ${tool.effect}, ${tool.rules.length} rule(s), cost ${tool.cost}`);
-    for (const b of policy.budgets) io.out(`budget ${b.name}: ${b.tool}.${b.field} at most ${b.max} per ${b.per}`);
+    for (const b of policy.budgets) io.out(`budget ${b.name}: ${b.tool}.${b.field} at most ${b.max} per ${b.per}${b.per === "day" ? ` (the day in ${policy.timezone})` : ""}`);
     io.out(`redact: ${policy.redact.map((r) => r.name).join(", ") || "(nothing)"}`);
     for (const w of warnings) io.out(`warning: ${w.path}: ${w.message}`);
     return 0;

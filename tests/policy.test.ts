@@ -39,6 +39,13 @@ describe("policy shape", () => {
     expect(parsePolicy({ ...base(), limits: { max_steps: 1, max_repeat: 1, max_spend: 0 }, agents: { idle: { tools: [] } } }).ok).toBe(true);
   });
 
+  test("timezone is optional, defaults to UTC, and takes an IANA name", () => {
+    const plain = parsePolicy(base());
+    expect(plain.ok && plain.policy.timezone).toBe("UTC");
+    const india = parsePolicy({ ...base(), timezone: "Asia/Kolkata" });
+    expect(india.ok && india.policy.timezone).toBe("Asia/Kolkata");
+  });
+
   test("both shipped customer policies are valid", () => {
     expect(loadPolicyFile(join(ROOT, "config/peepal-cart.yaml")).policy.customer).toBe("peepal-cart");
     expect(loadPolicyFile(join(ROOT, "config/neem-pharmacy.yaml")).policy.customer).toBe("neem-pharmacy");
@@ -58,6 +65,8 @@ describe("policy shape", () => {
     ["negative max_spend", { ...base(), limits: { max_spend: -1 } }, "limits.max_spend"],
     ["a regex that only compiles without the u flag", { ...base(), tools: { x: { effect: "read", rules: [{ when: { field: "a", op: "matches", value: "\\@evil" }, then: "deny" }] } } }, "tools.x.rules[0].when[0].value"],
     ["zero approval timeout", { ...base(), approval: { timeout_s: 0 } }, "approval.timeout_s"],
+    ["a time zone the runtime does not know", { ...base(), timezone: "Mars/Olympus_Mons" }, "timezone"],
+    ["a time zone that is not text", { ...base(), timezone: 5.5 }, "timezone"],
     ["agent tools not a list", { ...base(), agents: { bot: { tools: "get_*" } } }, "agents.bot.tools"],
     ["unknown op", { ...base(), tools: { x: { effect: "read", rules: [{ when: { field: "a", op: "like", value: "b" }, then: "deny" }] } } }, "tools.x.rules[0].when[0].op"],
     ["unknown then", { ...base(), tools: { x: { effect: "read", rules: [{ when: { field: "a", op: "eq", value: "b" }, then: "block" }] } } }, "tools.x.rules[0].then"],

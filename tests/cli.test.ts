@@ -42,6 +42,7 @@ describe("check", () => {
     expect(r.out).toContain("is valid.");
     expect(r.out).toContain("agent ops-analyst: get_order, search_orders, get_customer, run_query");
     expect(r.out).toContain("budget refunds-per-day: create_refund.amount at most 5000 per day");
+    expect(r.out).toContain("per day (the day in UTC)");
   });
 
   test("an invalid policy exits 1 and lists every problem with its path", async () => {

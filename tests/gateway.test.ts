@@ -1,6 +1,6 @@
 // The gateway with a plain function standing in for the real tool, so every failure can be staged.
 // The rule in all of them: when something the gateway depends on breaks, the call does not go through.
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Gateway, Store, makeRedactor, type Call, type GatewayOptions, type Policy, type ToolResult } from "../src/index.ts";
 import { shop } from "./policies.ts";
 
@@ -123,6 +123,34 @@ describe("budgets are checked again when a person approves", () => {
     store.decideApproval(b!.id, { approve: true });
     expect(text(await second)).toMatch(/was approved, but it can no longer go through: Budget "refunds-per-day" has used 3000 of 5000 per day; this call adds 2500 \(reason: budget\)/);
     expect(sent).toEqual([refund(3000)]);
+  });
+
+  test("a per-day budget is booked against the day in the policy's time zone", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-03-10T20:00:00Z") }); // 01:30 on the 11th in India
+    try {
+      await gateway(shop({ timezone: "Asia/Kolkata" })).call(refund(400));
+      expect(store.dayUsage("2026-03-11")).toEqual({ "refunds-per-day": 400 });
+      expect(store.dayUsage("2026-03-10")).toEqual({});
+      await gateway(shop()).call(refund(300)); // no timezone in the policy: UTC
+      expect(store.dayUsage("2026-03-10")).toEqual({ "refunds-per-day": 300 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a day's budget does not carry into the next day in the policy's time zone", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-03-10T18:00:00Z") }); // 23:30 on the 10th in India
+    try {
+      const p = shop({ timezone: "Asia/Kolkata", budgets: [{ name: "refunds-per-day", tool: "create_refund", field: "amount", max: 500, per: "day" }] });
+      const g = gateway(p);
+      expect((await g.call(refund(400))).isError).toBeUndefined();
+      expect(text(await g.call(refund(200)))).toMatch(/reason: budget/); // 400 + 200 on the same Indian day
+      vi.setSystemTime(new Date("2026-03-10T19:00:00Z")); // 00:30 on the 11th in India, still the 10th in UTC
+      expect((await g.call(refund(200))).isError).toBeUndefined();
+      expect(sent).toEqual([refund(400), refund(200)]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("a per-day budget is shared with other runs on the same store", async () => {
