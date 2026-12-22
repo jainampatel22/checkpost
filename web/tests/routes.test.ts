@@ -64,8 +64,8 @@ describe("demo store", () => {
   });
 
   it("will not wipe a store it is attached to", () => {
-    expect(settings({ CHECKPOST_DB: "/somewhere/real.db" } as NodeJS.ProcessEnv).demo).toBe(false);
-    expect(settings({} as NodeJS.ProcessEnv).demo).toBe(true);
+    expect(settings({ CHECKPOST_DB: "/somewhere/real.db" }).demo).toBe(false);
+    expect(settings({}).demo).toBe(true);
   });
 });
 

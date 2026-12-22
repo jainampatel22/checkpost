@@ -117,8 +117,13 @@ export function runDetail(rt: Runtime, id: string): RunDetail | null {
 
 /** A rule as one readable line: `amount lte 500, then allow`. */
 export function ruleText(rule: { when: { field: string; op: string; value?: unknown; optional?: boolean }[]; then: string }): string {
-  const when = rule.when.map((c) => `${c.field} ${c.op} ${JSON.stringify(c.value)}${c.optional ? " (optional)" : ""}`).join(" and ");
-  return `${when}, then ${rule.then}`;
+  return `${whenText(rule.when)}, then ${rule.then}`;
+}
+
+/** The conditions of a rule as text. Strings are shown as written in the policy, so a regex keeps its single backslashes. */
+export function whenText(when: { field: string; op: string; value?: unknown; optional?: boolean }[]): string {
+  const value = (v: unknown) => (typeof v === "string" ? `"${v}"` : JSON.stringify(v));
+  return when.map((c) => `${c.field} ${c.op} ${value(c.value)}${c.optional ? " (optional)" : ""}`).join(" and ");
 }
 
 export interface ApprovalView {

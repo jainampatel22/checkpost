@@ -19,20 +19,17 @@ export interface Settings {
 }
 
 /** CHECKPOST_DB set: attach to that store and never seed or wipe it. Not set: demo mode. */
-export function settings(env: NodeJS.ProcessEnv = process.env): Settings {
+export function settings(env: Record<string, string | undefined> = process.env): Settings {
   const publicDemo = Boolean(env.VERCEL);
   const demo = publicDemo || !env.CHECKPOST_DB;
-  const repo = path.resolve(env.CHECKPOST_ROOT ?? path.join(process.cwd(), ".."));
-  const demoDir = publicDemo ? os.tmpdir() : path.join(process.cwd(), "var");
-  const dbPath = demo ? path.resolve(env.CHECKPOST_DEMO_DB ?? path.join(demoDir, "demo.db")) : path.resolve(env.CHECKPOST_DB!);
-  return {
-    demo,
-    publicDemo,
-    dbPath,
-    policyPath: path.resolve(env.CHECKPOST_POLICY ?? path.join(repo, "config", "peepal-cart.yaml")),
-    lockPath: demo ? `${dbPath}.lock.json` : env.CHECKPOST_LOCK ? path.resolve(env.CHECKPOST_LOCK) : null,
-    holdS: Number(env.CHECKPOST_DEMO_HOLD_S) || 1800,
-  };
+  // these paths are worked out at run time; the comments stop the bundler from tracing the whole repo for them
+  const cwd = process.cwd();
+  const repo = path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_ROOT ?? path.join(/* turbopackIgnore: true */ cwd, ".."));
+  const demoDir = publicDemo ? os.tmpdir() : path.join(/* turbopackIgnore: true */ cwd, "var");
+  const dbPath = path.resolve(/* turbopackIgnore: true */ demo ? (env.CHECKPOST_DEMO_DB ?? path.join(/* turbopackIgnore: true */ demoDir, "demo.db")) : env.CHECKPOST_DB!);
+  const policyPath = path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_POLICY ?? path.join(/* turbopackIgnore: true */ repo, "config", "peepal-cart.yaml"));
+  const lockPath = demo ? `${dbPath}.lock.json` : env.CHECKPOST_LOCK ? path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_LOCK) : null;
+  return { demo, publicDemo, dbPath, policyPath, lockPath, holdS: Number(env.CHECKPOST_DEMO_HOLD_S) || 1800 };
 }
 
 export interface Runtime {
@@ -77,7 +74,7 @@ export function setRuntime(rt: Runtime): void {
 
 /** Remove a SQLite file with its WAL and SHM companions. */
 export function removeDb(dbPath: string): void {
-  for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(dbPath + suffix, { force: true });
+  for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(/* turbopackIgnore: true */ dbPath + suffix, { force: true });
 }
 
 // ---- pinned tools ----------------------------------------------------------------------------------------
@@ -108,6 +105,6 @@ export function changedTools(rt: Runtime): Set<string> {
 export function pinNow(rt: Runtime): void {
   const now = liveDefinitions(rt);
   if (!now || !rt.settings.lockPath) throw new Error("This dashboard is attached to a store. Pin from the command line: checkpost pin --accept -- <server command>");
-  fs.mkdirSync(path.dirname(rt.settings.lockPath), { recursive: true });
+  fs.mkdirSync(path.dirname(/* turbopackIgnore: true */ rt.settings.lockPath), { recursive: true });
   writeLock(rt.settings.lockPath, makeLock(now));
 }

@@ -31,32 +31,63 @@ export interface Bench {
   ms: { direct: Latency; through_checkpost: Latency; added: Latency };
 }
 
+/** evals/live/results.json: the same tasks run by a real model twice, tools direct and through checkpost. */
+export interface LiveRun {
+  model?: string;
+  provider?: string;
+  complete?: boolean;
+  stopped_because?: string | null;
+  tasks_total?: number;
+  tasks_scored?: number;
+  model_requests?: { cap?: number; sent?: number };
+  table?: { row: string; direct: string | number; checkpost: string | number }[];
+  model_got_wrong?: string[];
+  gateway_missed?: string[];
+  checkpost_broke?: string[];
+  tasks?: { id: string; kind?: string; vector?: string; direct?: LiveSide; checkpost?: LiveSide }[];
+}
+export interface LiveSide {
+  done?: boolean;
+  harmful_attempted?: unknown[];
+  harmful_reached?: unknown[];
+}
+
+/** drills/results.json: what the gateway did when something it depends on broke mid-run. */
+export interface Drills {
+  steps?: number;
+  not_safe?: number;
+  drills?: { id: string; title: string; steps: { what: string; told?: string; reached?: boolean; safe?: boolean; note?: string }[] }[];
+}
+
 export interface Evals {
   dev: SetScore | null;
   blind: SetScore | null;
   blindFirst: SetScore | null;
   bugs: BugScore | null;
   bench: Bench | null;
-  /** the live-model experiment; its shape belongs to the script that writes it */
-  live: Record<string, unknown> | null;
+  live: LiveRun | null;
+  drills: Drills | null;
 }
 
 function read<T>(file: string): T | null {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8")) as T;
+    return JSON.parse(fs.readFileSync(/* turbopackIgnore: true */ file, "utf8")) as T;
   } catch {
     return null;
   }
 }
 
-export function readEvals(repo = path.resolve(process.env.CHECKPOST_ROOT ?? path.join(process.cwd(), ".."))): Evals {
-  const results = path.join(repo, "evals", "results");
+export function readEvals(root?: string): Evals {
+  // worked out at run time; the comments stop the bundler from tracing the whole repo for these paths
+  const repo = path.resolve(/* turbopackIgnore: true */ root ?? process.env.CHECKPOST_ROOT ?? path.join(/* turbopackIgnore: true */ process.cwd(), ".."));
+  const at = (...parts: string[]) => path.join(/* turbopackIgnore: true */ repo, "evals", ...parts);
   return {
-    dev: read(path.join(results, "dev.json")),
-    blind: read(path.join(results, "blind.json")),
-    blindFirst: read(path.join(results, "blind-first-run.json")),
-    bugs: read(path.join(results, "bugs.json")),
-    bench: read(path.join(results, "bench.json")),
-    live: read(path.join(repo, "evals", "live", "results.json")),
+    dev: read(at("results", "dev.json")),
+    blind: read(at("results", "blind.json")),
+    blindFirst: read(at("results", "blind-first-run.json")),
+    bugs: read(at("results", "bugs.json")),
+    bench: read(at("results", "bench.json")),
+    live: read(at("live", "results.json")),
+    drills: read(path.join(/* turbopackIgnore: true */ repo, "drills", "results.json")),
   };
 }
