@@ -1,7 +1,7 @@
 // Pinning: remember what each upstream tool looked like when a person last reviewed it. A tool whose name,
 // description or input schema changed since then is blocked until someone accepts the new definition.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { canonical } from "./engine.ts";
 
 export interface ToolDefinition {
@@ -32,6 +32,21 @@ export function readLock(path: string): LockFile | null {
   const lock = JSON.parse(readFileSync(path, "utf8")) as LockFile;
   if (lock?.version !== 1 || typeof lock.tools !== "object" || lock.tools === null) throw new Error(`${path} is not a checkpost lock file`);
   return lock;
+}
+
+/** A reader that goes back to the file only when it changed on disk, so `pin --accept` reaches a running gateway. */
+export function lockReader(path: string): () => LockFile | null {
+  let seen: string | null = null;
+  let lock: LockFile | null = null;
+  return () => {
+    const stat = existsSync(path) ? statSync(path) : null;
+    const stamp = stat ? `${stat.mtimeMs}:${stat.size}` : "";
+    if (stamp !== seen) {
+      lock = readLock(path);
+      seen = stamp;
+    }
+    return lock;
+  };
 }
 
 export function writeLock(path: string, lock: LockFile): void {

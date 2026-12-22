@@ -8,7 +8,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { CallToolRequestSchema, CallToolResultSchema, ErrorCode, ListToolsRequestSchema, McpError, ResultSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import { Gateway, type ToolResult } from "./gateway.ts";
-import { compareWithLock, type LockFile } from "./pin.ts";
+import { toolHash, type LockFile } from "./pin.ts";
 import { has, patternMatches, type Policy } from "./policy.ts";
 import type { Store } from "./store.ts";
 
@@ -31,8 +31,8 @@ export interface ProxyOptions {
   agent: string;
   store: Store;
   upstream: UpstreamCommand;
-  /** pinned tool definitions; null or missing turns pinning off */
-  lock?: LockFile | null;
+  /** pinned tool definitions, or a function that returns the current ones; null or missing turns pinning off */
+  lock?: LockFile | null | (() => LockFile | null);
   /** how often a held call asks the store for the person's answer (ms) */
   pollMs?: number;
   /** where log lines go (stderr in the CLI). Never stdout. */
@@ -67,11 +67,20 @@ export async function listAllTools(client: Client): Promise<Tool[]> {
 }
 
 export async function startProxy(options: ProxyOptions): Promise<Proxy> {
+  const upstream = await connectUpstream(options.upstream);
+  try {
+    return await wire(options, upstream);
+  } catch (e) {
+    await upstream.close().catch(() => {}); // never leave the tool server running behind a gateway that did not start
+    throw e;
+  }
+}
+
+/** Everything after the tool server is up: the run, the tool list, the handlers, the agent side. */
+async function wire(options: ProxyOptions, upstream: Client): Promise<Proxy> {
   const { policy, agent, store } = options;
   const log = options.log ?? (() => {});
   const shadow = policy.mode === "shadow";
-
-  const upstream = await connectUpstream(options.upstream);
   let alive = true;
   let closing: Promise<void> | null = null;
   upstream.onclose = () => {
@@ -80,19 +89,26 @@ export async function startProxy(options: ProxyOptions): Promise<Proxy> {
   };
   const runId = store.startRun({ agent, customer: policy.customer, mode: policy.mode });
   if (!has(policy.agents, agent)) log(`warning: agent "${agent}" is not in the policy, so every call is denied`);
-  if (!options.lock) log("warning: no lock file, so tool definitions are not pinned (run `checkpost pin`)");
+  const currentLock = typeof options.lock === "function" ? options.lock : () => (options.lock as LockFile | null | undefined) ?? null;
+  if (!currentLock()) log("warning: no lock file, so tool definitions are not pinned (run `checkpost pin`)");
+
+  // The definitions the server offered last time we asked, by hash. A tool is "changed" when the lock has a
+  // different hash for it, or has never seen it. The lock is read fresh, so `pin --accept` works without a restart.
+  let offered = new Map<string, string>();
+  const isChanged = (tool: string): boolean => {
+    const lock = currentLock();
+    return lock !== null && offered.has(tool) && lock.tools[tool] !== offered.get(tool);
+  };
 
   // What upstream offers right now, and which of it this agent may see.
-  let changed = new Set<string>();
   let lastHidden = "";
   const visibleTools = async (): Promise<Tool[]> => {
     const all = await listAllTools(upstream);
-    const diff = options.lock ? compareWithLock(options.lock, all) : { changed: [], added: [] };
-    changed = new Set([...diff.changed, ...diff.added]);
+    offered = new Map(all.map((t) => [t.name, toolHash(t)]));
     const hidden = {
       not_in_policy: all.filter((t) => !has(policy.tools, t.name)).map((t) => t.name),
       not_allowed: all.filter((t) => has(policy.tools, t.name) && !allowed(policy, agent, t.name)).map((t) => t.name),
-      changed_since_pin: [...changed],
+      changed_since_pin: all.filter((t) => isChanged(t.name)).map((t) => t.name),
     };
     if (JSON.stringify(hidden) !== lastHidden) {
       lastHidden = JSON.stringify(hidden);
@@ -100,14 +116,14 @@ export async function startProxy(options: ProxyOptions): Promise<Proxy> {
       for (const [why, names] of Object.entries(hidden)) if (names.length) log(`${shadow ? "would hide" : "hidden"} (${why}): ${names.join(", ")}`);
     }
     if (shadow) return all; // shadow mode blocks nothing, so it hides nothing
-    return all.filter((t) => has(policy.tools, t.name) && allowed(policy, agent, t.name) && !changed.has(t.name));
+    return all.filter((t) => has(policy.tools, t.name) && allowed(policy, agent, t.name) && !isChanged(t.name));
   };
   await visibleTools();
 
   const gateway = new Gateway({
     policy, agent, store, runId, log,
     pollMs: options.pollMs,
-    toolChanged: (tool) => changed.has(tool),
+    toolChanged: isChanged,
     upstreamAlive: () => alive,
     forward: (call, ctx) =>
       upstream.callTool({ name: call.tool, arguments: call.args }, CallToolResultSchema, {

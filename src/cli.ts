@@ -2,7 +2,7 @@
 // called from a test. Only bin.ts touches the real process.
 import { parseArgs } from "node:util";
 import { decide, newRunState } from "./engine.ts";
-import { compareWithLock, makeLock, readLock, writeLock } from "./pin.ts";
+import { compareWithLock, lockReader, makeLock, readLock, writeLock } from "./pin.ts";
 import { PolicyError, loadPolicyFile, patternMatches, type Policy } from "./policy.ts";
 import { connectUpstream, listAllTools, startProxy } from "./proxy.ts";
 import { makeRedactor } from "./redact.ts";
@@ -78,18 +78,22 @@ export async function main(argv: string[], io: Io): Promise<number> {
     const agent = need(opt.agent, "--agent is required");
     const { policy, warnings } = loadPolicyFile(need(opt.policy, "--policy is required"));
     for (const w of warnings) io.err(`[checkpost] warning: ${w.path}: ${w.message}`);
+    const lock = lockReader(lockPath);
+    lock(); // a lock file that cannot be read stops us here, before anything is started
     const store = openStore(policy);
-    const proxy = await startProxy({
-      policy, agent, store,
-      upstream: { command: upstream[0]!, args: upstream.slice(1) },
-      lock: readLock(lockPath),
-      pollMs: Number(io.env.CHECKPOST_POLL_MS) || undefined,
-      log: (line) => io.err(`[checkpost] ${line}`),
-    });
-    await io.untilStopped?.();
-    await proxy.close();
-    store.close();
-    return 0;
+    try {
+      const proxy = await startProxy({
+        policy, agent, store, lock,
+        upstream: { command: upstream[0]!, args: upstream.slice(1) },
+        pollMs: Number(io.env.CHECKPOST_POLL_MS) || undefined,
+        log: (line) => io.err(`[checkpost] ${line}`),
+      });
+      await io.untilStopped?.();
+      await proxy.close();
+      return 0;
+    } finally {
+      store.close();
+    }
   }
 
   function check(path: string): number {

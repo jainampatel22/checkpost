@@ -58,7 +58,11 @@ export class Gateway {
     try {
       this.loadDayBudgets();
       verdict = decide(policy, agent, this.state, call, this.o.toolChanged?.(call.tool) ?? false);
-      this.state = afterAttempt(this.state, call);
+    } catch (e) {
+      return this.failClosed(call, `it could not check the call (${message(e)})`);
+    }
+    this.state = afterAttempt(this.state, call);
+    try {
       const status: CallStatus = !shadow && verdict.decision === "deny" ? "blocked" : "decided";
       callId = store.recordCall({ runId, step: this.state.steps, tool: call.tool, args: call.args, verdict, status });
     } catch (e) {

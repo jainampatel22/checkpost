@@ -21,7 +21,7 @@ export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, RunRow } from ".
 export { GENESIS, entryHash, verifyEntries } from "./audit.ts";
 export type { AuditEntry, ChainReport } from "./audit.ts";
 
-export { compareWithLock, makeLock, readLock, toolHash, writeLock } from "./pin.ts";
+export { compareWithLock, lockReader, makeLock, readLock, toolHash, writeLock } from "./pin.ts";
 export type { LockFile, ToolDefinition } from "./pin.ts";
 
 export { Gateway } from "./gateway.ts";
