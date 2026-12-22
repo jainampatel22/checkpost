@@ -1,0 +1,210 @@
+// The command line. `main` takes its arguments, environment and output streams as parameters, so it can be
+// called from a test. Only bin.ts touches the real process.
+import { parseArgs } from "node:util";
+import { decide, newRunState } from "./engine.ts";
+import { compareWithLock, makeLock, readLock, writeLock } from "./pin.ts";
+import { PolicyError, loadPolicyFile, patternMatches, type Policy } from "./policy.ts";
+import { connectUpstream, listAllTools, startProxy } from "./proxy.ts";
+import { makeRedactor } from "./redact.ts";
+import { Store } from "./store.ts";
+
+export interface Io {
+  out: (line: string) => void;
+  err: (line: string) => void;
+  env: Record<string, string | undefined>;
+  /** resolves when the proxy should stop (the agent disconnected, or a signal arrived) */
+  untilStopped?: () => Promise<void>;
+}
+
+const USAGE = `checkpost: a gateway between an agent and its MCP tools
+
+  checkpost --agent <name> --policy <file> [--lock <file>] -- <command that starts a stdio MCP server>
+  checkpost check <policy>                      validate a policy and print a summary
+  checkpost pin [--accept] -- <command>         write checkpost.lock.json from the server's tool definitions
+  checkpost approvals                           list held calls waiting for a person
+  checkpost approve <id> [--edit '<json>'] [--by <name>] [--note <text>]
+  checkpost reject <id> [--by <name>] [--note <text>]
+  checkpost log [--run <id>]                    list runs, or replay one run step by step
+  checkpost verify                              check the audit log's hash chain
+  checkpost explain --policy <file> --agent <a> --tool <t> [--args '<json>'] [--changed]
+
+  --db <file> or CHECKPOST_DB sets the store (default ./var/checkpost.db). --lock defaults to ./checkpost.lock.json.`;
+
+const OPTIONS = {
+  agent: { type: "string" }, policy: { type: "string" }, lock: { type: "string" }, db: { type: "string" },
+  accept: { type: "boolean" }, edit: { type: "string" }, by: { type: "string" }, note: { type: "string" },
+  run: { type: "string" }, tool: { type: "string" }, args: { type: "string" }, changed: { type: "boolean" },
+  help: { type: "boolean", short: "h" },
+} as const;
+
+/** Run one command. Returns the exit code. */
+export async function main(argv: string[], io: Io): Promise<number> {
+  const split = argv.indexOf("--");
+  const upstream = split === -1 ? [] : argv.slice(split + 1);
+  let parsed;
+  try {
+    parsed = parseArgs({ args: split === -1 ? argv : argv.slice(0, split), options: OPTIONS, allowPositionals: true });
+  } catch (e) {
+    io.err(`${(e as Error).message}\n\n${USAGE}`);
+    return 2;
+  }
+  const { values: opt, positionals } = parsed;
+  const [command, ...rest] = positionals;
+  const openStore = (policy?: Policy) => new Store(opt.db ?? io.env.CHECKPOST_DB ?? "./var/checkpost.db", makeRedactor(policy?.redact ?? []));
+  const lockPath = opt.lock ?? "./checkpost.lock.json";
+
+  try {
+    if (opt.help || (!command && upstream.length === 0)) return io.out(USAGE), 0;
+    switch (command) {
+      case undefined: return await runProxy();
+      case "check": return check(need(rest[0], "check needs a policy file"));
+      case "pin": return await pin();
+      case "approvals": return approvals();
+      case "approve": return answer(true);
+      case "reject": return answer(false);
+      case "log": return replay();
+      case "verify": return verify();
+      case "explain": return explain();
+      default:
+        io.err(`unknown command "${command}"\n\n${USAGE}`);
+        return 2;
+    }
+  } catch (e) {
+    io.err(e instanceof PolicyError ? e.message : `checkpost: ${(e as Error).message}`);
+    return 1;
+  }
+
+  async function runProxy(): Promise<number> {
+    const agent = need(opt.agent, "--agent is required");
+    const { policy, warnings } = loadPolicyFile(need(opt.policy, "--policy is required"));
+    for (const w of warnings) io.err(`[checkpost] warning: ${w.path}: ${w.message}`);
+    const store = openStore(policy);
+    const proxy = await startProxy({
+      policy, agent, store,
+      upstream: { command: upstream[0]!, args: upstream.slice(1) },
+      lock: readLock(lockPath),
+      pollMs: Number(io.env.CHECKPOST_POLL_MS) || undefined,
+      log: (line) => io.err(`[checkpost] ${line}`),
+    });
+    await io.untilStopped?.();
+    await proxy.close();
+    store.close();
+    return 0;
+  }
+
+  function check(path: string): number {
+    const { policy, warnings } = loadPolicyFile(path);
+    io.out(`${path} is valid.`);
+    io.out(`customer ${policy.customer}, mode ${policy.mode}, approval timeout ${policy.approval.timeout_s}s`);
+    io.out(`limits: ${JSON.stringify(policy.limits)}`);
+    for (const [name, agent] of Object.entries(policy.agents)) {
+      const tools = Object.keys(policy.tools).filter((t) => agent.tools.some((p) => patternMatches(p, t)));
+      io.out(`agent ${name}: ${tools.join(", ") || "(no tools)"}`);
+    }
+    for (const [name, tool] of Object.entries(policy.tools)) io.out(`tool ${name}: ${tool.effect}, ${tool.rules.length} rule(s), cost ${tool.cost}`);
+    for (const b of policy.budgets) io.out(`budget ${b.name}: ${b.tool}.${b.field} at most ${b.max} per ${b.per}`);
+    io.out(`redact: ${policy.redact.map((r) => r.name).join(", ") || "(nothing)"}`);
+    for (const w of warnings) io.out(`warning: ${w.path}: ${w.message}`);
+    return 0;
+  }
+
+  async function pin(): Promise<number> {
+    if (upstream.length === 0) throw new Error("pin needs the server command after --");
+    const client = await connectUpstream({ command: upstream[0]!, args: upstream.slice(1) });
+    try {
+      const tools = await listAllTools(client);
+      const old = readLock(lockPath);
+      const diff = old ? compareWithLock(old, tools) : null;
+      if (diff && diff.changed.length + diff.added.length + diff.removed.length === 0) return io.out(`${lockPath} is up to date (${tools.length} tools).`), 0;
+      if (diff && !opt.accept) {
+        io.err(`Tool definitions differ from ${lockPath}:`);
+        for (const [what, names] of Object.entries(diff)) if (names.length) io.err(`  ${what}: ${names.join(", ")}`);
+        io.err("Review them, then run `checkpost pin --accept` to pin the new definitions.");
+        return 1;
+      }
+      writeLock(lockPath, makeLock(tools));
+      io.out(`Pinned ${tools.length} tools in ${lockPath}.`);
+      return 0;
+    } finally {
+      await client.close();
+    }
+  }
+
+  function approvals(): number {
+    const store = openStore();
+    store.expireStale();
+    const pending = store.listApprovals("pending");
+    if (pending.length === 0) io.out("Nothing is waiting for approval.");
+    for (const a of pending) io.out(`${a.id}  ${a.agent}  ${a.tool} ${JSON.stringify(a.args)}\n          why: ${a.detail}\n          expires ${a.expires_at}`);
+    store.close();
+    return 0;
+  }
+
+  function answer(approve: boolean): number {
+    const id = need(rest[0], `${approve ? "approve" : "reject"} needs an approval id`);
+    const edit = opt.edit === undefined ? undefined : (jsonObject(opt.edit, "--edit") as Record<string, unknown>);
+    const store = openStore();
+    try {
+      const row = store.decideApproval(id, { approve, by: opt.by ?? io.env.USER, note: opt.note, edit });
+      io.out(`${row.id} ${row.status}${edit ? " with edited arguments" : ""}. The gateway picks this up on its next poll.`);
+      return 0;
+    } finally {
+      store.close();
+    }
+  }
+
+  function replay(): number {
+    const store = openStore();
+    try {
+      if (!opt.run) {
+        for (const r of store.listRuns()) io.out(`${r.id}  ${r.started_at}  ${r.agent}  ${r.mode}  ${store.listCalls(r.id).length} call(s)${r.ended_at ? "" : "  (open)"}`);
+        return 0;
+      }
+      if (!store.getRun(opt.run)) throw new Error(`no run with id ${opt.run}`);
+      for (const e of store.listAudit(opt.run)) io.out(`${String(e.seq).padStart(5)}  ${e.ts}  ${e.kind.padEnd(18)} ${e.body}`);
+      const chain = store.verifyChain();
+      if (!chain.ok) io.err("warning: the audit chain is broken; run `checkpost verify`");
+      return chain.ok ? 0 : 1;
+    } finally {
+      store.close();
+    }
+  }
+
+  function verify(): number {
+    const store = openStore();
+    const report = store.verifyChain();
+    store.close();
+    if (report.ok) return io.out(`Audit chain is intact: ${report.entries} entries, head ${report.head}`), 0;
+    io.err(`Audit chain is BROKEN (${report.entries} entries):`);
+    for (const p of report.problems) io.err(`  entry ${p.seq}: ${p.problem}`);
+    return 1;
+  }
+
+  function explain(): number {
+    const { policy } = loadPolicyFile(need(opt.policy, "--policy is required"));
+    const call = { tool: need(opt.tool, "--tool is required"), args: jsonObject(opt.args ?? "{}", "--args") };
+    const v = decide(policy, need(opt.agent, "--agent is required"), newRunState(), call, opt.changed ?? false);
+    io.out(`${v.decision.toUpperCase()}  reason: ${v.reason}  (check ${v.check} of 14)`);
+    io.out(v.detail);
+    if (v.rule) io.out(`rule ${v.rule.index + 1} of ${call.tool}: then ${v.rule.then}`);
+    if (v.budget) io.out(`budget ${v.budget.name}: used ${v.budget.used}, this call ${v.budget.value}, max ${v.budget.max}`);
+    if (policy.mode === "shadow") io.out("The policy is in shadow mode: the call would be forwarded anyway.");
+    return 0;
+  }
+}
+
+function need<T>(value: T | undefined, message: string): T {
+  if (value === undefined || value === "") throw new Error(message);
+  return value;
+}
+
+function jsonObject(text: string, flag: string): Record<string, unknown> {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new Error(`${flag} is not valid JSON`);
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error(`${flag} must be a JSON object`);
+  return value as Record<string, unknown>;
+}
