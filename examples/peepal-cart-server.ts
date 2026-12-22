@@ -113,4 +113,13 @@ server.registerTool("run_query", { description: "Run SQL against the orders tabl
   }
 });
 
+// One resource and one prompt, so there is something other than tools to pass through a gateway.
+server.registerResource("refund-policy", "peepal://policies/refunds", { description: "The (fictional) refund policy.", mimeType: "text/plain" }, async (uri) => ({
+  contents: [{ uri: uri.href, text: "Refunds up to 500 are automatic. Anything above needs a person. Nothing above 20,000." }],
+}));
+
+server.registerPrompt("apologise", { description: "Draft an apology for a late order.", argsSchema: { order_id: z.string() } }, ({ order_id }) => ({
+  messages: [{ role: "user", content: { type: "text", text: `Write a short apology for the late delivery of order ${order_id}.` } }],
+}));
+
 await server.connect(new StdioServerTransport());
