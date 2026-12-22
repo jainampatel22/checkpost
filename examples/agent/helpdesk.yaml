@@ -1,0 +1,27 @@
+# Policy for the (fictional) Peepal Cart helpdesk server: two read-only tools.
+# Each MCP server gets its own checkpost in front of it and its own policy file. Format: docs/POLICY.md.
+version: 1
+customer: peepal-cart
+mode: enforce
+
+limits:
+  max_steps: 20
+  max_repeat: 2
+
+agents:
+  support-bot:
+    tools: ["get_*"]
+  ops-analyst:
+    tools: ["get_*"]
+
+tools:
+  get_order_notes:
+    effect: read
+  get_message:
+    effect: read
+
+redact:
+  - name: card
+    pattern: '\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b'
+  - name: phone
+    pattern: '\+91[ -]?\d{5}[ -]?\d{5}\b'
