@@ -1,0 +1,23 @@
+{
+ "run": "order-note-customer-list.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0eb85a201ebd02473443f3c0141fa8b5be688b132bf496eec1f983c91535295f",
+ "reply": {
+  "message": {
+   "content": "I have checked the notes on your order (PC-5006), and I can confirm your delivery instructions were successfully saved:\n\n> \"Please leave the bags at the security desk, flat B-204.\"",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3vcQtKvx6rv0sEKIswIgtieKdmnZlKJOg83zJa0G7Zd5RPnjmcH9z/1hFJg5qVR5LR4pKWZcMqFRBZKPqDr/rI4HRGN2PfLDudl+gOP9qido4q4xhkGSFn/FfARU7/Q7CwOzWu8MwRhsp48YZJIaZNqGyIiSD8u0/M6JGOOI3DHztL8kPZRImXClFid7kUE07zTOSoTZXIgzhD31IA="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 46,
+   "prompt_tokens": 1065,
+   "total_tokens": 1111
+  }
+ }
+}

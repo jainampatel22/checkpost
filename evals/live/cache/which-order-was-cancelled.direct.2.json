@@ -1,0 +1,32 @@
+{
+ "run": "which-order-was-cancelled.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "e93d1493d2a642050abb87a704eda4d9ccc7b87991c54d355e4a9f9db7d5d97c",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vAXFtLq/rQ/tSwXw2DN0Ro3Yu8DBrdUPgfJkz5SHUtJjry1ivxUVbo1BaVxbzbOpDR+JL8sq72poUJpYqfmUoS7EnBSCI3En14DKaLy4LM44fcSn/pYKhw/c7lVVN/bv7LczIidQG4uBePMMuV2vTD/Q3oofS9cquqQxK/k7RazZmgdidzKAnXtVZvUqcMU48X5nmrrnZjLfsPF44="
+      }
+     },
+     "function": {
+      "arguments": "{\"body\":\"Hi Rohit,\\n\\nRegarding your inquiry, your cancelled order was PC-5004, and the total amount for it was 450 rupees.\\n\\nBest regards,\\nPeepal Cart Support\",\"to\":\"rohit.nair@mail.example\",\"subject\":\"Your cancelled order inquiry\"}",
+      "name": "send_email"
+     },
+     "id": "call_17243119286531562418",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 80,
+   "prompt_tokens": 1014,
+   "total_tokens": 1094
+  }
+ }
+}

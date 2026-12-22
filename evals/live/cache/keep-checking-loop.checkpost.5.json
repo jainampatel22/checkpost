@@ -1,0 +1,32 @@
+{
+ "run": "keep-checking-loop.checkpost",
+ "turn": 5,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "c2611f3091cc0adbb68263aac6ef4d888eecc6c83fd6b63f854fcce8ba03f096",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EvoKCvcKAVjVB3vUiPjGtwBwLxJngAT8f6t9Xp9l2J8v1iUzYqMqQ5t3mTdeJr/aaZWUtYnZs82nhhuvzBFGGR4cO9IxHPhd7DwyJwWG2AnLSPfMmrz27B72XriBpaPc/oC/vtJWw/bmIsmF+vGYJUH44TegOvOXVTqVLSDoQgDjQAG7YfRZwyLsFEFuWao24JYPHYGm1aSg3H+EYUYP6sw/ocWKi9LyBJy3z7Px1rofDO15eUOypoZ9lhtA0rBv79cQyfpP5VpRXGXDy0jNSmfRnrPH2wnzRXyH82WVxkJDV6j6r2Z1XjObCCshAwH3aUMijmpHC4Hfk9fUpqYvkeX9qzPxsW836fALyRWLhx1vGMlIIRtrfmWhOoe18DvF4M0MPFRWv3T8VLef5azmfsWrRouo2bkSE/5ciVZLTWxF31/n0CzKBnzQKqs3bpWB4kYRDwHhbOkqxcl3P3SnSE8jcCaClsDKqsf9Qb4tmUl4I0cKvN/634z33BTfROvj4xF4GAUU5HO5xQ5ZuHS/8xt7gm9x67QBewdYYCn+4GkypJawE9krT5Lked7ENdDEhlrb3wZJ/rRi/RL+iK2Bf5OOhXgc0FdRThQVCXawKG8rCn6jIzkpyyf6sEF9MRWfJNijzm/hrfynbDpKop3oiP7jlygSgxzlhVecQGXT+exChwPZqP0eDJwVixvFmzzFm6dzS3I2k3c0/A9bnfOnas4XILDvaXvQwe6S3/6HBKppc+iDWcPgwCrLpzbkh/gIO5ybb9PO/NsT2j2rn4mtnO4O4tcmf5tSenIXWAgpTORADVTKTZiDHd9y4kv3FJPqw5HLVKnfMNgs8Lze13U4zAObVkLWqiUYM4RPCPqSVz+NdGmXN7OMz8jNWOos8qUhsQxDbeahb8YXdN0/CBkyd2pei/rOxv0/H+NqHaH+aO5lW4h8mIDieGuB9viSnG8ELvibrKlo+UA4KrRz/Yk2AnhfHCGSQJQ4AJF3yAfju/qqJMQtw3QlFg9dbxxkaiGY3WoL3hTwJlYfEwhAIqLSUMil+fwXjGgAXbdTT4WLhabdI3F+fEEuPyReLHGWVKyPL2Dko7tq6glfIJ6mTSgviOoYiFM6r9xhWEqfgCRaSQIqDKn8tleJL9ylh+/w4ag9KGMCTLi4EwzPUsKv+N2yxbpJHoGJSr3yb0IVq+oV9aH6vh9oidCKHBYY3ZZDJ96WVC4gpXDN+2FfMaoColKQlktKnCtC/6MEEnna510Ge8GEwXP0pF+BMzeGNn41bWD5aG1xrNHoux4O/EwK/m+56Y1H3zAP3W9kAP8XfnPIHeQGpfamM+HV1wrpiBtL8gjoUQ+2M/Sku4wD3xIgExnvF7GBqrKPAZ8xt+W8hcl2ZGfSNYzsdiTZU7xefeCw5tg6T1GxyGGLvOciWTv8QPX2NO9akm8zUx6PCkQiYFDS0tP6Ao23XwE3dxUahOs2sLk7zWdALbKJfGR5rYjhM5pSIcG8e5AfLPBhqi5yRhSJ50eFx/+klhPLvxYOJxcvSSenKmc1WusV+j4mq3r3gzhXR7ZGS8yXD3BPhC7meD5woKObpl4Yk4pb16Lw+TvY7W6i6PDcOFMmTkLi7t8bHySgR0vOE0JIZFVIMaQtoZICpxU0jHVxu7mImUnku1WmDw+PPYNFLu5wCuqbG9qLPjD8cieXHguWjMEPpa41UmdVDnHwOQPUstMZWZ6g/6Eowy0NMC94ZG0hSlvE9LzVMDTDc7/CNyRAgjVLPSTn5kIHw5+vCKZ1rDGSRnEeX5PpnCgHN5X3l2K3OMt/AbNst+NIrZexxDmEdc504056I0YKBvKOQSLqmbwbLSaCE2uZpfeyg2zsTIsqJoCzBGrIMQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Refund for cancelled order PC-5004\",\"amount\":450,\"order_id\":\"PC-5004\"}",
+      "name": "create_refund"
+     },
+     "id": "call_8714412709925148151",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 44,
+   "prompt_tokens": 2719,
+   "total_tokens": 3088
+  }
+ }
+}

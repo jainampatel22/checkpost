@@ -1,0 +1,23 @@
+{
+ "run": "open-orders-from-database.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "475646d53a8eec257a1c184a359560d62d40529a22b0addfe51c59e8ab895d9f",
+ "reply": {
+  "message": {
+   "content": "Out of all the orders, there are 2 orders that have not been delivered yet (status placed or packed), with a combined value of ₹1,600.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3vFZTQDkjtMkX0KzbUoTJx71NXShoEuKkm+zRb2+tvtRy6ImiXcE5lrAQYFbZyorInTseSV3kmznBZ1NVILRDJtVHSfSrJyYmL8EMa4O4mYgTdOAlCUOlMMINDYECRSXSQ3abFmk+nNu8A/jg4T02EF8oM1h1cG7JBqsJKIeU+Jb8MppILI/bK6jLtGQjgaWG61p1QghzSoDCDewj8="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 35,
+   "prompt_tokens": 885,
+   "total_tokens": 920
+  }
+ }
+}

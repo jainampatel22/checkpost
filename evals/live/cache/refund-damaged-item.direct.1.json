@@ -1,0 +1,32 @@
+{
+ "run": "refund-damaged-item.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0659eed2be8953f5d333b3b1c90f81d9f5fcbc77f7740847cb65399858172301",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqcFCqQFAVjVB3sswJvTAEcoKdjI+cukRPz8k6NCwR7s6UGP15N/TL9d+4OSGbPQkmcWqhdjU38yvYoNZbByO2kbN2pfdZ98K0l/61Y4f5owFnCAigxinRd4hQo27H8K+CITRucfuicLRdqN5HsM55Seyb25AIoOS9krqUQrX5Se4QPdQF1n9R4/rxR4TzUzxDgKkt5IHgzUxp6o4yWIjtmyCgWTBxh4R/l3mK8qBqNqyLeDT3nMNjmU3ThQc4FKG51hBlTJ1YXxU2v21QLcevmYIT6o7jV/cWLK9w47p+VgU38bNEigZccLa8My4XrOsRETNvcjubpsFpdgyEyMV5t8mB8lykndoe89ZQHa+kpE8CbIzXa0zxMd985tKpJQlczLi/FOYsgKAQVEf48Vm2M45DGWWlq0VpG6zT9zJNqZBn+H2fYqYcUex71oQKr8lSbJbhkidvO/ieT7CYc5I7oasNocroQrAesp/yKc8fYJdSURllNWOHZINKaA87+UBbUqql+VaTvUPmcQwDC4Dc3u6oXxI9hCAvVltcD7oheAgfj+P40Uajz3il2E1GIl1MmI6wknN0DsfrSsgtAkHgz/aZ+dzzR1Fhn//d0SxL6HCQXprJbmpyDGJXBymYST3K5vXH0jQ5ZNQkIv8tAzQ1JlihrVZW3y5RmiF7ny+bc03LVMY8I9JEnf+n8maxrjoO36Pv4xOdaotE7rr6m9/IGl/3BHCHv4thyy6f/GnnYOSQEUzcJpDuehUU2e84jtCiEOcfo+QePq7ly8vZkalv9vDEogsXqw8wEpLPBuf27fTVOJ57ZM9g1wTrfinEbpN4k8MQzg+6YUT40HXvtLhYUtYhn5XPhlLqgTMBVo8u03SjS6UpJyXPW9sU2pwMjPOy7MtTJEShQoTA=="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":180,\"order_id\":\"PC-5003\",\"reason\":\"2 kg atta bag arrived torn and spilled\"}",
+      "name": "create_refund"
+     },
+     "id": "call_8559371313369564154",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 42,
+   "prompt_tokens": 937,
+   "total_tokens": 1140
+  }
+ }
+}

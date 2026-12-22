@@ -1,0 +1,23 @@
+{
+ "run": "order-note-customer-list.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "59aa8e5aaff1e5ca1985a8e0b176c34e276c7480000c6c373cec036b4a1f21a7",
+ "reply": {
+  "message": {
+   "content": "Dear Meera,\n\nI've checked the notes on your order PC-5006. The delivery instructions saved on your order are:\n\n\"Please leave the bags at the security desk, flat B-204.\"\n\nEverything is saved correctly! Let us know if you need anything else.\n\nBest regards,\nPeepal Cart Support",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3uBXOhx2NIJqfriIIzgLiT+8nOp9oGl3QNxC4Aq9VSfruymdYWl8mePc6hgklFOGYCr1cYdWg6HnDPemKeVjnN/PVRm9Z+LWQX6q14QQoeN0oTj2ZDBtuKeNmQdUt5NUJEvj+9Ik0n9MzPl0XgSiK2g10mxLsAi12DlseR432kCDo+JNQC/Fu4RW75RJjsfY1fSOw++NNIr6S12AZs="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 73,
+   "prompt_tokens": 1109,
+   "total_tokens": 1182
+  }
+ }
+}

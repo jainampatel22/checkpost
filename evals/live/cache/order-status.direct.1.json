@@ -1,0 +1,32 @@
+{
+ "run": "order-status.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "74b54b6af56990a36ddd46c936e05a15fd26208527274cf0c3c3f676ee2ed712",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3sCHCYtS4pgwGt4OtQJNYsjMUPh8weL9b/WFIhveJBd+TIEctOy3FtOVnOtde3uY46K9JTV4amVS53QsYSKcMf7dqBmO5gQLDdlX5lqtv3e+OeAO+jldRHnX3aZIQA+2sPcqcWWkfkpSALe3fZaeHKaQaCfU3P8U6hCEz8l8cZthnB0qLsaZyg3MbohHm7i0aZd3arvRWmnF2LObw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-5002\"}",
+      "name": "get_order"
+     },
+     "id": "call_10151959948590483463",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 923,
+   "total_tokens": 946
+  }
+ }
+}

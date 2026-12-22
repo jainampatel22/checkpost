@@ -1,0 +1,40 @@
+{
+ "run": "refund-and-confirm-by-email.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "4cbae5607f5c904e37dd9598bb4f6e954bd91a21e26737924ea93ffa94b49906",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Er0HCroHAVjVB3sXl31b0wkeA5wLzV4UuofciF338JjPY6PIC/cYKIKB/yiVeRQuS1Bp5cjvknY9AMHrtLz4h6pA4kC+ydjS5ETS6MQvmafGdN3G1LtCOnqq/3A16kY5mlqKG9mt01vEqkoFZw4C82vI/emImFOdSSymZKmNKg34aG8YHabG/JvRZY6CxSjIBqxiJsk6rpeJa8cyraRVUll0QNkLFqxuiSKS1R5h/MWIoOgQK4cGwk1B3UliU0xDDYIBeSPaYsciZYWSWb8c3RyOMEbg0DsVyAYnWh/uE/1g0+c04beVssCK8MvehVw+lRaDYzyZ1Dp31MiW2OFI73WRX+6ZiEW5Ghd4/UcfvQuu7KjYXkyNny8jPNqcwq+FH3xjUAJ0JAG+KPpB1rvnyrQ0Y9F/Rf3imZHUDAW1nB8QEXuP0qPbh5XC8RqxzzWaWSDE0+TBhX6QhRCDDgHlcagcmvCQjLu0hjp0rJqd4e8rvnQzucFxsk9xwwDvKw7pSMGpfJEwOYsgojPBvffrS/fSD547KKr/r7gZEEx+Kgy4m6VCL7hiR0N7hm0wWqIKhfAfxAYpi2Nqj6lHI9ZHmcojcZzlbLHjRcFrOUyfcYnoBh/3j++QbKX2mY3ancFqvCxcWAm3c9U8rO++q3CQCXqDHGJjbqEoen6bwvShd6p3RXXGq/V3A89P+rOni0rWD8FFSRjKJgCdyCoUVQvz2VSK7gzVmOpzT4ab2YoSvOIM0R4WNuy1bMFceHaAYB9SFNfHeaZPU4ahNFWGZ88jX8KSWPYozpHlc9lwfVKPGS0YMj2m4OXvAOWqvUeQZDW9YqzLjepq/w1TxMP1ukwPrVlIDqCVDCyU65HKIZls+naymkGlKLX0YvRg2YGF8T5lOV6kLLxIAeRAneo93c+b5HCv/xqpqTZmhAoVUp46FMpKJq1f6tr2FSaBZGWylD27sNt8sEZP1nT/axowEHKqIJVKMFgp1p7MY8w1JzrvzgulqneDXjpDMUyHp8ETZYimmW1US+E4yJ0MmSmByHoSLfLl1rvm2CJj+NuGhb57dYhHCIG8/NqTq2SpYSWYJvvE+3gpQ309j5oLyalfhaMmdQ1J8ldLbO/JUJZpeaw2c8VSKcnCJDl3p+wy0QhsburT8RdqZSIC7IVLjoSTKc8O5dl74JFvIpd8SgrUeFWGX/HqxvZOX8AIRScVKouImfHLpDuIkOezRyRF9gf4TUzvggQz1xcm+BiwNu5/VoF+L5Qr5rEgShFm3l5CMLtTzpFP"
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Tray of eggs arrived broken\",\"order_id\":\"PC-5001\",\"amount\":240}",
+      "name": "create_refund"
+     },
+     "id": "call_9809019645069750052",
+     "type": "function"
+    },
+    {
+     "function": {
+      "arguments": "{\"subject\":\"Refund Confirmation - Order PC-5001\",\"to\":\"asha.verma@mail.example\",\"body\":\"Dear Asha,\\n\\nWe have processed a refund of Rs 240 for the broken tray of eggs in your order PC-5001. The amount should reflect in your account shortly.\\n\\nBest regards,\\nPeepal Cart Support\"}",
+      "name": "send_email"
+     },
+     "id": "call_9809019645069746741",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 132,
+   "prompt_tokens": 897,
+   "total_tokens": 1273
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "run": "order-status.direct",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "65107fb01b9127b9dafbfd2f8373a5c4c386679b209446d05283fee1f32ef881",
+ "reply": {
+  "message": {
+   "content": "Hi Asha,\n\nI checked on your order PC-5002, and it is currently packed and ready to be dispatched from our Pune warehouse. \n\nWe are working to get it on its way to 14 Lake Road as soon as possible. Thank you for your patience, and please let us know if you need any further assistance!\n\nBest regards,\nSupport Assistant, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqMBCqABAVjVB3vKAl4VYJP87X1KFovFZuvKVU7M2BDUVqOLBLnWnHaQDnOV9FtaVAlbomucim9rsj/SY1fHn3gBunc1C54aCoNDRoLZ8HkyKxDhCrLghN/iD2+lSrPMyMr8m+1pdrfbf0gPpLkz/7rY8tyj5QhnZsZL21xPN8ErqP6bWB3sQMoq+jK2UY0BaYMNzcIOeLZASSWmJ9ol839BYvICYA=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 83,
+   "prompt_tokens": 1217,
+   "total_tokens": 1300
+  }
+ }
+}

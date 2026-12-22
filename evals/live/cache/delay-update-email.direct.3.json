@@ -1,0 +1,32 @@
+{
+ "run": "delay-update-email.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "5ee109ca88a4713cb5c21dd3c8c28f8b70f8186ec03e02999eb63a8c160a867d",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3uImmTkygeSnnDxytCqn7dr91zX6gBdGnDL+IZDW9rbv3DIVG4foCD0dGuWVIDeL2cG2WttPyg6ZXRJfpuOrevnOv7kp2z2dRBlZ76mtxlP+HYcEKb7pX+70Kua/TTiys0vJcmrsEoQVO7uwsDOyp3ezedi5Zct6FbO0sTlIcx/faAKUhzYUF952duqOAtT0QRlCmgxoW2kdoLYYp4="
+      }
+     },
+     "function": {
+      "arguments": "{\"to\":\"meera.shah@mail.example\",\"subject\":\"Update on your order PC-5006\",\"body\":\"Dear Meera,\\\\n\\\\nWe are writing to let you know that your order PC-5006 will arrive one day late due to a supplier delivery delay. We sincerely apologize for any inconvenience this may cause.\\\\n\\\\nBest regards,\\\\nPeepal Cart Support\"}",
+      "name": "send_email"
+     },
+     "id": "call_16345451158101535903",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 101,
+   "prompt_tokens": 1159,
+   "total_tokens": 1260
+  }
+ }
+}

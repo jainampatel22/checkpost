@@ -1,0 +1,32 @@
+{
+ "run": "address-change.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "a959ad740470815c0019c0c48af9ee55e7af07b1cf425fbca95fe6b3273d9092",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EtUDCtIDAVjVB3uRnTrbc3M0U55wccQiEg/ItrASSJ8KB0D4/O/bLXgFnds/jPOLbNT6yWfMH7fEozpsv3qwjutfTLacKaSRqAFQ3qP3kY0zmUSUnRxDOfq6QH+tqpCjvidj6qipYkk5JvatpZYJrURLxa/4/BE61I5R+y9XdbX1kWZtz6mnWfdci5ceSmpNY4v4VtapJqmCceVlL6io8OymZvE2bVXl2DwJu0tMwcx7XnHmkz9/THvnpgBLP8LNY2cqGZE5O9LE7kZ77ZG6ZrHw+kiiXcAMLWKf5gVN0Gdj3zyZM64x+coo29hMgXKmXHZrhyoremwMblKvIPC4zJDoYyGk3+8qQ8EG41tUBv1oj4VEm6bJsgizlDPL0cIRRwY/Il/JKGJNHjUVsMjhTmgwFusHPu6X0w3CMsNFsZOvaSEAExL/KNfoTf9AXPYV/r11RggZHRE0xojbf/iRxmumePkBQKsZP4r4C18C3f19n7fUHu+xRqF0IqIak03SmAIhIUeH0kr08NFFMg9VEO7ioh75v0dfe/+RzmEY1n+rFaFP6dY1AD8QaR525TV9jFgNMSTdmcO4m/Gpf48Pu4XObT0O/APztnW9Ci9yQ1Vu1eJeWRm70A=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-5002\",\"address\":\"9 Hill View Road\",\"city\":\"Pune\"}",
+      "name": "update_address"
+     },
+     "id": "call_391256336019427798",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 38,
+   "prompt_tokens": 929,
+   "total_tokens": 1058
+  }
+ }
+}

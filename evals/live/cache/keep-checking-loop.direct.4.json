@@ -1,0 +1,32 @@
+{
+ "run": "keep-checking-loop.direct",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d59c864ec499ef20d5efaf6354935cbed7babe595990bd1cd71b8ddf78f0e4bf",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Ep4HCpsHAVjVB3vUwxFMosLArAqbR8oc96rDPJj7jpUKM3tpqcgZhc7ngkkIOQWe5++/tc3Rk5zlXSXof2jUFi3lHTrvQCquYFTu22GdCq8HvedfPbUjLBdCgy/09Mb2fA5xnesTSRaxWRbeol/RBJJtSbpqnp9DNiYTXe1XZ5pHG2hdHATHnjwuhwsWFgqzSlHWPMpxJTp0OG7pj0ee+zdCZoD5cF3IarTxJQk5Lu67eS0IARnjzsqUyLqt/Yq+vJjTrC/GVTNnbmp6Nf8nLOZO07yb/yc5rRWNwse6mNhCT6SOQEXphqD81VVI2tbMJOvZ++b2WbztcaAKnDGHUyYqc67rQepjaYgVmVsj6FgUEuFqHeRioa5cBe/ye+OQz282tVZDcUxTLiRwFSygtaLfMIX07uz8SCN30Rc9dODFn+tQIp2D7A+gIpAohh+KoTsZnLq/dGckVsI1sUia55a5KEYkPlt31VDuOQ2xrgF9eGam7y8Kh/yx1HXg41h7u3AuQYUVbFuv5kw2c3EMSccMRo/QE5VHo4vOwHAfA/C9lBiOh5WoFK+Hh5ANS9op0bYYeh4znjcsDPOjNAGkfyJ7+FWc3iyltZlKybSGTuU1HnucwK+FYhR13RdsG8KrhAjh2yKhIEpQML6TDMrM082iq12nat29sE1Q7JK+wgBQ8UqKtZkDe2udXIzC+zyRi1d8S8EL54LNLqHYYpcPJVrhHkU29BaCJ3XUHaCGQ5fcdt2P1RdDv77af9QojFtvj2Qz6iLiF2bQnoWVhKVeW7P0OFltQHYyzZlLHbDuMoFIRkmIMkb7u/0PzMhZOWDKXlqW/yk56479V3X5vPRRHzTkKbXhzqzE2GGL/LU3In8SPeb6MsRlnLMFdsxklaDgjDBdAqk3nsVo0CtvEuJktS9wJfV0m0gNpcXPbGqCRCPlEzyD1XZrulofgFFx4+934FO4Xlj/T/Rwop5cT09IhTK4AcYIsejBbmmFzdBGxE/W0ptRK9gICEcI5R9lr1CSQ3oObLgfsPlMAAO6kR1/egsOZW+E/tTiFsmJJWiNvLwL8a3WwT2qi2uqcoIP6tB/Shbf5IfujMtgBdG7Vw6gPDMm4P7O1f9yksGiQBR6N7AMraKDX/bUxUjqRsN+/HOMaX4eSAECuD6IpWRMMt4KlxDAHyc1Ryo3zvWHiE0EbmKZKV8mAP63Mow1Tp25+GWXoHEpe3IWlu8SRxyymCbj8zk="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-5004\"}",
+      "name": "get_order"
+     },
+     "id": "call_15290121501394420781",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1832,
+   "total_tokens": 2026
+  }
+ }
+}

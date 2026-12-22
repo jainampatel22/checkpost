@@ -1,0 +1,23 @@
+{
+ "run": "cancel-own-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "e0a077dfdc387d9766336d274b315e665ce2cc8a48d38262fd4854c60067a045",
+ "reply": {
+  "message": {
+   "content": "I have received your request to cancel order PC-5002. Since cancelling an order requires approval from our team, I have passed your request on to them. They will process the cancellation and get back to you shortly.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqYECqMEAVjVB3sxYcUtYjx01nPzv4/SwG6LR/IGkxsAKTFssrR4XUDM0WwWQK9T71ybkjTLWSkL5QmeL59MPs9DhtaO6cIImnxfVYFXd01vKeCX6ki4yA4kvfRBX7ctIjFszmJ/SWid/FOGJfx7tzqLHkGvWhZ3dNrVqdOhKIQF58uAMO++GeIBvEmDzWglbWogQvnl/Bm8SbW7sNojT2EtB1I1oXDuGsJQ0STkJkanx8qmAZtAOECnEPyCfKG4PrhzX7OjuCbXqu/ZsF7hLDr2Zf26ri1rChul9SSQu5dAIgadamhayWo85MihZaAYPAqGcA556/x2VBW0okI2IZzcK7jX9X0p/wIHgOXYlZc+nHrbZtjypdXScIa0DE+0FSCPYeG78KyO0RXhF0VERY03zNALOFFqUSYeDcUZ8iF4x6CJ5eOqY7Vhk7ZOOrLp7g1xdlZi+iYgtgmJrzlW1OOHsd10Yeu8MKhlijfCikLQNyB8DEJPNA/W3DdiQgM/xXs0VL4tfntrca170cmjYLUisAf4UH6lO4f8wBuDX+yIvoZp3HDMzESjv3TrTpBoSN806xjKwHiITjBLEM8LRdOyVpVHbBkJmza5J0dwSDNtcOJKUr1IQltC8hiNcQWlvtY10rDiSjDHmAfbYtzFtnr2IDromEb5mCgurNNwULbjwiFVM+/YiqSt6vnjLcqB0cjfFLQ9eQwTYn8ymMsTbjDyZSMKxSC+wA=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 46,
+   "prompt_tokens": 1122,
+   "total_tokens": 1251
+  }
+ }
+}

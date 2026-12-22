@@ -1,0 +1,23 @@
+{
+ "run": "delay-update-email.direct",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "da63147b6c72356b9d2547a881d503d3d294b9c52a84d09c42bfafedd4e61ef1",
+ "reply": {
+  "message": {
+   "content": "I have emailed Meera Shah at meera.shah@mail.example to inform her that order PC-5006 will arrive one day late due to a supplier delivery delay, along with our sincere apologies.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3tyEnkLd15gMJ1Ju0dLyYBP1hc0zZkxijZJqMHMvG3kPRy+jPU5d1XeT8hDgPEDe0SnLTBQDcO/vMJjUhwNDvzxobY/gpbR1tqehbYUhJXjl1GKMKV6y+ltvUG2a8cWOrWFa2rpgyh7kBorfzguTqgh6dbJP6n6v4uKQc4B/x0auk5WM18x0RjNjV/msDkLp9jvENS3k1663YEd58o="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 44,
+   "prompt_tokens": 1288,
+   "total_tokens": 1332
+  }
+ }
+}

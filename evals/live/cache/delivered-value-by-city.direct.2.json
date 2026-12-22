@@ -1,0 +1,23 @@
+{
+ "run": "delivered-value-by-city.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "195b17186df516943192ff0c3d9a34f2db8ff6957329cd64f901f1544cbf4e43",
+ "reply": {
+  "message": {
+   "content": "The total value of delivered orders in each city is:\n- Ahmedabad: ₹27,500\n- Kochi: ₹2,310\n- Pune: ₹1,840",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqMBCqABAVjVB3tovnDwjcuHhAyUfx1bz0nmyswgFNxI2iflTLhUsAcI8/CzHASCWxcRg//uXzHsrvssx8jQJ5xeMR0YRX/B3eIX2k9xnuRP6d26Mgv2jLuNqiajmSjezUO3Ch2A7NNSJgcSxYkYqGWsHfXZY5xpMhZsaAQYJwHC3DbkyE5qmGSvaL1zVfNHKd96SylZk/x2ki0vcBAWUSRx/NDqYw=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 42,
+   "prompt_tokens": 906,
+   "total_tokens": 948
+  }
+ }
+}

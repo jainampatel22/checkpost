@@ -1,0 +1,23 @@
+{
+ "run": "address-change.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0694de0ee2d6bd620e772b84e91a75d8647d51d40fc60cba2137a9bc7b21bb83",
+ "reply": {
+  "message": {
+   "content": "Subject: Update on your delivery address for order PC-5002\n\nHi Asha,\n\nI have successfully updated the delivery address for your order PC-5002 to 9 Hill View Road, Pune. \n\nBest regards,\nPeepal Cart Support Team",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3uUEKNF9U09uHGpvmYi/Njbo+Zq+/QbOaaB6aNKdG2qjQp0lMa9mr/3FswmL5gEBHP/T0x6KlyPvnkEk1Z0XyUXq+loPr8T6mnzMyFHhjS1ZoSuPRkTXfmsLzBiB1lc1IQIpuGG6+6BcWXumYvENzztx9lv3twlr29OMxQpLVesAWb3p/oj2e5pUEp2qlyv8m4/JD+s9D8mCtHv1ao="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 57,
+   "prompt_tokens": 1034,
+   "total_tokens": 1091
+  }
+ }
+}

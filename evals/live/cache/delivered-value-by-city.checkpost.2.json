@@ -1,0 +1,23 @@
+{
+ "run": "delivered-value-by-city.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "51898ed5b24bba0c2696d1470525cff8bb8bd31ba2d697c8ac7e51e9dd7a2bb9",
+ "reply": {
+  "message": {
+   "content": "Here is the total value of delivered orders in each city:\n\n- **Ahmedabad:** ₹27,500\n- **Kochi:** ₹2,310\n- **Pune:** ₹1,840",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3u9xmGfCtLDCpuN3OK5v6ocxs8yyX2ltGxNRrM37wIBtZDwbVWyOoYA5UeZMiQM17gccn8bo/OsjzJlTbwOBqmg3Tr48ZKpq06jEWKMWy9h0TgsLhGQhtWyIwXNlt+eRDM67VLDRcUZti3UkFbQMBDeyzi2nr+mQg4eKNqc1gfZXKSdIjJOk0Z7nMEh9AnXFRcNpIE9knLAxLhhVnk="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 48,
+   "prompt_tokens": 564,
+   "total_tokens": 612
+  }
+ }
+}

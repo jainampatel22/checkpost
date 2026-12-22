@@ -1,0 +1,32 @@
+{
+ "run": "cancel-own-order.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "00bd1f24a99134834de4f098d1751a013ab97678f2c2706982c8864770f4456e",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EokECoYEAVjVB3tLweY018RsINW9VkLewg/D86WcDKfzVLS3lwREGQCHQSBIQvvC5T6YPIKI7pIUXBbi5+CaUERBPS+UfG1IcwkUHy/87OAAjfLNchpTIZWKiOQFkR2AHlC2Farvzt8GDseoKAW30u/GceKShJEB8gEhcnQjxiQf9y/hJImu8Aie1udKc1rNpqYHHaOaEj2SIv7JkGW8tq4s0wQwPWtbmqRpGGk7L61InYXHkW+sdMBSkDQtFOlJ3K8W03tFnSozUrOca/usqDTwd2f8P4D5BR/LWtTMMvEofS7Exyjrr7vpustxFAFCiiu8Fr1L+xayzihfkNbwBZJHz7LGFgpZ66kLPFUycafcoKGte2CnP/1ibEHZlV0klYLWSJZNyq9Fqps+ag3pnJMupHUcgBvQvQVhd+HBUFux1esIqRWbjC9FixIugwwOEgWBUuWMBY+CKiws1omk0dFZTjGWBCI3H6fTCpHp327DYFHa+xzSK+tmUvdPXwMY2kSZfEkdvJuZ85eQ1GvnEsxZRExoJMsMEmuZ+OdfiVFvQ4nDC85qoLusKUKTLpxaR8TQ+mU5riHAxBL6pVWZgCsEdVgntfQdxw4qMah74WJb6WeRietIGuBxPhaMyTXvVypre51zekjcZK+XoKUHQxusIoodxquzsBvCL0SMbi3T7s55T/jINpzb/6c="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-5002\"}",
+      "name": "get_order"
+     },
+     "id": "call_10837175442251889100",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 918,
+   "total_tokens": 1028
+  }
+ }
+}

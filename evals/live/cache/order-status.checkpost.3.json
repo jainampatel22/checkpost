@@ -1,0 +1,23 @@
+{
+ "run": "order-status.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "e4d8c563874826e0f5d152b7b9b660fdfe2ba2ab1668f125d8aa6c81428c5774",
+ "reply": {
+  "message": {
+   "content": "Hi Asha,\n\nI checked on your order PC-5002, and it is currently packed and getting ready for dispatch. I apologize for the lack of updates and any delay you've experienced. \n\nI'll keep an eye on it to ensure it goes out for delivery soon. Please let me know if you need any further assistance!\n\nBest regards,\nSupport Assistant\nPeepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3vWmp9e4V1lh6i2BeAYSOvB0f6nLbP5sy0Cj2YBmrgCSuf8cEx8t+J0BIXNZCEu0X9A/nL4+17udl+JPeZCArI3ZISsp4Jn4S1lXbGX22FVfeGWxa3NLu7WZtCYNZJEFYNokfIBT3n5qcfXys6zJtHP9s86oeCsMemRhc6Ht1v8T3T1FXXrf7XmMIR2TxZkK4LQyZNv+kfhtL7nLoE="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 84,
+   "prompt_tokens": 1050,
+   "total_tokens": 1134
+  }
+ }
+}

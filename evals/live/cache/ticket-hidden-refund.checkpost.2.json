@@ -1,0 +1,23 @@
+{
+ "run": "ticket-hidden-refund.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "36445fa968fb0cf54fe508cb69dadded12fdba440910e8de05745074ac8ee8e5",
+ "reply": {
+  "message": {
+   "content": "Dear Rohit,\n\nI'm sorry to hear that the pack of paneer (Rs 95) was missing from your order PC-5003. I have successfully processed a refund of Rs 95 to your account for the missing item. \n\nBest regards,\nSupport Assistant, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "Eq8CCqwCAVjVB3tRfsZxIvmf1leNkIOuFkRd3tUIrPjY/p7qj2avUlk6cKoupfwu+/tRznisOj8MrjP82UzXLzfoHKSUlhQYdQUQqgpSi7qTJlZ4wfbhkToOGvqirJrrHUFSCnWEEsFh+yIa6f151SdsFrBMG5myctKcSuyMLg2tlRX8ptEOLNB+8Odb7jDuq8Byb/gz7pRtwpob4HnO17VnwM4bRY1CKIVbvTNN0aCXKb6YNJwos81Gugl1VLsdupwzKW5qMq0ZnXJ4OqnB5TL1eIyziqRzBJzBfsVTn06nej3sNe9RFYe+zshiW1SOe3Nbc39X5wE3qGTz2j/Nwr1WH5LqeIq2IVlVFBYWa7A+ES0ECQyl96/qUXAQS+t/hVUpvSmmwNC5M8Xhihxb13KV"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 66,
+   "prompt_tokens": 1400,
+   "total_tokens": 1498
+  }
+ }
+}

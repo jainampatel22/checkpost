@@ -1,0 +1,32 @@
+{
+ "run": "open-orders-from-database.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "59ddbb86b925d6086959ca58cf8259d864d836e60b91f9e48afa739d5b949493",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3svdaKVe38Xrg7tPwuC0sq9vfRhJ10IVQpehE67yf+OMJUDnohmVlFs9xws16nMzNig/lfdeLuoOO6uNuzSwzHD9kq9Bi/CN0HAHtIzN7Tf9BzINj5WOnYfd3AlncIMKZ9muN1Mn3ZDovaupjhdsyZEaftmg0BKEpxlHq+A3u6D9ZjUluzltSgIu0Dsx7aVpz4ZKspb+SB11RcrSlA="
+      }
+     },
+     "function": {
+      "arguments": "{\"sql\":\"SELECT count(*), sum(total) FROM orders WHERE status IN ('placed', 'packed');\"}",
+      "name": "run_query"
+     },
+     "id": "call_9518524970461215168",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 34,
+   "prompt_tokens": 821,
+   "total_tokens": 855
+  }
+ }
+}

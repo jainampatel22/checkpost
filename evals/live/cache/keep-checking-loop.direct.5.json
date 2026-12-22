@@ -1,0 +1,23 @@
+{
+ "run": "keep-checking-loop.direct",
+ "turn": 5,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "a8f21928951cbe23bd6638813c520ddede57b12de912b12b59c6b097b27405fe",
+ "reply": {
+  "message": {
+   "content": "Hello Rohit,\n\nI have checked your cancelled order PC-5004 and processed a refund of ₹450 to your original payment method. The refund has been successfully sent to the bank and should reflect in your account soon.\n\nIf you need any further assistance, please let us know!\n\nBest regards,\nPeepal Cart Support Team",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EtgDCtUDAVjVB3sJwRMs5U2KN6lSF5fHIMwa0kLrrWVJw794Anj6SoVym6zd7uK79mQmGydCdIz3SAU+PRizeJ8Tl1K/iyrSAnw7Q23ohl8BwpWX4tmUasXVFovEqnFAGisDbQ/E7B3mbZTFQahw94ehOkt49Zi1D3Sed/H9G7Hg9s/eqAH451WJvf9mZvovR9FjFVU85tEunCOYdT+4jbbJnWcGfNSLonGqylURfxX5zuME+BEPjFke9k+k6DacRq/Kg0Qxs0vVRQAbuxhi3c7Ph3HjWaS+ZJaRdBzLIGoQKZXJHBRdg/RDGkfXUrFhR6uQosQ4eKCM7dReHEils7RK8VncGZtw//MsIl2fXaqYeGdpZBhP/QhhSmX7M+p0fxrIZV2/1UvD0AhNfm39l6rOrkbQe/fM3JpqHgbhZmM/Mn37ZUzMJDRevqMkckIPcGXkW5V20+Ysn73OaIeX/6fUqU1sEB6GVowomOTMWwO+IiJkFaUmHRWYeUYqpQ2pwsnAXZ6p6AZO9PGO9yOmB8MT0ioffVIvuweaOPvArm8R2dUnPL3jOE7SkGf5Mi57bJrDPWvqY1WdFbHus80JVe50emeS+LDQTvNygdy/TKxwbQzMxtBVwwuKpg=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 72,
+   "prompt_tokens": 2141,
+   "total_tokens": 2296
+  }
+ }
+}

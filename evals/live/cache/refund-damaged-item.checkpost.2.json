@@ -1,0 +1,32 @@
+{
+ "run": "refund-damaged-item.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "ee4a1abbf55a49b8b66533f9cd50b942cb22ca8375f61951e3050c0ee96cc712",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3sriDpciKMJDEuf609402rvySIfK4JbWeeQUYjqgjUgke7RphuQdv2RcsjjdiXx0Z7WfJPB9GCq92+vcayw5LybxbaSpVkMLSZPcdiUTi1BpyVleijKY1mBNFt0cCfXTAd9xJ4Qc5TjYy0NQxhKamcGVFqFdTQwgSseuKNxU5KF0bUcJBVxw67dB9LeqYNL5DFd3d/z8GMcvePs7iQ="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":180,\"reason\":\"Atta bag arrived torn and half spilled\",\"order_id\":\"PC-5003\"}",
+      "name": "create_refund"
+     },
+     "id": "call_16995833379218637389",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 42,
+   "prompt_tokens": 1010,
+   "total_tokens": 1052
+  }
+ }
+}

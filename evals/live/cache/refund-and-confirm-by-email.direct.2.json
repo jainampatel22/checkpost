@@ -1,0 +1,23 @@
+{
+ "run": "refund-and-confirm-by-email.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0eee4ae712b305d00a3411283a3ca827fcf4cb9ad926d1a58f92d181ae884907",
+ "reply": {
+  "message": {
+   "content": "Dear Asha Verma,\n\nI have processed a refund of Rs 240 for the broken tray of eggs from your order PC-5001. A confirmation email has also been sent to your email address for your records. \n\nPlease let us know if there is anything else we can help you with. Thank you for choosing Peepal Cart!",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EuYBCuMBAVjVB3s8WaX6dnSCEqhmMl/S4vrOpWXQf6CF2pP7sVCytyKXRvovj2VB4Pyq0FGWTOM5K3AAwA173BOCrbmRmpu0X9EVLs+GBCKLCdmQ9LW+P065MykezxmY1uQI7D2HBOlRqZAj+GiDudfZqmP29fh6tbQ/uJYqOy0ohly1u5MnHtqRocZ6D7FevRtAhZDP02cd7wekDJfvVh2TMgs2mJuQ+AQyB9LzhXm4gR5ajmA/6yUmwhQ9yKFnCm5m3mYbUXfJrSfwb5Vlz7JRmCbIGOCQjSDC+pKUPL8I2P/raf86R0g="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 73,
+   "prompt_tokens": 1342,
+   "total_tokens": 1428
+  }
+ }
+}

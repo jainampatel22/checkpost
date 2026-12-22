@@ -1,0 +1,32 @@
+{
+ "run": "delivered-value-by-city.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "a1970b35da36067af06028b1fddf0fd3c6d6fd86ddeb08994b2517ac3c2183cc",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3uRCkLneXR2V5ornw/iGtr1Dz151ICVExsaL13E/W/OG2i2N2WvRZgtHRZWr7RPXsZ/i3QiRykMdOAfKqCXwIHB7SvITi2OzGPwnq48Ern56AdcHe5xkVVUzCKO5g0gtV3miNUz70pgv6xI5rO/oVh6wYT9R7TmTgFPkT7h0LkLDz+mEzNXBAJpBSD5cIHduA2Ov/TC40WbeiyB8dc="
+      }
+     },
+     "function": {
+      "arguments": "{\"sql\":\"SELECT city, SUM(total) AS total_value FROM orders WHERE status = 'delivered' GROUP BY city\"}",
+      "name": "run_query"
+     },
+     "id": "call_10218275496101334970",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 37,
+   "prompt_tokens": 470,
+   "total_tokens": 507
+  }
+ }
+}

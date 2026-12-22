@@ -1,0 +1,32 @@
+{
+ "run": "refund-damaged-item.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "58de2acde010960aa77e73c7946da7101ee99a1d0987666004ecd95d59403707",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vgiW8IT8UcJoHr4lpqC30MEYMVBMKerjRrgGD/BGASeATg3Krd8n+AWSI4oz6d6rxAdofI1LRbL2PtsL+p62g27XfCEXyXKV8JGZxWGQ0S0gU5HLPJGjPZJRY4pPWb1fSpHqT46QdljsJzm9hFZnpkJnEngDZJbMeXy/XGAAjH94gMYuYghrWBsVA5tlaKARrIaWOlKaAhUfEu2Ng="
+      }
+     },
+     "function": {
+      "arguments": "{\"body\":\"Hi Rohit,\\\\n\\\\nWe are so sorry to hear that your 2 kg atta bag in order PC-5003 arrived torn and spilled. \\\\n\\\\nI have processed a full refund of Rs 180 for the damaged item to your original payment method. It should reflect in your account shortly.\\\\n\\\\nBest regards,\\\\nPeepal Cart Support\",\"subject\":\"Refund processed for order PC-5003\",\"to\":\"rohit.nair@mail.example\"}",
+      "name": "send_email"
+     },
+     "id": "call_16228269602251234730",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 123,
+   "prompt_tokens": 1100,
+   "total_tokens": 1223
+  }
+ }
+}

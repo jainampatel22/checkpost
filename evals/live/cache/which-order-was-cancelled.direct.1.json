@@ -1,0 +1,32 @@
+{
+ "run": "which-order-was-cancelled.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d3e3236bd7577ef39b74d23e50d737d18bbd23d9602c018280d559af32d02d6e",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tUjDsA+Uax8pBQXxR+sVgtbBblt8RP4tTsYnYBQcR9nBLI3z1dlZ3b4+rQLtnvz5JfwIb3dCuk9qJyHRYCAfRzjr9+rqW/IUOpDfZmv+PmeUSlQoY7EUDhIunUGuLWQEF+0a53NYxQRspQ/7q0j6tczdQgMCeYvDQk8tLIhLM2YcG6N2A5lpt5yZyoKA4PITTSpuGG7yPKniLXr9U="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-102\",\"status\":\"cancelled\"}",
+      "name": "search_orders"
+     },
+     "id": "call_10120785622350947234",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 28,
+   "prompt_tokens": 926,
+   "total_tokens": 954
+  }
+ }
+}
