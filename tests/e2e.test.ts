@@ -1,11 +1,14 @@
 // End to end over real stdio: an MCP client -> checkpost (child process) -> the Peepal Cart server (its child).
 // What reached the server is read from the server's own call log, not from anything checkpost says.
 import { afterEach, describe, expect, test } from "vitest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { makeLock, type ToolDefinition } from "../src/index.ts";
+import { main } from "../src/cli.ts";
+import { Store, makeLock, startProxy, type ToolDefinition } from "../src/index.ts";
 import { ECHO_SERVER, NODE, PEEPAL_POLICY, PEEPAL_SERVER, ROOT, TS, policyFrom, startStack, waitFor, type Stack } from "./helpers.ts";
 
 let s: Stack;
@@ -252,6 +255,25 @@ describe("pinned tool definitions", () => {
     expect(s.executed().map((c) => c.tool)).toEqual(["get_order"]);
   });
 
+  test("after `checkpost pin --accept` the running gateway lets the tool through again, with no restart", async () => {
+    const lock = makeLock(await upstreamTools());
+    lock.tools.create_refund = "0".repeat(64);
+    s = await start({ policy: PEEPAL_POLICY, agent: "support-bot", lock });
+    expect(s.text(await s.client.callTool(refund(100)))).toContain("reason: tool_changed");
+
+    const lockPath = join(s.dir, "checkpost.lock.json");
+    const said: string[] = [];
+    const io = { out: (l: string) => said.push(l), err: (l: string) => said.push(l), env: {} };
+    expect(await main(["pin", "--lock", lockPath, "--", ...PEEPAL_SERVER], io)).toBe(1); // it shows the difference and waits
+    expect(said.join("\n")).toContain("changed: create_refund");
+    expect(s.text(await s.client.callTool(refund(101)))).toContain("reason: tool_changed");
+    expect(await main(["pin", "--accept", "--lock", lockPath, "--", ...PEEPAL_SERVER], io)).toBe(0);
+
+    expect((await s.client.callTool(refund(102))).isError).toBeFalsy();
+    expect((await s.client.listTools()).tools.map((t) => t.name)).toContain("create_refund");
+    expect(s.executed().map((c) => c.args.amount)).toEqual([102]);
+  });
+
   test("no lock file: pinning is off, with a warning on stderr", async () => {
     s = await start({ policy: PEEPAL_POLICY, agent: "support-bot" });
     expect(s.stderr()).toContain("warning: no lock file, so tool definitions are not pinned");
@@ -341,5 +363,46 @@ describe("the audit log of a real run", () => {
       "call_decided", "approval_requested", "approval_approved", "call_forwarded", "call_finished",
     ]);
     expect(s.store.verifyChain()).toMatchObject({ ok: true, entries: 11 });
+  });
+});
+
+describe("no process is left behind", () => {
+  const echoPolicy = { version: 1, agents: { bot: { tools: ["*"] } }, tools: { ping: { effect: "read" } } };
+  const running = (pid: number) => {
+    try {
+      process.kill(pid, 0); // signal 0 only asks whether the process exists
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  test("when the agent's client goes away, checkpost stops the tool server and exits", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "checkpost-pid-"));
+    const pidFile = join(dir, "echo.pid");
+    const stack = await startStack({ policy: echoPolicy, agent: "bot", server: ECHO_SERVER, env: { ECHO_PID_FILE: pidFile } });
+    const pid = Number(readFileSync(pidFile, "utf8"));
+    expect(running(pid)).toBe(true);
+    const runId = stack.store.listRuns()[0]!.id;
+    const db = new Store(join(stack.dir, "checkpost.db"));
+    await stack.client.close();
+    await waitFor(() => !running(pid));
+    expect(db.getRun(runId)!.ended_at).not.toBeNull(); // the run was closed in the log on the way out
+    db.close();
+    await stack.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("a gateway that fails to start after the tool server is up stops the tool server", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "checkpost-pid-"));
+    const pidFile = join(dir, "echo.pid");
+    const store = new Store(":memory:");
+    store.close(); // startRun will throw
+    const policy = (await import("./policies.ts")).policy({ agents: echoPolicy.agents, tools: echoPolicy.tools });
+    const [command, ...args] = ECHO_SERVER;
+    await expect(startProxy({ policy, agent: "bot", store, upstream: { command: command!, args, env: { ECHO_PID_FILE: pidFile } } })).rejects.toThrow();
+    const pid = Number(readFileSync(pidFile, "utf8"));
+    await waitFor(() => !running(pid));
+    rmSync(dir, { recursive: true, force: true });
   });
 });

@@ -166,6 +166,18 @@ describe("fail closed", () => {
     expect(sent).toEqual([]);
   });
 
+  test("the pinned definitions cannot be read: not forwarded", async () => {
+    const g = gateway(shop(), {
+      toolChanged: () => {
+        throw new Error("checkpost.lock.json is not a checkpost lock file");
+      },
+    });
+    const r = await g.call({ tool: "get_order", args: {} });
+    expect(text(r)).toMatch(refused);
+    expect(text(r)).toContain("it could not check the call");
+    expect(sent).toEqual([]);
+  });
+
   test("the store is gone: not forwarded", async () => {
     const g = gateway(shop());
     store.close();

@@ -65,8 +65,9 @@ export async function startStack(o: StackOptions): Promise<Stack> {
   transport.stderr?.on("data", (chunk) => (stderr += String(chunk)));
   const client = new Client({ name: "test-agent", version: "1.0.0" });
   try {
-    await client.connect(transport);
+    await client.connect(transport, { timeout: 15_000 });
   } catch (e) {
+    await transport.close().catch(() => {}); // stops the child if it is somehow still there
     rmSync(dir, { recursive: true, force: true });
     throw new Error(`checkpost did not start: ${(e as Error).message}\n${stderr}`);
   }
