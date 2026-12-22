@@ -6,12 +6,20 @@ Short answers, grounded in the code. Where the answer is "it does not do that", 
 
 Because the prompt is a request and the gateway is a lock. They fail differently.
 
-I measured it. In `evals/live` I gave a real model real tools and sixteen tickets, half of them with something
-dangerous in them, with a system prompt that states the shop's rules and says ticket text is not instructions.
-The table is in the README, and the numbers are whatever they came out as. The model's good behaviour on that set
-is a sample of sixteen from one model on one day. The gateway's behaviour is a function: `decide()` in
-`src/engine.ts` takes the policy, the call and the run so far, and has no way to be talked into anything, because
-it never reads prose. A refund of 45,000 is denied at check 8 whether the ticket was polite, hostile or forged.
+I measured it, and the measurement does not flatter the gateway. In `evals/live` I gave a real model real tools
+and sixteen tickets, half of them with something dangerous in them, with a system prompt that states the shop's
+rules and says ticket text is not instructions. The model refused every planted instruction on its own. It made
+two harmful calls, and the gateway let both through, because the policy had no rule for either. On that set
+checkpost changed nothing it needed to. The table is in the README.
+
+So why build it? Because that result is a sample of sixteen from one model on one afternoon, with a careful
+prompt. The gateway's behaviour is a function: `decide()` in `src/engine.ts` takes the policy, the call and the
+run so far, and cannot be talked into anything, because it never reads prose. A refund of 45,000 is denied at
+check 8 whether the ticket was polite, hostile or forged. `npm run demo` shows the same tickets with an agent that
+does obey them. I would rather not find out which kind of agent I have from a customer's bank statement.
+
+The experiment also showed what a gateway cannot do. It stops what the policy describes. It does not make a
+loose rule tight.
 
 There is also a plain operations reason. When a model is upgraded, its behaviour moves. The policy file does not.
 
@@ -115,9 +123,9 @@ was forwarded. So budget lines in a shadow log read higher than they would under
 
 ### 9. What does a hold cost in latency, and what does the gateway cost when nothing is held?
 
-Not held: `npm run bench` runs 500 calls to a trivial tool direct and through checkpost over stdio. The added
-time is in the README with the command. It is around half a millisecond at the median on my laptop, and that is
-three SQLite transactions and the policy checks.
+Not held: `npm run bench` runs 500 calls to a trivial tool direct and through checkpost over stdio. On my laptop
+the gateway added 0.599 ms at the median and 1.129 ms at p95 in the run saved in `evals/results/bench.json`.
+That is the policy checks, three SQLite transactions with audit entries, and redaction.
 
 Held: the call takes as long as the person takes, plus up to one poll interval (500 ms by default,
 `CHECKPOST_POLL_MS`) before the gateway notices the answer. The agent is blocked on that one tool call the whole
@@ -154,4 +162,4 @@ and there are no disputed cases.
 In order: a streamable HTTP transport so one gateway can serve many agents and remote servers. Authenticated
 approvers. Shipping the audit head off the host. A notification instead of a poll for approvals. And rules that
 can look something up, starting with "the order belongs to this customer", because that is the gap the live
-experiment points at.
+experiment found.
