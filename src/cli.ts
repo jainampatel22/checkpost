@@ -7,6 +7,7 @@ import { PolicyError, loadPolicyFile, patternMatches, type Policy } from "./poli
 import { connectUpstream, listAllTools, startProxy } from "./proxy.ts";
 import { makeRedactor } from "./redact.ts";
 import { Store } from "./store.ts";
+import { policyWatcher } from "./watch.ts";
 
 export interface Io {
   out: (line: string) => void;
@@ -76,7 +77,8 @@ export async function main(argv: string[], io: Io): Promise<number> {
 
   async function runProxy(): Promise<number> {
     const agent = need(opt.agent, "--agent is required");
-    const { policy, warnings } = loadPolicyFile(need(opt.policy, "--policy is required"));
+    const policyPath = need(opt.policy, "--policy is required");
+    const { policy, warnings } = loadPolicyFile(policyPath);
     for (const w of warnings) io.err(`[checkpost] warning: ${w.path}: ${w.message}`);
     const lock = lockReader(lockPath);
     lock(); // a lock file that cannot be read stops us here, before anything is started
@@ -84,6 +86,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
     try {
       const proxy = await startProxy({
         policy, agent, store, lock,
+        policyProblem: policyWatcher(policyPath, policy),
         upstream: { command: upstream[0]!, args: upstream.slice(1) },
         pollMs: Number(io.env.CHECKPOST_POLL_MS) || undefined,
         log: (line) => io.err(`[checkpost] ${line}`),

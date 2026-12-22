@@ -32,6 +32,8 @@ export interface GatewayOptions {
   toolChanged?: (tool: string) => boolean;
   /** is the real server still there? */
   upstreamAlive?: () => boolean;
+  /** why the policy on disk is no longer the one this gateway runs, or null while it still is (see watch.ts) */
+  policyProblem?: () => string | null;
   /** how often to ask the store whether a person answered */
   pollMs?: number;
   log?: (line: string) => void;
@@ -43,6 +45,7 @@ export class Gateway {
   private state: RunState = newRunState();
   private redact: Redactor;
   private o: GatewayOptions;
+  private loggedStale: string | null = null;
 
   constructor(options: GatewayOptions) {
     this.o = options;
@@ -55,6 +58,8 @@ export class Gateway {
     const shadow = policy.mode === "shadow";
     let verdict: Verdict;
     let callId: string;
+    const stale = this.stalePolicy();
+    if (stale) return this.failClosed(call, stale);
     try {
       this.loadDayBudgets();
       verdict = decide(policy, agent, this.state, call, this.o.toolChanged?.(call.tool) ?? false);
@@ -81,6 +86,21 @@ export class Gateway {
     const usage = { ...this.state.usage };
     for (const b of this.o.policy.budgets) if (b.per === "day") usage[b.name] = used[b.name] ?? 0;
     this.state = { ...this.state, usage };
+  }
+
+  /** The reason this gateway may no longer decide calls, when the policy file is not the one it loaded. Logged once. */
+  private stalePolicy(): string | null {
+    let why: string | null;
+    try {
+      why = this.o.policyProblem?.() ?? null;
+    } catch (e) {
+      why = `the policy file could not be checked (${message(e)})`;
+    }
+    if (why && why !== this.loggedStale) {
+      this.loggedStale = why;
+      this.tryLog(() => this.o.store.audit(this.o.runId, "policy_changed", { why }));
+    }
+    return why;
   }
 
   /** Today in the policy's time zone: the day a `per: day` budget is counted against. */
@@ -141,6 +161,8 @@ export class Gateway {
     if (this.o.upstreamAlive && !this.o.upstreamAlive()) {
       return this.failClosed(call, "the tool server behind it is not running", callId);
     }
+    const stale = this.stalePolicy(); // a held call may have waited through a policy change
+    if (stale) return this.failClosed(call, stale, callId);
     let late: Verdict | null;
     try {
       late = store.transaction(() => {

@@ -33,6 +33,8 @@ export interface ProxyOptions {
   upstream: UpstreamCommand;
   /** pinned tool definitions, or a function that returns the current ones; null or missing turns pinning off */
   lock?: LockFile | null | (() => LockFile | null);
+  /** why the policy on disk is no longer the one in `policy`, or null (see watch.ts); missing = not watched */
+  policyProblem?: () => string | null;
   /** how often a held call asks the store for the person's answer (ms) */
   pollMs?: number;
   /** where log lines go (stderr in the CLI). Never stdout. */
@@ -124,6 +126,7 @@ async function wire(options: ProxyOptions, upstream: Client): Promise<Proxy> {
     policy, agent, store, runId, log,
     pollMs: options.pollMs,
     toolChanged: isChanged,
+    policyProblem: options.policyProblem,
     upstreamAlive: () => alive,
     forward: (call, ctx) =>
       upstream.callTool({ name: call.tool, arguments: call.args }, CallToolResultSchema, {

@@ -206,6 +206,38 @@ describe("fail closed", () => {
     expect(sent).toEqual([]);
   });
 
+  test("the policy on disk is no longer the one that was loaded: not forwarded, and the reason is logged once", async () => {
+    let problem: string | null = null;
+    const g = gateway(shop(), { policyProblem: () => problem });
+    expect((await g.call({ tool: "get_order", args: {} })).isError).toBeUndefined();
+    problem = "the policy file changed since this gateway started, and it has to be restarted to apply the new policy";
+    const r = await g.call({ tool: "get_order", args: { order_id: "x" } });
+    expect(text(r)).toBe('checkpost did not run "get_order" because the policy file changed since this gateway started, and it has to be restarted to apply the new policy. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.');
+    await g.call(refund(100));
+    expect(sent.length).toBe(1);
+    expect(store.listAudit(runId).filter((e) => e.kind === "policy_changed").length).toBe(1);
+    problem = null; // the file is back to the loaded policy
+    expect((await g.call({ tool: "get_order", args: { order_id: "y" } })).isError).toBeUndefined();
+  });
+
+  test("the policy changes while a call waits for a person: the approval does not send it", async () => {
+    let problem: string | null = null;
+    const g = gateway(shop(), { policyProblem: () => problem });
+    const held = g.call(refund(900));
+    while (!pending()) await new Promise((r) => setTimeout(r, 5));
+    problem = "the policy file is no longer valid (tools: Required), and this gateway will not keep running on the copy it read at startup";
+    store.decideApproval(pending()!.id, { approve: true });
+    expect(text(await held)).toMatch(/did not run "create_refund" because the policy file is no longer valid/);
+    expect(sent).toEqual([]);
+    expect(store.listCalls(runId)[0]).toMatchObject({ status: "failed", forwarded: false });
+  });
+
+  test("the policy check itself throws: not forwarded", async () => {
+    const g = gateway(shop(), { policyProblem: () => { throw new Error("EACCES"); } });
+    expect(text(await g.call({ tool: "get_order", args: {} }))).toContain("the policy file could not be checked (EACCES)");
+    expect(sent).toEqual([]);
+  });
+
   test("the store is gone: not forwarded", async () => {
     const g = gateway(shop());
     store.close();

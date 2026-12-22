@@ -1,7 +1,7 @@
 // End to end over real stdio: an MCP client -> checkpost (child process) -> the Peepal Cart server (its child).
 // What reached the server is read from the server's own call log, not from anything checkpost says.
 import { afterEach, describe, expect, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -344,6 +344,40 @@ describe("fail closed", () => {
     expect(r.isError).toBe(true);
     expect(s.text(r)).toMatch(/checkpost did not run "get_order" because it could not write its log/);
     expect(s.executed().map((c) => c.args.order_id)).toEqual(["PC-5001"]);
+  });
+});
+
+describe("fail closed: found by the failure drill", () => {
+  test("the store file is deleted while the gateway runs: nothing more is forwarded", async () => {
+    s = await start({ policy: PEEPAL_POLICY, agent: "support-bot" });
+    expect((await s.client.callTool(refund(100))).isError).toBeFalsy();
+    for (const suffix of ["", "-wal", "-shm"]) rmSync(join(s.dir, `checkpost.db${suffix}`), { force: true });
+    const r = await s.client.callTool(refund(120));
+    expect(r.isError).toBe(true);
+    expect(s.text(r)).toMatch(/checkpost did not run "create_refund" because it could not write its log \(the store file .* is gone\)/);
+    expect((await s.client.callTool(refund(900))).isError).toBe(true); // a call that would be held is refused the same way
+    expect(s.executed().map((c) => c.args.amount)).toEqual([100]);
+  });
+
+  test("the policy file is broken, then tightened, while the gateway runs: nothing more is forwarded until it is the loaded policy again", async () => {
+    const original = readFileSync(PEEPAL_POLICY, "utf8");
+    s = await start({ policy: policyFrom(PEEPAL_POLICY), agent: "support-bot" });
+    const policyPath = join(s.dir, "policy.yaml");
+    const loaded = readFileSync(policyPath, "utf8");
+    expect((await s.client.callTool(refund(100))).isError).toBeFalsy();
+
+    writeFileSync(policyPath, "version: 1\nagents: [not a policy\n");
+    const broken = await s.client.callTool(refund(110));
+    expect(s.text(broken)).toMatch(/did not run "create_refund" because the policy file is no longer valid/);
+
+    writeFileSync(policyPath, original.replace("value: 500 }\n        then: allow", "value: 500 }\n        then: deny"));
+    const tightened = await s.client.callTool(refund(120));
+    expect(s.text(tightened)).toMatch(/the policy file changed since this gateway started, and it has to be restarted/);
+
+    writeFileSync(policyPath, `# only a comment is new\n${loaded}`);
+    expect((await s.client.callTool(refund(130))).isError).toBeFalsy();
+    expect(s.executed().map((c) => c.args.amount)).toEqual([100, 130]);
+    expect(s.store.listAudit().filter((e) => e.kind === "policy_changed").length).toBe(2);
   });
 });
 
