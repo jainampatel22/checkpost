@@ -101,22 +101,32 @@ Details that matter:
 
 ### What counts as read-only SQL
 
-A text check, done in this order:
+A text check. Any backslash in the text means it is **not** read-only. Otherwise:
 
-1. Remove comments: `--` to the end of the line, and `/* ... */`.
-2. If the text contains a dollar quote (`$$` or `$name$`), it is **not** read-only.
-3. Replace every quoted part with a placeholder: `'...'` (with `''` as an escaped quote), `"..."` and `` `...` ``.
-4. Trim it and drop one trailing semicolon. If a semicolon is still left, it is **not** read-only.
-5. If nothing is left, it is **not** read-only.
-6. The first word must be `select` or `with` (any case). Otherwise it is **not** read-only.
-7. If any of these appears as a whole word, in any case, it is **not** read-only: `insert`, `update`, `delete`,
+1. Read the text once, left to right, and split it into code, comments and quoted parts. A comment is `--` to the
+   end of the line or `/* ... */`. A quoted part is `'...'` (with `''` as an escaped quote), `"..."` or
+   `` `...` ``. A comment marker inside a quoted part is just text, and a quote inside a comment is just text.
+   A quote or a `/*` that is never closed means the text is **not** read-only.
+2. Replace each comment with one space.
+3. If what is left contains a dollar quote (`$$`, or `$` then letters, digits or underscores then `$`), it is
+   **not** read-only. This looks inside quoted parts too.
+4. Replace every quoted part with a placeholder.
+5. Trim it and drop one trailing semicolon. If a semicolon is still left, it is **not** read-only.
+6. If nothing is left, it is **not** read-only.
+7. A word is a run of letters, digits and underscores. The text must begin with the word `select` or `with` (any
+   case). Otherwise it is **not** read-only. So `(select 1)` is not read-only.
+8. If any of these appears as a whole word, in any case, it is **not** read-only: `insert`, `update`, `delete`,
    `drop`, `alter`, `create`, `truncate`, `grant`, `revoke`, `merge`, `call`, `copy`, `into`, `lock`, `vacuum`,
    `execute`, `exec`, `do`, `attach`, `pragma`, `begin`, `commit`, `rollback`.
-8. Otherwise it is read-only.
+9. Otherwise it is read-only.
 
 This is strict on purpose. It blocks some harmless queries (`select ... for update`, a column called `do`). It does
 not catch a `select` that calls a function with side effects. It is a second lock, not the only one: the database
 user should be read-only too.
+
+The first version of this section removed comments before it looked at quotes. The person writing the held-out
+cases pointed out that `select '/*' ; drop table orders; select '*/'` then reads as read-only. Step 1 now reads the
+text in one pass, which closes that. No held-out case depended on it and none was changed.
 
 ## How a call is decided
 
@@ -168,6 +178,28 @@ Notes on the counting:
 `mode: shadow` is for the first week at a customer. Every decision is worked out and logged exactly as above, but
 nothing is blocked or held: every call is forwarded. The log shows what enforce mode would have stopped. Because
 every call is forwarded, every call counts toward spend and budgets.
+
+## Edge cases, pinned
+
+The person who wrote the held-out cases listed what this page left open. None of their cases depends on these.
+Each is settled the strict way.
+
+- **Names.** Agent and tool names are case-sensitive. In a pattern, `*` matches any run of characters, including
+  none. Every other character is literal, so `db.*` does not match `dbxquery`.
+- **Paths.** A `field` (in a condition or a budget) is a dot path through objects. Keys with a dot in them cannot be
+  reached. "Missing" means an object on the path does not have the key, or the value is null. If something on the
+  path is not an object (a list, a string, a number), that is `bad_arguments`, with or without `optional`.
+- **Lists.** Every item must have the right type for the op. One wrong item makes the whole call `bad_arguments`.
+- **Regular expressions** are JavaScript ones with the `i` and `u` flags. The pattern is used as written.
+- **Lower-casing** uses the Unicode default mapping, not a locale.
+- **Money** (`cost`, `max_spend`) is compared in millionths, so 0.1 + 0.2 is exactly 0.3.
+- **Repeats.** Two calls are the same when the tool matches and the arguments are equal as JSON: object key order
+  does not matter at any depth, list order does.
+- **Limits** must be at least 1. `max_steps: 0` is a policy error. An agent with an empty `tools` list is valid and
+  can use nothing.
+- **Shadow mode** hides nothing: the agent sees every tool the server offers. A forwarded call adds its tool's `cost`
+  to spend (zero for a tool the policy does not name) and its budget value to the budget (zero when the value is not
+  a usable number).
 
 ## Fail closed
 
