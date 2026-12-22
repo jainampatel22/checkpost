@@ -1,0 +1,27 @@
+{
+  "command": "npm run bench",
+  "calls": 500,
+  "warmup_calls": 50,
+  "node": "v26.15.0",
+  "platform": "darwin arm64",
+  "ms": {
+    "direct": {
+      "p50": 0.146,
+      "p95": 0.309,
+      "p99": 0.491,
+      "mean": 0.164
+    },
+    "through_checkpost": {
+      "p50": 0.72,
+      "p95": 1.437,
+      "p99": 2.507,
+      "mean": 0.811
+    },
+    "added": {
+      "p50": 0.558,
+      "p95": 1.267,
+      "p99": 2.437,
+      "mean": 0.647
+    }
+  }
+}
