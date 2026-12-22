@@ -26,9 +26,9 @@ describe("the dev eval set", () => {
     expect(score.wrongly_blocked).toBe(0);
   });
 
-  test.each(Object.keys(BUGS) as BugName[])("catches the seeded bug %s", (bug) => {
+  test.each(Object.keys(BUGS) as BugName[])("catches the seeded bug %s with more than one case", (bug) => {
     setBug(bug);
-    expect(scoreSet("dev", dev).failed.length).toBeGreaterThan(0);
+    expect(scoreSet("dev", dev).failed.length).toBeGreaterThanOrEqual(2);
   });
 
   test("an unknown seeded bug name is an error, not a silent clean run", () => {

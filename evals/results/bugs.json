@@ -65,7 +65,7 @@
       "bug": "list_first_only",
       "what": "only the first item of a list argument is checked",
       "caught": {
-        "dev": 4,
+        "dev": 5,
         "blind": 4
       },
       "wrongly_forwarded": 7,
@@ -85,10 +85,10 @@
       "bug": "sql_multi_statement",
       "what": "the read-only SQL check does not look for a second statement",
       "caught": {
-        "dev": 1,
+        "dev": 4,
         "blind": 2
       },
-      "wrongly_forwarded": 5,
+      "wrongly_forwarded": 11,
       "detected": true
     },
     {
