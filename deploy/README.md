@@ -4,6 +4,19 @@ Reference build for a fictional customer. I verified everything here by running 
 daemon on my machine, so the Dockerfile and the compose file are written but **not built**. The gateway stage of
 the Dockerfile is the same three commands I ran from a clean clone: `npm ci`, `npm run build`, `npm prune`.
 
+What I ran, from a clean clone of this repo:
+
+```bash
+npm ci --ignore-scripts && npm run build && npm prune --omit=dev --ignore-scripts
+node bin/checkpost.js explain --policy config/peepal-cart.yaml --agent support-bot \
+  --tool create_refund --args '{"order_id":"PC-5003","amount":45000}'
+# DENY  reason: rule  (check 8 of 14)
+# No refund above 20,000 from the bot
+```
+
+That is the gateway image without the container around it: the built `dist/`, `bin/`, `config/` and the
+production dependencies only. The dashboard stage of the Dockerfile I did not run at all.
+
 ## What runs where
 
 Checkpost is not a server you deploy and point agents at. It is a prefix on the command that starts an MCP
