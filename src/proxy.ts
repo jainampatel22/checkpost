@@ -73,9 +73,10 @@ export async function startProxy(options: ProxyOptions): Promise<Proxy> {
 
   const upstream = await connectUpstream(options.upstream);
   let alive = true;
+  let closing: Promise<void> | null = null;
   upstream.onclose = () => {
     alive = false;
-    log("the tool server closed its side; every call is refused from now on");
+    if (!closing) log("the tool server closed its side; every call is refused from now on");
   };
   const runId = store.startRun({ agent, customer: policy.customer, mode: policy.mode });
   if (!has(policy.agents, agent)) log(`warning: agent "${agent}" is not in the policy, so every call is denied`);
@@ -146,7 +147,6 @@ export async function startProxy(options: ProxyOptions): Promise<Proxy> {
     await server.notification(notification as Parameters<typeof server.notification>[0]).catch(() => {});
   };
 
-  let closing: Promise<void> | null = null;
   const close = () =>
     (closing ??= (async () => {
       try {
