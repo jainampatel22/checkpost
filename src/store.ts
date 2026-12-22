@@ -2,7 +2,7 @@
 // nothing native to compile. Every write also appends an audit entry in the same transaction: if the log cannot
 // be written, the write fails and the caller must not forward the call.
 import { randomBytes } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { GENESIS, entryHash, verifyEntries, type AuditEntry, type ChainReport } from "./audit.ts";
@@ -91,6 +91,8 @@ export class Store {
   private db: DatabaseSync;
   private redact: Redactor;
   private depth = 0;
+  /** the database file as it was when it was opened: its path and its identity on disk */
+  private file: { path: string; id: string } | null = null;
 
   /** `redact` is applied to arguments, results and audit bodies before they are written. */
   constructor(path: string, redact: Redactor = (v) => v) {
@@ -99,15 +101,32 @@ export class Store {
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
     this.db.exec(SCHEMA);
     this.redact = redact;
+    if (path !== ":memory:") this.file = { path, id: fileId(path) };
   }
 
   close(): void {
     this.db.close();
   }
 
+  /**
+   * A deleted or replaced database file stays open and writable for the process that holds it, so writes would
+   * "succeed" into a file nobody else can see: no approvals page, no audit log. Every write checks first.
+   */
+  private assertSameFile(): void {
+    if (!this.file) return;
+    let now: string;
+    try {
+      now = fileId(this.file.path);
+    } catch {
+      throw new Error(`the store file ${this.file.path} is gone`);
+    }
+    if (now !== this.file.id) throw new Error(`the store file ${this.file.path} was replaced by another file`);
+  }
+
   /** Run `fn` as one write transaction. Other processes wait; a throw rolls everything back. */
   transaction<T>(fn: () => T): T {
     if (this.depth > 0) return fn(); // already inside one: join it
+    this.assertSameFile();
     this.db.exec("BEGIN IMMEDIATE");
     this.depth++;
     try {
@@ -124,15 +143,17 @@ export class Store {
 
   // ---- audit log -------------------------------------------------------------------------------------
 
-  /** Append one entry to the chain. Call inside a transaction when it belongs to another write. */
+  /** Append one entry to the chain. The entry and the new head are one write; inside a transaction it joins it. */
   audit(runId: string | null, kind: string, body: unknown): void {
-    const head = this.head();
-    const entry = { seq: head.seq + 1, ts: now(), run_id: runId, kind, body: JSON.stringify(this.redact(body ?? {})), prev_hash: head.hash };
-    const hash = entryHash(entry);
-    this.db.prepare("INSERT INTO audit (seq, ts, run_id, kind, body, prev_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .run(entry.seq, entry.ts, entry.run_id, entry.kind, entry.body, entry.prev_hash, hash);
-    this.db.prepare("INSERT INTO meta (key, value) VALUES ('audit_head', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value")
-      .run(JSON.stringify({ seq: entry.seq, hash }));
+    this.transaction(() => {
+      const head = this.head();
+      const entry = { seq: head.seq + 1, ts: now(), run_id: runId, kind, body: JSON.stringify(this.redact(body ?? {})), prev_hash: head.hash };
+      const hash = entryHash(entry);
+      this.db.prepare("INSERT INTO audit (seq, ts, run_id, kind, body, prev_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .run(entry.seq, entry.ts, entry.run_id, entry.kind, entry.body, entry.prev_hash, hash);
+      this.db.prepare("INSERT INTO meta (key, value) VALUES ('audit_head', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value")
+        .run(JSON.stringify({ seq: entry.seq, hash }));
+    });
   }
 
   private head(): { seq: number; hash: string } {
@@ -303,6 +324,11 @@ export class Store {
   addUsage(day: string, budget: string, value: number): void {
     this.db.prepare("INSERT INTO budget_usage (day, budget, used) VALUES (?, ?, ?) ON CONFLICT (day, budget) DO UPDATE SET used = ROUND(used + excluded.used, 6)").run(day, budget, value);
   }
+}
+
+function fileId(path: string): string {
+  const stat = statSync(path);
+  return `${stat.dev}:${stat.ino}`;
 }
 
 function toCall(row: Record<string, unknown>): CallRow {

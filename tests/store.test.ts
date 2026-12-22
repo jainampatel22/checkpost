@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -143,6 +143,30 @@ describe("approvals", () => {
     const other = park().ap;
     expect(store.closeApproval(other.id, "timeout").status).toBe("timeout");
     expect(() => store.decideApproval(other.id, { approve: true })).toThrow(/already timeout/);
+  });
+});
+
+describe("the store file itself (found by the failure drill)", () => {
+  test("a deleted database file: every write fails instead of going to a file nobody can see", () => {
+    const { runId } = oneCall();
+    for (const suffix of ["", "-wal", "-shm"]) rmSync(path + suffix, { force: true });
+    expect(() => store.recordCall({ runId, step: 2, tool: "get_order", args: {}, verdict: allow, status: "decided" })).toThrow(/the store file .*checkpost\.db is gone/);
+    expect(() => store.audit(runId, "note", {})).toThrow(/is gone/);
+    expect(() => store.startRun({ agent: "bot", customer: "test", mode: "enforce" })).toThrow(/is gone/);
+  });
+
+  test("a database file swapped for another one: every write fails", () => {
+    const { callId } = oneCall(hold);
+    renameSync(path, `${path}.old`);
+    new Store(path).close(); // someone, or a second process, created a fresh file at the same path
+    expect(() => store.createApproval({ callId, runId: "r", agent: "bot", tool: "t", args: {}, verdict: hold, timeoutS: 5 })).toThrow(/was replaced by another file/);
+    expect(() => store.updateCall(callId, "call_forwarded", { status: "forwarded", forwarded: true })).toThrow(/was replaced by another file/);
+  });
+
+  test("an in-memory store has no file to lose", () => {
+    const memory = new Store(":memory:");
+    expect(() => memory.startRun({ agent: "bot", customer: "test", mode: "enforce" })).not.toThrow();
+    memory.close();
   });
 });
 
