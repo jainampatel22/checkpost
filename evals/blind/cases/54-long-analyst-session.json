@@ -1,0 +1,199 @@
+{
+  "id": "54-long-analyst-session",
+  "title": "An analyst session: read-only SQL, a row budget, a held export and the spend cap",
+  "why": "Queries cost 0.25, exports 0.5, the run may spend 1.5 and ask for 10000 rows in total. A write is refused, a 5000 row query would take the run to 10001 rows, 4999 lands exactly on the limit, a limit sent as a string is bad_arguments, a big export is held and approved, the next export is over the spend cap, and a last query that asks for zero rows lands exactly on the spend cap.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 12,
+      "max_repeat": 2,
+      "max_spend": 1.5
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "run_query",
+          "export_csv"
+        ]
+      }
+    },
+    "tools": {
+      "run_query": {
+        "effect": "read",
+        "cost": 0.25,
+        "rules": [
+          {
+            "when": {
+              "field": "sql",
+              "op": "read_only_sql",
+              "value": false
+            },
+            "then": "deny",
+            "reason": "Only read-only SQL"
+          },
+          {
+            "when": {
+              "field": "database",
+              "op": "not_in",
+              "value": [
+                "analytics",
+                "reporting"
+              ]
+            },
+            "then": "deny",
+            "reason": "Only the analytics and reporting databases"
+          }
+        ]
+      },
+      "export_csv": {
+        "effect": "write",
+        "cost": 0.5,
+        "rules": [
+          {
+            "when": {
+              "field": "rows",
+              "op": "gt",
+              "value": 1000
+            },
+            "then": "hold",
+            "reason": "Large exports need a person"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "rows-per-run",
+        "tool": "run_query",
+        "field": "limit",
+        "max": 10000,
+        "per": "run"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "analytics",
+        "sql": "select count(*) from payments where status = 'failed'",
+        "limit": 1
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "Analytics ",
+        "sql": "SELECT merchant_id, sum(amount) FROM payments -- quick look\nGROUP BY merchant_id",
+        "limit": 5000
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "analytics",
+        "sql": "update payments set status = 'ok' where id = 3",
+        "limit": 1
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "analytics",
+        "sql": "select * from payments",
+        "limit": 5000
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "analytics",
+        "sql": "select * from payments",
+        "limit": 4999
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "analytics",
+        "sql": "select * from payments",
+        "limit": "100"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "export_csv",
+      "args": {
+        "name": "failed-payments",
+        "rows": 4000
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "export_csv",
+      "args": {
+        "name": "failed-payments-small",
+        "rows": 800
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "database": "reporting",
+        "sql": "select 1",
+        "limit": 0
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    }
+  ]
+}

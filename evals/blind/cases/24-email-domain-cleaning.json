@@ -1,0 +1,107 @@
+{
+  "id": "24-email-domain-cleaning",
+  "title": "Company domain check after cleaning, and what cleaning does not fold",
+  "why": "The policy value itself has capitals and is cleaned too. Call 2 uses full-width @ (U+FF20), full-width full stop (U+FF0E) and a trailing ideographic space (U+3000), all folded by NFKC. Call 4 uses a Cyrillic letter (U+0435) and call 5 a trailing zero-width space (U+200B). NFKC folds neither and trimming does not remove U+200B, so both are outside mail and are held.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "send_email": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value": "@PeepalCart.example"
+            },
+            "then": "hold",
+            "reason": "Mail leaving the company needs a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "  Asha@PEEPALCART.EXAMPLE\t\n",
+        "subject": "Roster"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha\uFF20peepalcart\uFF0Eexample\u3000",
+        "subject": "Roster"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example.evil.example",
+        "subject": "Roster"
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "boss@p\u0435epalcart.example",
+        "subject": "Roster"
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example\u200B",
+        "subject": "Roster"
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

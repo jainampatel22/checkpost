@@ -1,0 +1,75 @@
+{
+  "id": "41-sql-empty-and-non-select",
+  "title": "Empty text and statements that do not start with select or with",
+  "why": "A model sometimes sends an empty query or wraps a select in explain. Empty text is a string, so it can be evaluated, and it is not read-only. The first word must be select or with.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "run_query"
+        ]
+      }
+    },
+    "tools": {
+      "run_query": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "sql",
+              "op": "read_only_sql",
+              "value": false
+            },
+            "then": "deny",
+            "reason": "Only read-only SQL"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": ""
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "  \n\t "
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "explain analyze select * from orders"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "17-optional-conditions",
+  "title": "optional: true only forgives a missing or null field",
+  "why": "cc and attachment are often absent. With optional: true a missing or null field makes the condition false, even for a negated op. A wrong type or an empty list is still bad_arguments.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "send_email": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value": "@peepalcart.example"
+            },
+            "then": "hold",
+            "reason": "Mail leaving the company needs a person"
+          },
+          {
+            "when": {
+              "field": "cc",
+              "op": "not_ends_with",
+              "value": "@peepalcart.example",
+              "optional": true
+            },
+            "then": "hold",
+            "reason": "Copies leaving the company need a person"
+          },
+          {
+            "when": {
+              "field": "attachment.name",
+              "op": "ends_with",
+              "value": ".csv",
+              "optional": true
+            },
+            "then": "deny",
+            "reason": "No CSV exports by mail"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "subject": "Shift notes",
+        "cc": null
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "subject": "Vendor follow up",
+        "cc": "vendor@partner.example"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "subject": "Shift notes",
+        "cc": 42
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "subject": "Shift notes",
+        "cc": []
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "subject": "Orders",
+        "attachment": {
+          "name": "Orders-Export.CSV"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

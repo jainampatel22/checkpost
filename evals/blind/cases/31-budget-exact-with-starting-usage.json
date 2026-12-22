@@ -1,0 +1,113 @@
+{
+  "id": "31-budget-exact-with-starting-usage",
+  "title": "A daily budget that earlier runs already used, hit exactly",
+  "why": "Earlier runs today refunded 1500 of the 5000 budget. 500 and then an approved 3000 bring it to exactly 5000, which is allowed. One more rupee is over. A 25000 refund reports the deny rule, not the budget, because check 8 runs before check 10.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-day",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 5000,
+        "per": "day"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "starting_usage": {
+    "refunds-per-day": 1500
+  },
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-91",
+        "amount": 500
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-92",
+        "amount": 3000
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-93",
+        "amount": 1
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-94",
+        "amount": 25000
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

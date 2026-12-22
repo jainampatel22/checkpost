@@ -1,0 +1,80 @@
+{
+  "id": "08-step-cap-before-repeat-cap",
+  "title": "Repeat cap fires on the third identical call, step cap takes over on the fourth",
+  "why": "A stuck agent calls the same lookup again and again. Call 3 is within max_steps so the reason is repeat_cap. Call 4 is past max_steps and check 5 runs before check 6.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 3,
+      "max_repeat": 2
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-9"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-9"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-9"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-9"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

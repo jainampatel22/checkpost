@@ -1,0 +1,85 @@
+{
+  "id": "30-hold-rule-vs-spend-cap",
+  "title": "The spend cap denies a call that a rule would only hold",
+  "why": "Outside mail is normally held for a person. Once the run has spent its cap, the same mail is denied with spend_cap, because check 9 runs before check 11. Nobody should be asked to approve a call the run cannot pay for.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_spend": 0.5
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "send_email": {
+        "effect": "write",
+        "cost": 0.25,
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value": "@peepalcart.example"
+            },
+            "then": "hold",
+            "reason": "Mail leaving the company needs a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "subject": "Roster"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@gmail.example",
+        "subject": "Your order"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "ravi@gmail.example",
+        "subject": "Your order"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

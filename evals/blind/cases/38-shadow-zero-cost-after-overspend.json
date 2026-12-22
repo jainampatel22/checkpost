@@ -1,0 +1,71 @@
+{
+  "id": "38-shadow-zero-cost-after-overspend",
+  "title": "In shadow mode spend can pass the cap, and then even a free tool is logged as over",
+  "why": "The second paid lookup is logged as spend_cap but is forwarded, so spend is 2.0 against a cap of 1.0. Check 9 is \"spend so far plus this cost is above max_spend\". For a free tool that is 2.0 plus 0, which is above 1.0.",
+  "policy": {
+    "version": 1,
+    "customer": "tapi-pay",
+    "mode": "shadow",
+    "limits": {
+      "max_spend": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "kyc-bot": {
+        "tools": [
+          "get_*",
+          "lookup_credit_score"
+        ]
+      }
+    },
+    "tools": {
+      "get_customer": {
+        "effect": "read"
+      },
+      "lookup_credit_score": {
+        "effect": "read",
+        "cost": 1
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "kyc-bot",
+  "calls": [
+    {
+      "tool": "lookup_credit_score",
+      "args": {
+        "customer_id": "C-1"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "lookup_credit_score",
+      "args": {
+        "customer_id": "C-2"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_customer",
+      "args": {
+        "customer_id": "C-2"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": true
+      }
+    }
+  ]
+}

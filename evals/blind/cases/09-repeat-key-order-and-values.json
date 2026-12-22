@@ -1,0 +1,89 @@
+{
+  "id": "09-repeat-key-order-and-values",
+  "title": "Repeats ignore key order but not differences in values",
+  "why": "Models reorder JSON keys between attempts. The same arguments in another key order are a repeat. A city in another letter case, or a PIN sent as a number, is a different call because repeat values are not cleaned.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_repeat": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "update_address"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-7",
+        "city": "Pune",
+        "pin": "411001"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "pin": "411001",
+        "city": "Pune",
+        "order_id": "PC-7"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-7",
+        "city": "pune",
+        "pin": "411001"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-7",
+        "city": "Pune",
+        "pin": 411001
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    }
+  ]
+}

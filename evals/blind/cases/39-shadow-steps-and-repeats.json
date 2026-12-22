@@ -1,0 +1,69 @@
+{
+  "id": "39-shadow-steps-and-repeats",
+  "title": "Step and repeat caps are logged in shadow mode but nothing is stopped",
+  "why": "A looping agent in a shadow week should show up in the log as repeat_cap and step_cap while its calls still go through.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "shadow",
+    "limits": {
+      "max_steps": 2,
+      "max_repeat": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-161"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-161"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-162"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": true
+      }
+    }
+  ]
+}

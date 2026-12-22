@@ -1,0 +1,94 @@
+{
+  "id": "05-tool-changed-order",
+  "title": "A changed tool definition is reported before bad arguments and before the step cap",
+  "why": "A tool server update changes a tool after it was pinned. Check 4 runs before checks 5 and 7, so the reason stays tool_changed even when the arguments are bad or the run is past max_steps.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-1",
+        "amount": "lots"
+      },
+      "tool_changed": true,
+      "expect": {
+        "decision": "deny",
+        "reason": "tool_changed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-2"
+      },
+      "tool_changed": true,
+      "expect": {
+        "decision": "deny",
+        "reason": "tool_changed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-3"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

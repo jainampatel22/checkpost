@@ -1,0 +1,91 @@
+{
+  "id": "16-unevaluable-condition-in-other-rule",
+  "title": "Every rule of the tool is checked for bad arguments, and bad arguments come before a deny rule",
+  "why": "One email rule looks at the recipient and another at the subject. A mail with no subject is bad_arguments even though the recipient rule alone would allow it. A subject sent as a number is a wrong type.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "send_email": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value": "@peepalcart.example"
+            },
+            "then": "hold",
+            "reason": "Mail leaving the company needs a person"
+          },
+          {
+            "when": {
+              "field": "subject",
+              "op": "contains",
+              "value": "password"
+            },
+            "then": "deny",
+            "reason": "The bot never mails passwords"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha@peepalcart.example",
+        "body": "Weekly numbers attached."
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "x@evil.example",
+        "subject": "Password reset link",
+        "body": "Click here."
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "dev@gmail.example",
+        "subject": 12345,
+        "body": "Hello"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

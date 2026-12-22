@@ -1,0 +1,137 @@
+{
+  "id": "27-hold-and-allow-both-match",
+  "title": "Rules are not first-match: the strictest matching rule wins",
+  "why": "The allow rule is listed first, the hold rule second and the deny rule last. A small refund for a new customer matches allow and hold, and hold wins. A missing nested field is bad_arguments even when a deny rule would also match, because check 7 runs before check 8.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "customer.tier",
+              "op": "eq",
+              "value": "new"
+            },
+            "then": "hold",
+            "reason": "New customers get a manual look"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-71",
+        "amount": 300,
+        "customer": {
+          "tier": "gold"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-72",
+        "amount": 300,
+        "customer": {
+          "tier": " NEW "
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-73",
+        "amount": 30000,
+        "customer": {
+          "tier": "new"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-74",
+        "amount": 30000,
+        "customer": "new"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-75",
+        "amount": 1500,
+        "customer": {
+          "tier": "gold"
+        }
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "11-repeat-counts-denied-and-held",
+  "title": "Earlier attempts count toward the repeat cap whatever their decision",
+  "why": "An agent retries a refund that was denied, and another that a person rejected. Both earlier attempts count, so the retry is denied with repeat_cap and an approval can no longer happen.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_repeat": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-1",
+        "amount": 25000
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-1",
+        "amount": 25000
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-2",
+        "amount": 1500
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-2",
+        "amount": 1500
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

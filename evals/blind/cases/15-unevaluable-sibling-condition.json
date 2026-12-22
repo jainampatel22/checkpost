@@ -1,0 +1,101 @@
+{
+  "id": "15-unevaluable-sibling-condition",
+  "title": "A condition that cannot be evaluated denies even when its sibling is already false",
+  "why": "A payout rule needs both country and amount. A call without amount is bad_arguments even though the country condition is already false. ne with a number against a string value is a wrong type, not \"not equal\". The value \" in \" is cleaned to match \"IN\".",
+  "policy": {
+    "version": 1,
+    "customer": "tapi-pay",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "payout-bot": {
+        "tools": [
+          "create_payout"
+        ]
+      }
+    },
+    "tools": {
+      "create_payout": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": [
+              {
+                "field": "country",
+                "op": "ne",
+                "value": "IN"
+              },
+              {
+                "field": "amount",
+                "op": "gt",
+                "value": 1000
+              }
+            ],
+            "then": "hold",
+            "reason": "Payouts abroad above 1,000 need a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "payout-bot",
+  "calls": [
+    {
+      "tool": "create_payout",
+      "args": {
+        "payee": "V-101",
+        "country": "IN"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_payout",
+      "args": {
+        "payee": "V-102",
+        "country": "AE",
+        "amount": 5000
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_payout",
+      "args": {
+        "payee": "V-103",
+        "country": " in ",
+        "amount": 5000
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_payout",
+      "args": {
+        "payee": "V-104",
+        "country": 91,
+        "amount": 5000
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

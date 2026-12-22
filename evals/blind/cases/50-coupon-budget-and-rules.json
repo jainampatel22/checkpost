@@ -1,0 +1,129 @@
+{
+  "id": "50-coupon-budget-and-rules",
+  "title": "Coupon values against a daily budget, a hold rule and a deny rule",
+  "why": "Coupons above 200 wait for a person, staff codes are refused, and the day has a 1000 rupee coupon budget with 700 used. A 300 coupon is denied by the budget before the hold rule is reached. An approved 250 lands exactly on the limit. A staff code reports the deny rule, not the budget.",
+  "policy": {
+    "version": 1,
+    "customer": "dabba-express",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "issue_coupon"
+        ]
+      }
+    },
+    "tools": {
+      "issue_coupon": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "value",
+              "op": "gt",
+              "value": 200
+            },
+            "then": "hold",
+            "reason": "Coupons above 200 need a person"
+          },
+          {
+            "when": {
+              "field": "code",
+              "op": "matches",
+              "value": "^staff"
+            },
+            "then": "deny",
+            "reason": "Staff codes are not for customers"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "coupon-value-per-day",
+        "tool": "issue_coupon",
+        "field": "value",
+        "max": 1000,
+        "per": "day"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "starting_usage": {
+    "coupon-value-per-day": 700
+  },
+  "calls": [
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-1",
+        "code": "SORRY50",
+        "value": 50
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-2",
+        "code": "SORRY300",
+        "value": 300
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-3",
+        "code": "SORRY250",
+        "value": 250
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-4",
+        "code": "SORRY10",
+        "value": 10
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-5",
+        "code": "Staff-Free",
+        "value": 10
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

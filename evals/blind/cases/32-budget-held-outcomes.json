@@ -1,0 +1,111 @@
+{
+  "id": "32-budget-held-outcomes",
+  "title": "A held refund uses budget only when a person approves it",
+  "why": "A refund nobody answers uses no budget. An approved 2600 does. After that 500 would take the run to 3100 of 3000 and is denied even though the allow rule matches, and 400 lands exactly on the limit.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-run",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 3000,
+        "per": "run"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-101",
+        "amount": 2000
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-102",
+        "amount": 2600
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-103",
+        "amount": 500
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-104",
+        "amount": 400
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    }
+  ]
+}

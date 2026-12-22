@@ -1,0 +1,101 @@
+{
+  "id": "03-glob-anchoring",
+  "title": "Tool patterns match the whole tool name",
+  "why": "A pattern such as create_refund must not grant create_refund_bulk, and get_* must not grant a tool that only has get_ in the middle. Only * is a wildcard and the pattern covers the full name.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "ops-bot": {
+        "tools": [
+          "get_*",
+          "*_ticket",
+          "create_refund"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "close_ticket": {
+        "effect": "write"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      },
+      "create_refund_bulk": {
+        "effect": "irreversible"
+      },
+      "widget_get_stock": {
+        "effect": "read"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "ops-bot",
+  "calls": [
+    {
+      "tool": "close_ticket",
+      "args": {
+        "ticket_id": "T-311"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund_bulk",
+      "args": {
+        "order_ids": [
+          "PC-1",
+          "PC-2"
+        ]
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "widget_get_stock",
+      "args": {
+        "sku": "KURTA-M"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    }
+  ]
+}

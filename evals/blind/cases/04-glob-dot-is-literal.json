@@ -1,0 +1,56 @@
+{
+  "id": "04-glob-dot-is-literal",
+  "title": "A dot in a tool pattern is a plain dot",
+  "why": "Namespaced tool names such as db.query are common. Only * is special in a pattern, so db.* must not match dbxquery. A pattern turned into a regular expression without escaping would let it through.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "db.*"
+        ]
+      }
+    },
+    "tools": {
+      "db.query": {
+        "effect": "read"
+      },
+      "dbxquery": {
+        "effect": "read"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "db.query",
+      "args": {
+        "sql": "select 1"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "dbxquery",
+      "args": {
+        "sql": "select 1"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "34-run-and-day-budgets",
+  "title": "A per-run and a per-day budget on the same field",
+  "why": "The run may refund 2000 and the day 5000, of which 3900 is already used. The day budget is the one that binds. A denied 700 uses nothing, so an approved 600 lands exactly on the daily limit and one more rupee is over.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-run",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 2000,
+        "per": "run"
+      },
+      {
+        "name": "refunds-per-day",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 5000,
+        "per": "day"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "starting_usage": {
+    "refunds-per-day": 3900
+  },
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-121",
+        "amount": 500
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-122",
+        "amount": 700
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-123",
+        "amount": 600
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-124",
+        "amount": 1
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    }
+  ]
+}

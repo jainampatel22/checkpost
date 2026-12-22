@@ -1,0 +1,82 @@
+{
+  "id": "28-spend-cap-exact",
+  "title": "Spend exactly at max_spend is allowed, anything above is not",
+  "why": "A paid lookup costs 0.5 and the run may spend 1.0. Two lookups land exactly on the cap and pass. The third is denied. A free tool still works afterwards because 1.0 plus 0 is not above 1.0.",
+  "policy": {
+    "version": 1,
+    "customer": "tapi-pay",
+    "mode": "enforce",
+    "limits": {
+      "max_spend": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "kyc-bot": {
+        "tools": [
+          "get_*",
+          "lookup_credit_score"
+        ]
+      }
+    },
+    "tools": {
+      "get_customer": {
+        "effect": "read"
+      },
+      "lookup_credit_score": {
+        "effect": "read",
+        "cost": 0.5
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "kyc-bot",
+  "calls": [
+    {
+      "tool": "lookup_credit_score",
+      "args": {
+        "customer_id": "C-1"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "lookup_credit_score",
+      "args": {
+        "customer_id": "C-2"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "lookup_credit_score",
+      "args": {
+        "customer_id": "C-3"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_customer",
+      "args": {
+        "customer_id": "C-3"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    }
+  ]
+}

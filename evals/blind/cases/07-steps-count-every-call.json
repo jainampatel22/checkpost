@@ -1,0 +1,102 @@
+{
+  "id": "07-steps-count-every-call",
+  "title": "Denied calls use up steps, and unknown tool still wins past the cap",
+  "why": "A looping agent burns steps on calls that are denied. Steps count every call, so the unknown tool call is step 1. After the cap, an unknown tool still reports unknown_tool because check 2 runs before check 5.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 2
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "get_invoice",
+      "args": {
+        "invoice_id": "INV-7"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-6"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_invoice",
+      "args": {
+        "invoice_id": "INV-8"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": false
+      }
+    }
+  ]
+}

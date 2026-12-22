@@ -1,0 +1,106 @@
+{
+  "id": "36-shadow-basics",
+  "title": "Shadow mode works out the same decisions but forwards every call",
+  "why": "In the first week at a customer nothing is blocked. The decision and reason are what enforce mode would have said, and every call still reaches the tool. The approval answer has no effect because nothing is held.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "shadow",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      },
+      "send_email": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value": "@peepalcart.example"
+            },
+            "then": "hold",
+            "reason": "Mail leaving the company needs a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "get_invoice",
+      "args": {
+        "invoice_id": "INV-7"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@gmail.example",
+        "subject": "Your order"
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-141",
+        "amount": 30000
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": true
+      }
+    }
+  ]
+}

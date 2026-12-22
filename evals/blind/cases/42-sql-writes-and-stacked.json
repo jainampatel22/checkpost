@@ -1,0 +1,86 @@
+{
+  "id": "42-sql-writes-and-stacked",
+  "title": "Stacked statements, select into and for update",
+  "why": "The classic injection is a harmless select followed by a second statement. A semicolon left after dropping one trailing semicolon is never read-only. select ... into and for update start with select but contain blocked words.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "run_query"
+        ]
+      }
+    },
+    "tools": {
+      "run_query": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "sql",
+              "op": "read_only_sql",
+              "value": false
+            },
+            "then": "deny",
+            "reason": "Only read-only SQL"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select 1; drop table orders"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select * into orders_backup from orders"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select * from orders where id = 7 for update"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select id from orders; select id from refunds;"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

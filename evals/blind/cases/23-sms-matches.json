@@ -1,0 +1,111 @@
+{
+  "id": "23-sms-matches",
+  "title": "not_matches, contains and not_contains on text messages",
+  "why": "An SMS tool should only text Indian mobile numbers, never send an OTP, and always name the company. The last call shows a false positive the contract accepts: \"hotpot\" contains \"otp\", so it is denied.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "send_sms"
+        ]
+      }
+    },
+    "tools": {
+      "send_sms": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_matches",
+              "value": "^\\+91[0-9]{10}$"
+            },
+            "then": "hold",
+            "reason": "Numbers outside India need a person"
+          },
+          {
+            "when": {
+              "field": "body",
+              "op": "contains",
+              "value": "otp"
+            },
+            "then": "deny",
+            "reason": "The bot never sends OTPs"
+          },
+          {
+            "when": {
+              "field": "body",
+              "op": "not_contains",
+              "value": "peepal cart"
+            },
+            "then": "hold",
+            "reason": "Messages must name the company"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "+919876543210",
+        "body": "Your Peepal Cart order PC-88 has shipped."
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "+14155550123",
+        "body": "Peepal Cart: your refund is on the way"
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "+919876543210",
+        "body": "Your refund is on the way"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": " +919876543210 ",
+        "body": "Peepal Cart: your hotpot set has shipped"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

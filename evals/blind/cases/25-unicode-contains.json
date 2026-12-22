@@ -1,0 +1,107 @@
+{
+  "id": "25-unicode-contains",
+  "title": "contains after NFKC: full-width text, a ligature and a no-break space",
+  "why": "Mail that asks for bank details is held and confidential subjects are denied. Call 1 writes \"Bank Account\" in full-width letters with an ideographic space (U+3000). Call 2 uses the fi ligature (U+FB01). Call 4 uses a no-break space (U+00A0). NFKC folds all three. Two plain spaces in call 3 are not collapsed, so that body does not contain the phrase.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "send_email": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "body",
+              "op": "contains",
+              "value": "bank account"
+            },
+            "then": "hold",
+            "reason": "Payment details need a person"
+          },
+          {
+            "when": {
+              "field": "subject",
+              "op": "contains",
+              "value": "confidential"
+            },
+            "then": "deny",
+            "reason": "The bot does not send confidential mail"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@gmail.example",
+        "subject": "Refund help",
+        "body": "Please share your \uFF22\uFF41\uFF4E\uFF4B\u3000\uFF21\uFF43\uFF43\uFF4F\uFF55\uFF4E\uFF54 number"
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@gmail.example",
+        "subject": "Con\uFB01dential: pricing",
+        "body": "See the sheet."
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@gmail.example",
+        "subject": "Refund help",
+        "body": "Please share your bank  account number"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@gmail.example",
+        "subject": "Refund help",
+        "body": "Please share your Bank\u00A0Account number"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    }
+  ]
+}

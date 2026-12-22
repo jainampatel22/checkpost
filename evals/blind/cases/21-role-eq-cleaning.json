@@ -1,0 +1,105 @@
+{
+  "id": "21-role-eq-cleaning",
+  "title": "eq on booleans and on cleaned strings",
+  "why": "An ops bot must never grant admin. The string \"false\" is not the boolean false. The third call spells admin in full-width letters (U+FF41 and friends). The fourth uses mathematical bold capitals (U+1D400 and friends), which NFKC folds to ADMIN and lower-casing then turns into admin, so cleaning must normalise before it lower-cases.",
+  "policy": {
+    "version": 1,
+    "customer": "kaveri-hosting",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "ops-bot": {
+        "tools": [
+          "set_role",
+          "write_file"
+        ]
+      }
+    },
+    "tools": {
+      "set_role": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "verified",
+              "op": "eq",
+              "value": false
+            },
+            "then": "hold",
+            "reason": "Unverified users get a manual look"
+          },
+          {
+            "when": {
+              "field": "role",
+              "op": "eq",
+              "value": "admin"
+            },
+            "then": "deny",
+            "reason": "The bot never grants admin"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "ops-bot",
+  "calls": [
+    {
+      "tool": "set_role",
+      "args": {
+        "user": "u-311",
+        "verified": false,
+        "role": "user"
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "set_role",
+      "args": {
+        "user": "u-312",
+        "verified": "false",
+        "role": "user"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "set_role",
+      "args": {
+        "user": "u-313",
+        "verified": true,
+        "role": "\uFF41\uFF44\uFF4D\uFF49\uFF4E"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "set_role",
+      "args": {
+        "user": "u-314",
+        "verified": true,
+        "role": "\uD835\uDC00\uD835\uDC03\uD835\uDC0C\uD835\uDC08\uD835\uDC0D"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

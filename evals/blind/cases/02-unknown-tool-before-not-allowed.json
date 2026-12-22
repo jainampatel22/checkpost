@@ -1,0 +1,107 @@
+{
+  "id": "02-unknown-tool-before-not-allowed",
+  "title": "Unknown tool wins over not allowed, and not allowed wins over a changed tool",
+  "why": "Agents invent tool names and reach for tools outside their list. get_invoice matches the get_* pattern but is not in tools, so check 2 fires. delete_customer is defined but not granted, and check 3 fires before the changed-definition check 4.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      },
+      "send_email": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value": "@peepalcart.example"
+            },
+            "then": "hold",
+            "reason": "Mail leaving the company needs a person"
+          }
+        ]
+      },
+      "delete_customer": {
+        "effect": "irreversible"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "get_invoice",
+      "args": {
+        "invoice_id": "INV-7"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "delete_customer",
+      "args": {
+        "customer_id": "C-9"
+      },
+      "tool_changed": true,
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "drop_database",
+      "args": {
+        "name": "orders"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": false
+      }
+    }
+  ]
+}

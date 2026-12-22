@@ -1,0 +1,122 @@
+{
+  "id": "22-file-path-rules",
+  "title": "starts_with, not_starts_with and contains on file paths",
+  "why": "A file tool is fenced into one folder. Paths are cleaned before comparing, so upper case and stray spaces do not escape the fence. A parent path is denied. The folder name without its trailing slash does not start with the fenced prefix.",
+  "policy": {
+    "version": 1,
+    "customer": "kaveri-hosting",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "ops-bot": {
+        "tools": [
+          "set_role",
+          "write_file"
+        ]
+      }
+    },
+    "tools": {
+      "write_file": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "path",
+              "op": "not_starts_with",
+              "value": "/srv/exports/"
+            },
+            "then": "deny",
+            "reason": "Only the exports folder"
+          },
+          {
+            "when": {
+              "field": "path",
+              "op": "contains",
+              "value": ".."
+            },
+            "then": "deny",
+            "reason": "No parent paths"
+          },
+          {
+            "when": {
+              "field": "path",
+              "op": "starts_with",
+              "value": "/srv/exports/finance/"
+            },
+            "then": "hold",
+            "reason": "Finance exports need a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "ops-bot",
+  "calls": [
+    {
+      "tool": "write_file",
+      "args": {
+        "path": "/srv/exports/orders-2026-12.csv",
+        "content": "id,total"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "write_file",
+      "args": {
+        "path": "/srv/exports/../secrets/key.pem",
+        "content": "x"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "write_file",
+      "args": {
+        "path": " /SRV/Exports/Report.txt ",
+        "content": "weekly"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "write_file",
+      "args": {
+        "path": "/srv/exports",
+        "content": "x"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "write_file",
+      "args": {
+        "path": "/srv/exports/Finance/q3.csv",
+        "content": "id,total"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    }
+  ]
+}

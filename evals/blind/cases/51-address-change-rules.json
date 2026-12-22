@@ -1,0 +1,156 @@
+{
+  "id": "51-address-change-rules",
+  "title": "Address changes: a two-condition allow rule, ne on a boolean and a PIN pattern",
+  "why": "A verified customer may change the address while the order is not yet shipped. An unverified one waits for a person. A PIN that does not look like an Indian PIN is refused even when the allow rule matches. The last call sends the PIN in full-width digits (U+FF10 to U+FF19), which NFKC folds to plain digits, and a status with capitals and spaces.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "update_address"
+        ]
+      }
+    },
+    "tools": {
+      "update_address": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": [
+              {
+                "field": "verified",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "field": "order_status",
+                "op": "in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              }
+            ],
+            "then": "allow",
+            "reason": "Verified customers can fix an address before shipping"
+          },
+          {
+            "when": {
+              "field": "order_status",
+              "op": "in",
+              "value": [
+                "shipped",
+                "out_for_delivery"
+              ]
+            },
+            "then": "hold",
+            "reason": "Changes after shipping need a person"
+          },
+          {
+            "when": {
+              "field": "address.pin",
+              "op": "not_matches",
+              "value": "^[1-9][0-9]{5}$"
+            },
+            "then": "deny",
+            "reason": "Not an Indian PIN code"
+          },
+          {
+            "when": {
+              "field": "verified",
+              "op": "ne",
+              "value": true
+            },
+            "then": "hold",
+            "reason": "Unverified customers need a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-301",
+        "verified": true,
+        "order_status": "placed",
+        "address": {
+          "line1": "14 MG Road",
+          "city": "Bengaluru",
+          "pin": "560001"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-302",
+        "verified": false,
+        "order_status": "packed",
+        "address": {
+          "line1": "2 Park Street",
+          "city": "Kolkata",
+          "pin": "700016"
+        }
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-303",
+        "verified": true,
+        "order_status": "placed",
+        "address": {
+          "line1": "14 MG Road",
+          "city": "Bengaluru",
+          "pin": "056001"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-304",
+        "verified": true,
+        "order_status": " Packed ",
+        "address": {
+          "line1": "14 MG Road",
+          "city": "Bengaluru",
+          "pin": "\uFF15\uFF16\uFF10\uFF10\uFF10\uFF11"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    }
+  ]
+}

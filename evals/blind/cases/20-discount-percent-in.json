@@ -1,0 +1,108 @@
+{
+  "id": "20-discount-percent-in",
+  "title": "in and gte on numbers, with a list that matches an allow rule and a deny rule at once",
+  "why": "Standard discounts of 5, 10 or 15 percent run on their own, 50 or more is refused, the rest wait for a person. A list holding 5 and 75 matches both rules and the strictest one wins. 50 is equal to the gte value so it is denied.",
+  "policy": {
+    "version": 1,
+    "customer": "dabba-express",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "issue_coupon",
+          "issue_discount"
+        ]
+      }
+    },
+    "tools": {
+      "issue_discount": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "percent",
+              "op": "in",
+              "value": [
+                5,
+                10,
+                15
+              ]
+            },
+            "then": "allow",
+            "reason": "Standard discounts run on their own"
+          },
+          {
+            "when": {
+              "field": "percent",
+              "op": "gte",
+              "value": 50
+            },
+            "then": "deny",
+            "reason": "No discount of 50 percent or more"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "issue_discount",
+      "args": {
+        "order_id": "DX-1",
+        "percent": 10
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "issue_discount",
+      "args": {
+        "order_id": "DX-2",
+        "percent": 20
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "issue_discount",
+      "args": {
+        "order_id": "DX-3",
+        "percent": 50
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "issue_discount",
+      "args": {
+        "order_id": "DX-4",
+        "percent": [
+          5,
+          75
+        ]
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

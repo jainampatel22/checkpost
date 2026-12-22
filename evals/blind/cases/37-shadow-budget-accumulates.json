@@ -1,0 +1,98 @@
+{
+  "id": "37-shadow-budget-accumulates",
+  "title": "In shadow mode a would-be-held refund still uses budget",
+  "why": "In enforce mode a held 600 that nobody approves uses no budget and the later 200 would pass. In shadow mode the 600 is forwarded, so 600 plus 300 plus 200 is above 1000 and the log shows a budget denial.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "shadow",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-run",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 1000,
+        "per": "run"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-151",
+        "amount": 600
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-152",
+        "amount": 300
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-153",
+        "amount": 200
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": true
+      }
+    }
+  ]
+}

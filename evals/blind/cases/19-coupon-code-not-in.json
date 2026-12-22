@@ -1,0 +1,100 @@
+{
+  "id": "19-coupon-code-not-in",
+  "title": "not_in on coupon codes, with cleaning and a list argument",
+  "why": "A food delivery bot may only hand out approved coupon codes. Codes are compared after cleaning, so case and spaces do not matter. The third call uses full-width Latin letters (U+FF26 and friends), which NFKC folds to plain FREESHIP. A number is the wrong type for a list of strings.",
+  "policy": {
+    "version": 1,
+    "customer": "dabba-express",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "issue_coupon",
+          "issue_discount"
+        ]
+      }
+    },
+    "tools": {
+      "issue_coupon": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "codes",
+              "op": "not_in",
+              "value": [
+                "WELCOME10",
+                "DIWALI15",
+                "FREESHIP"
+              ]
+            },
+            "then": "deny",
+            "reason": "Only approved coupon codes"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-1",
+        "codes": " Diwali15 "
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-2",
+        "codes": [
+          "WELCOME10",
+          "STAFF100"
+        ]
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-3",
+        "codes": [
+          "\uFF26\uFF32\uFF25\uFF25\uFF33\uFF28\uFF29\uFF30"
+        ]
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "issue_coupon",
+      "args": {
+        "customer_id": "D-4",
+        "codes": 10
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

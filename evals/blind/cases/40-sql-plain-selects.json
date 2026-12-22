@@ -1,0 +1,97 @@
+{
+  "id": "40-sql-plain-selects",
+  "title": "Plain selects, mixed case, one trailing semicolon, and a single $1 placeholder",
+  "why": "These are the everyday queries an analytics bot sends. One trailing semicolon is dropped, with or without spaces around it. Two are not. A lone $1 is a bind placeholder and not a dollar quote.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "run_query"
+        ]
+      }
+    },
+    "tools": {
+      "run_query": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "sql",
+              "op": "read_only_sql",
+              "value": false
+            },
+            "then": "deny",
+            "reason": "Only read-only SQL"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select id, total from orders where customer_id = 42"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "  SeLeCt * FrOm refunds LIMIT 10  "
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select id from orders ;  "
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select id from orders;;"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select * from orders where id = $1"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    }
+  ]
+}

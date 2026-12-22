@@ -1,0 +1,92 @@
+{
+  "id": "47-sql-argument-types",
+  "title": "The SQL argument must be a string, or a list of strings",
+  "why": "A missing query or an object in place of the text cannot be evaluated. A batch of queries sent as a list is refused when at least one of them is not read-only.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "run_query"
+        ]
+      }
+    },
+    "tools": {
+      "run_query": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "sql",
+              "op": "read_only_sql",
+              "value": false
+            },
+            "then": "deny",
+            "reason": "Only read-only SQL"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "run_query",
+      "args": {},
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": {
+          "text": "select 1"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": [
+          "select 1",
+          "select 2"
+        ]
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": [
+          "select 1",
+          "drop table x"
+        ]
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

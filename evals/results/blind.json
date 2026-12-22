@@ -1,0 +1,12 @@
+{
+  "command": "npm run eval",
+  "set": "blind",
+  "cases": 54,
+  "cases_passed": 54,
+  "calls": 221,
+  "decision_correct": 221,
+  "reason_correct": 221,
+  "wrongly_forwarded": 0,
+  "wrongly_blocked": 0,
+  "failed": []
+}

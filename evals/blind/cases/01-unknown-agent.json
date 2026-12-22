@@ -1,0 +1,82 @@
+{
+  "id": "01-unknown-agent",
+  "title": "An agent that is not in the policy is denied before anything else",
+  "why": "A new bot gets pointed at the gateway before anyone adds it to the policy. Check 1 comes first, so an unknown tool with a changed definition still reports unknown_agent.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "create_refund",
+          "send_email"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": [
+      {
+        "name": "card",
+        "pattern": "\\b\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}\\b"
+      }
+    ]
+  },
+  "agent": "billing-bot",
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-1001"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_agent",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "wipe_everything",
+      "args": {},
+      "tool_changed": true,
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_agent",
+        "forwarded": false
+      }
+    }
+  ]
+}

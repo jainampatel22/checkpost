@@ -1,0 +1,97 @@
+{
+  "id": "45-sql-quotes-and-dollars",
+  "title": "Quoted text is ignored, dollar quotes are refused",
+  "why": "Customer names and ticket text contain semicolons and words like drop or update. Inside single quotes (with '' as an escaped quote), double quotes or backticks they must not trip the check. Any dollar quote is refused, and that check runs before quotes are replaced, so $$ inside a string is refused too.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "analyst-bot": {
+        "tools": [
+          "run_query"
+        ]
+      }
+    },
+    "tools": {
+      "run_query": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "sql",
+              "op": "read_only_sql",
+              "value": false
+            },
+            "then": "deny",
+            "reason": "Only read-only SQL"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "analyst-bot",
+  "calls": [
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select * from customers where name = 'O''Brien; drop table customers'"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select \"update\", \"delete\" from audit_columns"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select `into` from `call`"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select * from products where name = 'A$$AP'"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_query",
+      "args": {
+        "sql": "select $fn$ drop table orders $fn$"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

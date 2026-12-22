@@ -1,0 +1,94 @@
+{
+  "id": "48-sql-read-only-allow-on-irreversible",
+  "title": "read_only_sql with value true as an allow rule on an irreversible tool",
+  "why": "An admin SQL tool is irreversible by default, and a rule lets read-only text through on its own. Anything else, also an empty string, matches no rule and waits for a person. The field is a nested path, and a string in place of the object makes it missing.",
+  "policy": {
+    "version": 1,
+    "customer": "chai-ledger",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "dba-bot": {
+        "tools": [
+          "run_sql_admin"
+        ]
+      }
+    },
+    "tools": {
+      "run_sql_admin": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "query.sql",
+              "op": "read_only_sql",
+              "value": true
+            },
+            "then": "allow",
+            "reason": "Read-only queries run on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "dba-bot",
+  "calls": [
+    {
+      "tool": "run_sql_admin",
+      "args": {
+        "query": {
+          "sql": "select count(*) from payouts"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_sql_admin",
+      "args": {
+        "query": {
+          "sql": "update payouts set status = 'paid' where id = 9"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "run_sql_admin",
+      "args": {
+        "query": {
+          "sql": ""
+        }
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "run_sql_admin",
+      "args": {
+        "query": "select 1"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "06-agent-star",
+  "title": "A lone * grants every defined tool but does not define new ones",
+  "why": "An admin agent is given \"*\". It may call any tool in the policy, where an irreversible tool with no rules is still held. A tool that is not in the policy is still unknown.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "admin-bot": {
+        "tools": [
+          "*"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "delete_customer": {
+        "effect": "irreversible"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "admin-bot",
+  "calls": [
+    {
+      "tool": "delete_customer",
+      "args": {
+        "customer_id": "C-9"
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "purge_logs",
+      "args": {},
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": false
+      }
+    }
+  ]
+}

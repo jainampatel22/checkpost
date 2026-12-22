@@ -1,0 +1,64 @@
+{
+  "id": "10-repeat-nested-key-order",
+  "title": "Key order inside a nested object does not matter either",
+  "why": "Address arguments are usually nested. The contract says key order does not matter, with no limit to the top level, so a reordered nested object is the same call.",
+  "policy": {
+    "version": 1,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_repeat": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "update_address"
+        ]
+      }
+    },
+    "tools": {
+      "update_address": {
+        "effect": "write"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-8",
+        "address": {
+          "city": "Jaipur",
+          "pin": "302001"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "address": {
+          "pin": "302001",
+          "city": "Jaipur"
+        },
+        "order_id": "PC-8"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

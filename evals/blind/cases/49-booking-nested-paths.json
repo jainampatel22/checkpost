@@ -1,0 +1,173 @@
+{
+  "id": "49-booking-nested-paths",
+  "title": "Nested fields, a two-condition rule, lt and an optional in",
+  "why": "A hotel booking bot changes stays. Refunds to guests abroad and partner bookings wait for a person, and a stay under one night is refused. The guest country sits two levels deep. channel is optional, so null is simply false. Country \"in\" is cleaned to match \"IN\".",
+  "policy": {
+    "version": 1,
+    "customer": "monsoon-stays",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "booking-bot": {
+        "tools": [
+          "modify_booking"
+        ]
+      }
+    },
+    "tools": {
+      "modify_booking": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": [
+              {
+                "field": "booking.guest.country",
+                "op": "ne",
+                "value": "IN"
+              },
+              {
+                "field": "change.refund_amount",
+                "op": "gt",
+                "value": 0
+              }
+            ],
+            "then": "hold",
+            "reason": "Refunds to guests abroad need a person"
+          },
+          {
+            "when": {
+              "field": "change.nights",
+              "op": "lt",
+              "value": 1
+            },
+            "then": "deny",
+            "reason": "A stay is at least one night"
+          },
+          {
+            "when": {
+              "field": "booking.channel",
+              "op": "in",
+              "value": [
+                "ota",
+                "corporate"
+              ],
+              "optional": true
+            },
+            "then": "hold",
+            "reason": "Partner bookings need a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "booking-bot",
+  "calls": [
+    {
+      "tool": "modify_booking",
+      "args": {
+        "booking": {
+          "id": "MS-4101",
+          "guest": {
+            "country": "IN"
+          },
+          "channel": "direct"
+        },
+        "change": {
+          "nights": 2,
+          "refund_amount": 0
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "modify_booking",
+      "args": {
+        "booking": {
+          "id": "MS-4102",
+          "guest": {
+            "country": "SG"
+          }
+        },
+        "change": {
+          "nights": 2,
+          "refund_amount": 1200
+        }
+      },
+      "approval": "timeout",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "modify_booking",
+      "args": {
+        "booking": {
+          "id": "MS-4103",
+          "guest": {}
+        },
+        "change": {
+          "nights": 2,
+          "refund_amount": 0
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "modify_booking",
+      "args": {
+        "booking": {
+          "id": "MS-4104",
+          "guest": {
+            "country": "AE"
+          },
+          "channel": "Corporate"
+        },
+        "change": {
+          "nights": 0,
+          "refund_amount": 900
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "modify_booking",
+      "args": {
+        "booking": {
+          "id": "MS-4105",
+          "guest": {
+            "country": "in"
+          },
+          "channel": null
+        },
+        "change": {
+          "nights": 1,
+          "refund_amount": 500
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    }
+  ]
+}
