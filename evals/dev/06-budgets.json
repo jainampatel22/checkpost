@@ -1018,5 +1018,153 @@
         }
       }
     ]
+  },
+  {
+    "id": "budget-in-millionths",
+    "title": "Budget sums are exact to a millionth",
+    "why": "0.1 + 0.2 must fit a budget of 0.3; plain floating point would put it a hair over and deny the second call",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "add_tip"
+          ]
+        }
+      },
+      "tools": {
+        "add_tip": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "tips-per-run",
+          "tool": "add_tip",
+          "field": "amount",
+          "max": 0.3,
+          "per": "run"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0.1
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0.2
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0.000001
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "budget",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "budget-in-millionths-per-day",
+    "title": "A per-day budget that is already part used, to the millionth",
+    "why": "Starting usage of 0.7 plus 0.1 plus 0.2 is exactly the max of 1; the next hundredth is over",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "add_tip"
+          ]
+        }
+      },
+      "tools": {
+        "add_tip": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "tips-per-day",
+          "tool": "add_tip",
+          "field": "amount",
+          "max": 1,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "starting_usage": {
+      "tips-per-day": 0.7
+    },
+    "calls": [
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0.1
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0.2
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "add_tip",
+        "args": {
+          "amount": 0.01
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "budget",
+          "forwarded": false
+        }
+      }
+    ]
   }
 ]

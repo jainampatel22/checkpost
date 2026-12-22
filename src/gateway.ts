@@ -1,7 +1,7 @@
 // One run of one agent: every tool call comes through call(), which decides it, logs it, waits for a person
 // when it is held, and only then lets it reach the real tool. No MCP wiring here (see proxy.ts), so every
 // failure path can be tested with a plain function standing in for the tool.
-import { afterAttempt, afterForward, checkCaps, decide, newRunState, type Call, type RunState, type Verdict } from "./engine.ts";
+import { addMoney, afterAttempt, afterForward, checkCaps, decide, newRunState, type Call, type RunState, type Verdict } from "./engine.ts";
 import type { Policy } from "./policy.ts";
 import { makeRedactor, type Redactor } from "./redact.ts";
 import { onApproval } from "./run.ts";
@@ -77,10 +77,15 @@ export class Gateway {
 
   /** `per: day` budgets are shared by every run on the same store, so they are read fresh each time. */
   private loadDayBudgets(): void {
-    const used = this.o.store.dayUsage(dayOf());
+    const used = this.o.store.dayUsage(this.today());
     const usage = { ...this.state.usage };
     for (const b of this.o.policy.budgets) if (b.per === "day") usage[b.name] = used[b.name] ?? 0;
     this.state = { ...this.state, usage };
+  }
+
+  /** Today in the policy's time zone: the day a `per: day` budget is counted against. */
+  private today(): string {
+    return dayOf(new Date(), this.o.policy.timezone);
   }
 
   /** Park the call, wait for a person, and act on the answer. Anything but a clean approval is not forwarded. */
@@ -144,7 +149,7 @@ export class Gateway {
         if (no) return no;
         const next = afterForward(policy, this.state, call, verdict);
         for (const b of policy.budgets) {
-          if (b.per === "day" && b.tool === call.tool) store.addUsage(dayOf(), b.name, next.usage[b.name]! - (this.state.usage[b.name] ?? 0));
+          if (b.per === "day" && b.tool === call.tool) store.addUsage(this.today(), b.name, addMoney(next.usage[b.name]!, -(this.state.usage[b.name] ?? 0)));
         }
         store.updateCall(callId, "call_forwarded", { status: "forwarded", forwarded: true, ...(edited ? { sentArgs: call.args } : {}) });
         this.state = next;

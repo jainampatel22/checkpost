@@ -57,9 +57,9 @@ export function callKey(call: Call): string {
   return `${call.tool}\n${canonical(call.args)}`;
 }
 
-/** Money (cost, max_spend) is counted in millionths, so 0.1 + 0.2 is exactly 0.3. */
+/** Money (cost, max_spend, budget values and budget max) is counted in millionths, so 0.1 + 0.2 is exactly 0.3. */
 const millionths = (amount: number) => Math.round(amount * 1_000_000);
-const addMoney = (a: number, b: number) => (millionths(a) + millionths(b)) / 1_000_000;
+export const addMoney = (a: number, b: number) => (millionths(a) + millionths(b)) / 1_000_000;
 
 function deny(check: number, reason: Reason, detail: string, extra: Partial<Verdict> = {}): Verdict {
   return { decision: "deny", reason, detail, check, ...extra };
@@ -121,7 +121,7 @@ export function checkCaps(policy: Policy, state: RunState, call: Call): Verdict 
   for (const b of policy.budgets.filter((b) => b.tool === call.tool)) {
     const used = state.usage[b.name] ?? 0;
     const value = budgetValue(b, call.args) ?? 0;
-    if (used + value > b.max) {
+    if (millionths(used) + millionths(value) > millionths(b.max)) {
       return deny(10, "budget", `Budget "${b.name}" has used ${used} of ${b.max} per ${b.per}; this call adds ${value}.`, {
         budget: { name: b.name, used, value, max: b.max },
       });
@@ -186,7 +186,7 @@ export function afterForward(policy: Policy, state: RunState, call: Call, verdic
   const usage = { ...state.usage };
   if (!(bug("budget_skips_approved") && verdict.decision === "hold")) {
     for (const b of policy.budgets.filter((b) => b.tool === call.tool)) {
-      usage[b.name] = (usage[b.name] ?? 0) + (budgetValue(b, call.args) ?? 0);
+      usage[b.name] = addMoney(usage[b.name] ?? 0, budgetValue(b, call.args) ?? 0);
     }
   }
   return { ...state, spend: addMoney(state.spend, policy.tools[call.tool]!.cost), usage };

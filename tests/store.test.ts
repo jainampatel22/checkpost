@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Store, makeRedactor, type Verdict } from "../src/index.ts";
+import { Store, dayOf, makeRedactor, type Verdict } from "../src/index.ts";
 
 const allow: Verdict = { decision: "allow", reason: "effect_default", detail: "ok", check: 14 };
 const hold: Verdict = { decision: "hold", reason: "irreversible_default", detail: "a person decides", check: 13 };
@@ -156,6 +156,21 @@ describe("daily budgets", () => {
     expect(other.dayUsage("2026-03-10")).toEqual({ refunds: 500.5, coupons: 10 });
     expect(other.dayUsage("2026-03-12")).toEqual({});
     other.close();
+  });
+
+  test("usage is kept to millionths: 0.1 + 0.2 is stored as 0.3", () => {
+    store.addUsage("2026-03-10", "tips", 0.1);
+    store.addUsage("2026-03-10", "tips", 0.2);
+    expect(store.dayUsage("2026-03-10")).toEqual({ tips: 0.3 });
+  });
+
+  test("the day is the calendar day in the given time zone, UTC when none is given", () => {
+    const lateEvening = new Date("2026-03-10T20:00:00Z"); // 01:30 the next morning in India
+    expect(dayOf(lateEvening)).toBe("2026-03-10");
+    expect(dayOf(lateEvening, "UTC")).toBe("2026-03-10");
+    expect(dayOf(lateEvening, "Asia/Kolkata")).toBe("2026-03-11");
+    expect(dayOf(new Date("2026-03-10T03:00:00Z"), "America/Los_Angeles")).toBe("2026-03-09");
+    expect(dayOf(new Date("2026-01-01T00:00:00Z"), "Asia/Kolkata")).toBe("2026-01-01");
   });
 
   test("a transaction that throws leaves nothing behind", () => {

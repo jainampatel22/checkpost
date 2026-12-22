@@ -77,9 +77,14 @@ const now = () => new Date().toISOString();
 const json = (v: unknown) => (v === undefined || v === null ? null : JSON.stringify(v));
 const parse = (s: unknown) => (typeof s === "string" ? JSON.parse(s) : null);
 
-/** The day a `per: day` budget belongs to. UTC, so every gateway on the same database agrees. */
-export function dayOf(date = new Date()): string {
-  return date.toISOString().slice(0, 10);
+/**
+ * The calendar day a `per: day` budget belongs to, as YYYY-MM-DD in the policy's time zone (UTC by default).
+ * Every gateway on the same database reads the same policy, so they agree on when the day turns over.
+ */
+export function dayOf(date = new Date(), timeZone = "UTC"): string {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 export class Store {
@@ -294,8 +299,9 @@ export class Store {
     return Object.fromEntries(rows.map((r) => [r.budget, r.used]));
   }
 
+  /** Kept to millionths, like every other sum of money, so 0.1 + 0.2 is stored as 0.3. */
   addUsage(day: string, budget: string, value: number): void {
-    this.db.prepare("INSERT INTO budget_usage (day, budget, used) VALUES (?, ?, ?) ON CONFLICT (day, budget) DO UPDATE SET used = used + excluded.used").run(day, budget, value);
+    this.db.prepare("INSERT INTO budget_usage (day, budget, used) VALUES (?, ?, ?) ON CONFLICT (day, budget) DO UPDATE SET used = ROUND(used + excluded.used, 6)").run(day, budget, value);
   }
 }
 

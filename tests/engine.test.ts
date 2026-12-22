@@ -265,10 +265,18 @@ describe("budgets", () => {
     expect(decide(p, "bot", { ...fresh, usage: { "refunds-per-day": 99999 } }, { tool: "get_order", args: {} }).decision).toBe("allow");
   });
 
-  test("budget amounts are plain numbers: no rounding in the caller's favour", () => {
+  test("budgets are counted in millionths too, so 0.1 + 0.2 fits a budget of 0.3 and one millionth more does not", () => {
     const p = policy({ agents: { bot: { tools: ["pay"] } }, tools: { pay: { effect: "write" } }, budgets: [{ name: "b", tool: "pay", field: "amount", max: 0.3, per: "run" }] });
-    expect(decide(p, "bot", { ...fresh, usage: { b: 0.1 } }, { tool: "pay", args: { amount: 0.2 } }).reason).toBe("budget"); // 0.1 + 0.2 is a hair above 0.3
+    expect(0.1 + 0.2 > 0.3).toBe(true); // what plain floats would do
+    expect(decide(p, "bot", { ...fresh, usage: { b: 0.1 } }, { tool: "pay", args: { amount: 0.2 } }).decision).toBe("allow");
     expect(decide(p, "bot", { ...fresh, usage: { b: 0.25 } }, { tool: "pay", args: { amount: 0.05 } }).decision).toBe("allow");
+    expect(decide(p, "bot", { ...fresh, usage: { b: 0.1 } }, { tool: "pay", args: { amount: 0.200001 } })).toMatchObject({ reason: "budget", budget: { name: "b", max: 0.3 } });
+    const call = { tool: "pay", args: { amount: 0.1 } };
+    let s = fresh;
+    for (let i = 0; i < 3; i++) s = afterForward(p, s, call, decide(p, "bot", s, call));
+    expect(s.usage.b).toBe(0.3); // not 0.30000000000000004
+    expect(decide(p, "bot", s, call).reason).toBe("budget");
+    expect(decide(p, "bot", s, { tool: "pay", args: { amount: 0 } }).decision).toBe("allow");
   });
 
   test("a budget field behind something that is not an object is bad_arguments", () => {
