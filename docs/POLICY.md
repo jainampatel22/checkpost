@@ -192,7 +192,10 @@ Each is settled the strict way.
 - **Lists.** Every item must have the right type for the op. One wrong item makes the whole call `bad_arguments`.
 - **Regular expressions** are JavaScript ones with the `i` and `u` flags. The pattern is used as written.
 - **Lower-casing** uses the Unicode default mapping, not a locale.
-- **Money** (`cost`, `max_spend`) is compared in millionths, so 0.1 + 0.2 is exactly 0.3.
+- **Money** (`cost`, `max_spend`, budget values and budget `max`) is compared in millionths, so 0.1 + 0.2 is exactly
+  0.3.
+- **Day.** `per: day` uses the calendar day in the policy's `timezone` (an IANA name such as `Asia/Kolkata`, optional,
+  default `UTC`). A name the runtime does not know is a policy error.
 - **Repeats.** Two calls are the same when the tool matches and the arguments are equal as JSON: object key order
   does not matter at any depth, list order does.
 - **Limits** must be at least 1. `max_steps: 0` is a policy error. An agent with an empty `tools` list is valid and
