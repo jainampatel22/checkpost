@@ -31,3 +31,6 @@ export type { Proxy, ProxyOptions, UpstreamCommand } from "./proxy.ts";
 
 export { BUGS, setBug } from "./bugs.ts";
 export type { BugName } from "./bugs.ts";
+
+export { DEMO_SCENARIOS, PEEPAL_TOOLS, makePeepalCart } from "./demo.ts";
+export type { DemoScenario, DemoStep, PeepalCart, PeepalSummary } from "./demo.ts";
