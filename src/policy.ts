@@ -11,9 +11,10 @@ export const OPS = [
 ] as const;
 export type Op = (typeof OPS)[number];
 
-/** Flags for every regular expression a policy can hold. `matches` ignores case; redaction replaces every match. */
-export const MATCH_FLAGS = "i";
-export const REDACT_FLAGS = "g";
+/** Every regular expression in a policy is a JavaScript one with the i and u flags, used as written. */
+export const MATCH_FLAGS = "iu";
+/** Redaction replaces every match, so it adds g. */
+export const REDACT_FLAGS = "giu";
 
 const scalar = z.union([z.string(), z.number(), z.boolean()]);
 
@@ -86,8 +87,8 @@ const policySchema = z.strictObject({
   mode: z.enum(["enforce", "shadow"]).default("enforce"),
   limits: z
     .strictObject({
-      max_steps: z.number().int().min(0).optional(),
-      max_repeat: z.number().int().min(0).optional(),
+      max_steps: z.number().int().min(1).optional(),
+      max_repeat: z.number().int().min(1).optional(),
       max_spend: z.number().min(0).optional(),
     })
     .default({}),
@@ -169,7 +170,7 @@ function crossCheck(policy: Policy): { errors: PolicyProblem[]; warnings: Policy
   policy.redact.forEach((r, i) => {
     const problem = regexProblem(r.pattern, REDACT_FLAGS);
     if (problem) errors.push({ path: `redact[${i}].pattern`, message: problem });
-    else if (new RegExp(r.pattern).test("")) errors.push({ path: `redact[${i}].pattern`, message: "pattern matches the empty string" });
+    else if (new RegExp(r.pattern, MATCH_FLAGS).test("")) errors.push({ path: `redact[${i}].pattern`, message: "pattern matches the empty string" });
   });
 
   for (const [agent, { tools }] of Object.entries(policy.agents)) {

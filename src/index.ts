@@ -4,7 +4,7 @@ export { OPS, PolicyError, loadPolicyFile, parsePolicy, parsePolicyText, pattern
 export type { Budget, Condition, Op, Policy, PolicyProblem, PolicyResult, RedactRule, Rule, Tool } from "./policy.ts";
 
 export { clean, evaluate, readPath } from "./conditions.ts";
-export type { Evaluation } from "./conditions.ts";
+export type { Evaluation, Found } from "./conditions.ts";
 export { isReadOnlySql } from "./sql.ts";
 
 export { afterAttempt, afterForward, budgetValue, callKey, canonical, checkArguments, checkCaps, decide, newRunState } from "./engine.ts";

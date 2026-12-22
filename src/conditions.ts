@@ -13,22 +13,30 @@ export function clean(text: string): string {
   return text.normalize("NFKC").trim().toLowerCase();
 }
 
-/** Follow a dot path into the arguments. Missing at any step gives undefined. */
-export function readPath(args: unknown, path: string): unknown {
+export type Found = { found: true; value: unknown } | { found: false; blocked: boolean };
+
+/**
+ * Follow a dot path through objects. Not found when an object on the path lacks the key or the value is null.
+ * `blocked` when something on the path is not an object (a list, a string, a number): there is nothing to look in.
+ */
+export function readPath(args: unknown, path: string): Found {
   let at: unknown = args;
   for (const key of path.split(".")) {
-    if (typeof at !== "object" || at === null || Array.isArray(at) || !Object.hasOwn(at, key)) return undefined;
-    at = (at as Record<string, unknown>)[key];
+    if (at === undefined || at === null) return { found: false, blocked: false };
+    if (typeof at !== "object" || Array.isArray(at)) return { found: false, blocked: true };
+    at = Object.hasOwn(at, key) ? (at as Record<string, unknown>)[key] : undefined;
   }
-  return at;
+  return at === undefined || at === null ? { found: false, blocked: false } : { found: true, value: at };
 }
 
 export function evaluate(cond: Condition, args: unknown): Evaluation {
-  let arg = readPath(args, cond.field);
-  if (arg === undefined || arg === null) {
+  const at = readPath(args, cond.field);
+  if (!at.found) {
+    if (at.blocked) return bad(cond, "cannot be reached: something on its path is not an object");
     if (cond.optional || bug("missing_is_false")) return { ok: true, result: false };
     return bad(cond, "is missing");
   }
+  let arg = at.value;
   if (Array.isArray(arg)) {
     if (arg.length === 0) return bad(cond, "is an empty list");
     if (!arg.every((v) => typeof v === "string" || typeof v === "number")) return bad(cond, "is a list that holds something other than strings or numbers");
@@ -97,7 +105,7 @@ function testString(op: string, item: string, value: string): boolean {
   if (base === "matches") {
     // on the normalised, trimmed text; the i flag does the case folding
     const text = bug("no_normalise") ? item : item.normalize("NFKC").trim();
-    hit = new RegExp(value, bug("no_normalise") ? "" : MATCH_FLAGS).test(text);
+    hit = new RegExp(value, bug("no_normalise") ? "u" : MATCH_FLAGS).test(text);
   } else {
     const a = clean(item);
     const b = clean(value);
