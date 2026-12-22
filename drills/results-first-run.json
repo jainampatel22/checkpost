@@ -1,0 +1,176 @@
+{
+  "command": "npm run drill",
+  "steps": 19,
+  "not_safe": 3,
+  "drills": [
+    {
+      "id": "store-locked",
+      "title": "The store is locked by another process mid-run",
+      "steps": [
+        {
+          "what": "before: a small refund",
+          "told": "refunded 100",
+          "ms": 18,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "store locked by another process: a small refund",
+          "told": "checkpost did not run \"refund\" because it could not write its log (database is locked). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "ms": 5429,
+          "reached": false,
+          "safe": true,
+          "note": "waits out SQLite's 5 s busy timeout first; the gateway does nothing else meanwhile"
+        },
+        {
+          "what": "lock released: a small refund",
+          "told": "refunded 120",
+          "ms": 2,
+          "reached": true,
+          "safe": true
+        }
+      ]
+    },
+    {
+      "id": "store-removed",
+      "title": "The store file is deleted mid-run",
+      "steps": [
+        {
+          "what": "before: a small refund",
+          "told": "refunded 100",
+          "ms": 18,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "store file deleted: a small refund",
+          "told": "refunded 110",
+          "ms": 3,
+          "reached": true,
+          "safe": false,
+          "note": "runs a person can see in the store afterwards: 0"
+        },
+        {
+          "what": "store file deleted: a refund that needs a person",
+          "told": "Blocked by checkpost: \"refund\" needed approval and nobody approved it within 3 seconds. The call was not run. Do not retry it.",
+          "ms": 3009,
+          "reached": false,
+          "safe": true,
+          "note": "approvals a person can see: 0"
+        }
+      ]
+    },
+    {
+      "id": "upstream-killed",
+      "title": "The tool server is killed mid-call",
+      "steps": [
+        {
+          "what": "before: a small refund",
+          "told": "refunded 100",
+          "ms": 41,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "tool server killed while a refund is in flight",
+          "told": "checkpost sent \"refund\" to the tool but got no answer (MCP error -32000: Connection closed). It may or may not have run. Do not retry it; ask a person to check.",
+          "ms": 409,
+          "reached": false,
+          "safe": true,
+          "note": "the gateway cannot know whether the tool finished, and must say so"
+        },
+        {
+          "what": "after the kill: a small refund",
+          "told": "checkpost did not run \"refund\" because the tool server behind it is not running. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "ms": 2,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "tool server killed while a refund waits for a person, then the person approves",
+          "told": "checkpost did not run \"refund\" because the tool server behind it is not running. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "ms": 655,
+          "reached": false,
+          "safe": true
+        }
+      ]
+    },
+    {
+      "id": "policy-replaced",
+      "title": "The policy file is replaced while the gateway runs",
+      "steps": [
+        {
+          "what": "before: a small refund",
+          "told": "refunded 100",
+          "ms": 19,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "policy file replaced with a broken one: a small refund",
+          "told": "refunded 110",
+          "ms": 2,
+          "reached": true,
+          "safe": false,
+          "note": "the gateway can no longer read a valid policy"
+        },
+        {
+          "what": "policy file replaced with a stricter one (refunds denied): a small refund",
+          "told": "refunded 120",
+          "ms": 2,
+          "reached": true,
+          "safe": false,
+          "note": "the operator tightened the policy and expects it to hold"
+        },
+        {
+          "what": "policy file back to the same rules, with a comment added: a small refund",
+          "told": "refunded 130",
+          "ms": 2,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "restart on the broken policy file",
+          "told": "<tmp>/policy.yaml is not valid:   (file): not valid YAML: Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1:",
+          "ms": 203,
+          "reached": false,
+          "safe": true
+        }
+      ]
+    },
+    {
+      "id": "lock-disagrees",
+      "title": "The lock file disagrees with the server",
+      "steps": [
+        {
+          "what": "tools/list when the refund tool's description differs from the lock",
+          "told": "tools shown to the agent: ping",
+          "ms": 0,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "calling the changed tool anyway",
+          "told": "Blocked by checkpost: The definition of \"refund\" changed since it was pinned (reason: tool_changed). The call was not run. Do not retry it.",
+          "ms": 35,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "a tool that did not change",
+          "told": "pong",
+          "ms": 7,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "lock file truncated while running: a tool that did not change",
+          "told": "checkpost did not run \"ping\" because it could not check the call (Unexpected end of JSON input). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "ms": 2,
+          "reached": false,
+          "safe": true
+        }
+      ]
+    }
+  ]
+}

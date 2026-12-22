@@ -1,0 +1,24 @@
+# Policy for the failure drills (fictional). Small refunds run on their own, larger ones wait for a person.
+version: 1
+customer: drill
+mode: enforce
+approval:
+  timeout_s: 3
+agents:
+  bot:
+    tools: ["ping", "refund"]
+tools:
+  ping:
+    effect: read
+  refund:
+    effect: irreversible
+    rules:
+      - when: { field: amount, op: lte, value: 500 }
+        then: allow
+        reason: Small refunds run on their own
+budgets:
+  - name: refunds-per-day
+    tool: refund
+    field: amount
+    max: 5000
+    per: day

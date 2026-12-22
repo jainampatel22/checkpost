@@ -30,7 +30,8 @@
     "checkpost": "tsx src/cli.ts",
     "prepack": "npm run build",
     "agent": "tsx examples/agent/cli.ts",
-    "eval:live": "tsx evals/live/run.ts"
+    "eval:live": "tsx evals/live/run.ts",
+    "drill": "tsx drills/run.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
