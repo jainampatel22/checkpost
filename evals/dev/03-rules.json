@@ -1,0 +1,642 @@
+[
+  {
+    "id": "strictest-wins-allow-first",
+    "title": "The strictest matching rule wins",
+    "why": "An allow rule written first must not shadow a deny or a hold further down",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "pay"
+          ]
+        }
+      },
+      "tools": {
+        "pay": {
+          "effect": "irreversible",
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 0
+              },
+              "then": "allow"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 1000
+              },
+              "then": "deny"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 100
+              },
+              "then": "hold"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 50
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 500
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 500
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 5000
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 0
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "strictest-wins-any-order",
+    "title": "Rule order does not matter",
+    "why": "The same rules in another order give the same answers",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "pay"
+          ]
+        }
+      },
+      "tools": {
+        "pay": {
+          "effect": "irreversible",
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 100
+              },
+              "then": "hold"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 1000
+              },
+              "then": "deny"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 0
+              },
+              "then": "allow"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 50
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 500
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 500
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 5000
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "pay",
+        "args": {
+          "amount": 0
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "all-conditions",
+    "title": "A list of conditions needs all of them",
+    "why": "And every condition is checked for bad arguments, even when another one is already false",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "wire"
+          ]
+        }
+      },
+      "tools": {
+        "wire": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": [
+                {
+                  "field": "amount",
+                  "op": "gt",
+                  "value": 100
+                },
+                {
+                  "field": "currency",
+                  "op": "eq",
+                  "value": "usd"
+                }
+              ],
+              "then": "deny"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "wire",
+        "args": {
+          "amount": 500,
+          "currency": "USD"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "wire",
+        "args": {
+          "amount": 500,
+          "currency": "inr"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "wire",
+        "args": {
+          "amount": 50,
+          "currency": "usd"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "wire",
+        "args": {
+          "amount": 50
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "wire",
+        "args": {
+          "currency": "usd"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "wire",
+        "args": {
+          "amount": "500",
+          "currency": "usd"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "defaults-by-effect",
+    "title": "When no rule matches, the effect decides",
+    "why": "Irreversible waits for a person; read and write go through",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "cancel_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "cancel_order",
+        "args": {
+          "order_id": "PC-5004"
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5001"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "ops@peepalcart.example",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "refund-thresholds",
+    "title": "The refund rules at their edges",
+    "why": "lte 500 allows, gt 20000 denies, everything between waits for a person",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 500
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 500.01
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 20000
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "budget",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 20000.5
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 4000
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      }
+    ]
+  }
+]

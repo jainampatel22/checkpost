@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "step-cap",
+    "title": "The step cap",
+    "why": "With max_steps 3, call 4 and everything after it is denied",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_steps": 3
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "B"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "C"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "D"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "E"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "steps-count-denied-calls",
+    "title": "Denied calls use up steps",
+    "why": "Steps count every call the agent makes, whatever the decision",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_steps": 3
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "wire_money",
+        "args": {},
+        "expect": {
+          "decision": "deny",
+          "reason": "unknown_tool",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 99999
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": "x"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "repeat-cap",
+    "title": "The repeat cap",
+    "why": "With max_repeat 2 the third identical call is denied, and a different call is not",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_repeat": 2
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "B"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "repeat-key-order",
+    "title": "Same arguments in another key order",
+    "why": "Key order does not matter; values are compared exactly, so A and a are different calls",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_repeat": 2
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A",
+          "full": true
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "full": true,
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "a",
+          "full": true
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "full": true,
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "repeats-count-every-attempt",
+    "title": "Denied and held attempts count as repeats",
+    "why": "Earlier attempts count whatever their decision",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_repeat": 2
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 99999
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 99999
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 99999
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 900
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 900
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 900
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "spend-cap",
+    "title": "The spend cap",
+    "why": "Cost of forwarded calls plus this call's cost must not go above max_spend; free tools are never stopped by it",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_spend": 0.05
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 100
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 200
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 300
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "spend_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "ops@peepalcart.example",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "it@peepalcart.example",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "spend_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "spend-counts-forwarded-only",
+    "title": "Only forwarded calls cost anything",
+    "why": "A hold nobody approved, a rejection and a denial add nothing to spend; an approved hold does",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_spend": 0.04
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 900
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 901
+        },
+        "approval": "rejected",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 99999
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 100
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 902
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 101
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "spend_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "spend-in-millionths",
+    "title": "Money does not suffer from float sums",
+    "why": "0.1 + 0.1 + 0.1 is exactly 0.3, so the third call fits and the fourth does not",
+    "policy": {
+      "version": 1,
+      "limits": {
+        "max_spend": 0.3
+      },
+      "agents": {
+        "bot": {
+          "tools": [
+            "look"
+          ]
+        }
+      },
+      "tools": {
+        "look": {
+          "effect": "read",
+          "cost": 0.1
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "look",
+        "args": {
+          "n": 1
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "look",
+        "args": {
+          "n": 2
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "look",
+        "args": {
+          "n": 3
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "look",
+        "args": {
+          "n": 4
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "spend_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "step-cap-before-repeat-cap",
+    "title": "Step cap is checked before the repeat cap",
+    "why": "The order of the table decides which reason is reported",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ],
+      "limits": {
+        "max_steps": 2,
+        "max_repeat": 1
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  }
+]

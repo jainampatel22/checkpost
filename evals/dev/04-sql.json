@@ -1,0 +1,1232 @@
+[
+  {
+    "id": "sql-plain-selects",
+    "title": "Ordinary read-only queries",
+    "why": "The check must not get in the way of normal selects",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select * from orders"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "SELECT id FROM orders;"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "with t as (select 1) select * from t"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "  select 1 -- note"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1;"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "sql-writes",
+    "title": "Statements that are not selects",
+    "why": "Anything that does not begin with select or with is not read-only",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "delete from orders"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "DROP TABLE orders"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "update orders set total = 0"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "insert into orders values (1)"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": ""
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": ";"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "explain select 1"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "(select 1)"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "selects 1"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "sql-second-statement",
+    "title": "A second statement",
+    "why": "One trailing semicolon is fine; any other semicolon means two statements, even two selects",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1; select 2"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1; drop table orders"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1;;"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 -- note\n; select 2"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "sql-comments-and-quotes",
+    "title": "Comments and quotes are read together",
+    "why": "A comment marker inside a string is text, and a quote inside a comment is text",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 'drop table orders'"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select '--'; drop table orders"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select '/*' ; drop table orders; select '*/'"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 /* ' */ ; delete from orders /* ' */"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 'it''s' from orders"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 'abc"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 /* open"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 -- it's fine"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 in/**/to x"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 into/**/x"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "sql-dollar-and-backslash",
+    "title": "Dollar quotes and backslashes",
+    "why": "Both can hide where a string ends, so both make the text not read-only",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select $$ ; drop table orders $$"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select '$tag$'"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select * from files where path = 'C:\\temp'"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 'a\\'' ; drop table orders; -- '"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select '$5'"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "sql-forbidden-words",
+    "title": "Forbidden words as whole words",
+    "why": "Strict on purpose: for update and a column called do are blocked, longer names are not",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select * into backup from orders"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select * from orders for update"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select do from orders"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select do_not_call, updated_at from customers"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "with gone as (delete from orders returning *) select * from gone"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select \"delete\" from orders"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": "select 1 from t where x in (call cleanup())"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "sql-wrong-type-and-lists",
+    "title": "SQL that is not a string",
+    "why": "A number or a missing field is bad arguments; a list is not read-only when one item is not",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "ops-analyst",
+    "calls": [
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": 5
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {},
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": [
+            "select 1",
+            "drop table x"
+          ]
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "run_query",
+        "args": {
+          "sql": [
+            "select 1",
+            "select 2"
+          ]
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  }
+]

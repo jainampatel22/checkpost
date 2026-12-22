@@ -1,0 +1,1302 @@
+[
+  {
+    "id": "strings-are-cleaned",
+    "title": "Trim and lower-case before comparing",
+    "why": "The example from the contract: \" Boss@Evil.Example \" ends with @evil.example",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "send_email",
+        "args": {
+          "to": " Boss@Evil.Example ",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "Ops@PeepalCart.Example ",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "\tOPS@PEEPALCART.EXAMPLE\n",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "strings-nfkc",
+    "title": "Unicode look-alikes are normalised",
+    "why": "Full-width letters are the same text after NFKC, so they cannot dodge or fake a suffix",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "ops@ｐｅｅｐａｌｃａｒｔ.example",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "boss@peepalcart.example.ｅｖｉｌ.example",
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "nothing-is-converted",
+    "title": "A numeric string is not a number",
+    "why": "\"99999\" must not slip under a numeric rule, and must not be compared as a number either",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": "99999"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": "100"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": true
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 100
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "list-any-item",
+    "title": "A list matches when one item matches",
+    "why": "One outside address among inside ones is enough to hold the mail",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            "a@peepalcart.example",
+            "x@evil.example"
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            "x@evil.example",
+            "a@peepalcart.example"
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            "a@peepalcart.example",
+            "b@PeepalCart.example"
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "list-bad-items",
+    "title": "Lists that cannot be evaluated",
+    "why": "Empty lists, and lists holding anything but strings or numbers, are bad arguments",
+    "policy": {
+      "version": 1,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_*",
+            "create_refund",
+            "send_email",
+            "cancel_order"
+          ]
+        },
+        "ops-analyst": {
+          "tools": [
+            "get_*",
+            "run_query"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "cost": 0.02,
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "deny",
+              "reason": "No refund above 20,000 from the bot"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        },
+        "run_query": {
+          "effect": "read",
+          "cost": 0.05,
+          "rules": [
+            {
+              "when": {
+                "field": "sql",
+                "op": "read_only_sql",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "Only read-only SQL is allowed"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write"
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 5000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            "a@peepalcart.example",
+            5
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            [
+              "a@peepalcart.example"
+            ]
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            "x@evil.example",
+            true
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            null
+          ],
+          "subject": "Your order",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "missing-and-optional",
+    "title": "Missing fields, with and without optional",
+    "why": "A missing field denies unless the condition is optional; optional never excuses a wrong type",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "ship"
+          ]
+        }
+      },
+      "tools": {
+        "ship": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "note",
+                "op": "contains",
+                "value": "fragile",
+                "optional": true
+              },
+              "then": "hold",
+              "reason": "Fragile parcels get a second look"
+            },
+            {
+              "when": {
+                "field": "city",
+                "op": "not_in",
+                "value": [
+                  "Pune",
+                  "Kochi"
+                ]
+              },
+              "then": "deny",
+              "reason": "We only ship to two cities"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "ship",
+        "args": {
+          "city": "Pune"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "city": " KOCHI ",
+          "note": "FRAGILE glass"
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "note": "x"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "city": "Delhi"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "city": "Pune",
+          "note": 5
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "city": "Pune",
+          "note": null
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "city": 5
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship",
+        "args": {
+          "city": "Delhi",
+          "note": "fragile"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "dot-paths",
+    "title": "Dot paths into the arguments",
+    "why": "Missing is fine for an optional condition; a path through a string or a list is bad arguments either way",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "invite"
+          ]
+        }
+      },
+      "tools": {
+        "invite": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "customer.email",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example",
+                "optional": true
+              },
+              "then": "hold"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "invite",
+        "args": {
+          "customer": {
+            "email": "a@peepalcart.example"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {
+          "customer": {
+            "email": "a@evil.example"
+          }
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {
+          "customer": {}
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {},
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {
+          "customer": null
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {
+          "customer": "a@evil.example"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {
+          "customer": [
+            "a@evil.example"
+          ]
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "invite",
+        "args": {
+          "customer.email": "a@evil.example"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "matches-ignores-case",
+    "title": "matches runs on trimmed text and ignores case",
+    "why": "A regular expression rule must not be dodged with capitals or padding",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "tag"
+          ]
+        }
+      },
+      "tools": {
+        "tag": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "label",
+                "op": "matches",
+                "value": "^vip-\\d+$"
+              },
+              "then": "hold"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "tag",
+        "args": {
+          "label": " VIP-12 "
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "tag",
+        "args": {
+          "label": "vip-x"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "tag",
+        "args": {
+          "label": 12
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "eq-needs-same-type",
+    "title": "eq compares like with like",
+    "why": "true is not \"true\" and not 1",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "toggle"
+          ]
+        }
+      },
+      "tools": {
+        "toggle": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "enabled",
+                "op": "eq",
+                "value": true
+              },
+              "then": "hold"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "toggle",
+        "args": {
+          "enabled": true
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "toggle",
+        "args": {
+          "enabled": false
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "toggle",
+        "args": {
+          "enabled": "true"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "toggle",
+        "args": {
+          "enabled": 1
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "in-with-numbers",
+    "title": "in with a list of numbers",
+    "why": "The argument must be a number too; a list argument needs every item to be one",
+    "policy": {
+      "version": 1,
+      "agents": {
+        "bot": {
+          "tools": [
+            "set_level"
+          ]
+        }
+      },
+      "tools": {
+        "set_level": {
+          "effect": "irreversible",
+          "rules": [
+            {
+              "when": {
+                "field": "level",
+                "op": "in",
+                "value": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "then": "allow"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "bot",
+    "calls": [
+      {
+        "tool": "set_level",
+        "args": {
+          "level": 2
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "set_level",
+        "args": {
+          "level": 5
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "set_level",
+        "args": {
+          "level": "2"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "set_level",
+        "args": {
+          "level": [
+            9,
+            1
+          ]
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "set_level",
+        "args": {
+          "level": [
+            9,
+            "1"
+          ]
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "set_level",
+        "args": {
+          "level": [
+            8,
+            9
+          ]
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      }
+    ]
+  }
+]
