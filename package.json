@@ -5,11 +5,20 @@
   "license": "MIT",
   "author": "Jainam Patel",
   "type": "module",
-  "engines": { "node": ">=24" },
-  "bin": { "checkpost": "bin/checkpost.js" },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "checkpost": "bin/checkpost.js"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["bin", "dist", "config", "docs/POLICY.md"],
+  "files": [
+    "bin",
+    "dist",
+    "config",
+    "docs/POLICY.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",
@@ -18,7 +27,8 @@
     "eval": "tsx evals/run.ts",
     "eval:bugs": "tsx evals/bugs.ts",
     "bench": "tsx evals/bench.ts",
-    "checkpost": "tsx src/cli.ts"
+    "checkpost": "tsx src/cli.ts",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
