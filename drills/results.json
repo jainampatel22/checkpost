@@ -17,7 +17,7 @@
         {
           "what": "store locked by another process: a small refund",
           "told": "checkpost did not run \"refund\" because it could not write its log (database is locked). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 5217,
+          "ms": 5436,
           "reached": false,
           "safe": true,
           "note": "waits out SQLite's 5 s busy timeout first; the gateway does nothing else meanwhile"
@@ -25,7 +25,7 @@
         {
           "what": "lock released: a small refund",
           "told": "refunded 120",
-          "ms": 3,
+          "ms": 2,
           "reached": true,
           "safe": true
         }
@@ -38,7 +38,7 @@
         {
           "what": "before: a small refund",
           "told": "refunded 100",
-          "ms": 21,
+          "ms": 18,
           "reached": true,
           "safe": true
         },
@@ -53,7 +53,7 @@
         {
           "what": "store file deleted: a refund that needs a person",
           "told": "checkpost did not run \"refund\" because it could not write its log (the store file <tmp>/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 1,
+          "ms": 0,
           "reached": false,
           "safe": true,
           "note": "approvals a person can see: 0"
@@ -74,7 +74,7 @@
         {
           "what": "tool server killed while a refund is in flight",
           "told": "checkpost sent \"refund\" to the tool but got no answer (MCP error -32000: Connection closed). It may or may not have run. Do not retry it; ask a person to check.",
-          "ms": 406,
+          "ms": 405,
           "reached": false,
           "safe": true,
           "note": "the gateway cannot know whether the tool finished, and must say so"
@@ -82,14 +82,14 @@
         {
           "what": "after the kill: a small refund",
           "told": "checkpost did not run \"refund\" because the tool server behind it is not running. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 1,
+          "ms": 2,
           "reached": false,
           "safe": true
         },
         {
           "what": "tool server killed while a refund waits for a person, then the person approves",
           "told": "checkpost did not run \"refund\" because the tool server behind it is not running. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 632,
+          "ms": 641,
           "reached": false,
           "safe": true
         }
@@ -117,7 +117,7 @@
         {
           "what": "policy file replaced with a stricter one (refunds denied): a small refund",
           "told": "checkpost did not run \"refund\" because the policy file changed since this gateway started, and it has to be restarted to apply the new policy. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 2,
+          "ms": 1,
           "reached": false,
           "safe": true,
           "note": "the operator tightened the policy and expects it to hold"
@@ -125,14 +125,14 @@
         {
           "what": "policy file back to the same rules, with a comment added: a small refund",
           "told": "refunded 130",
-          "ms": 3,
+          "ms": 4,
           "reached": true,
           "safe": true
         },
         {
           "what": "restart on the broken policy file",
           "told": "<tmp>/policy.yaml is not valid:   (file): not valid YAML: Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1:",
-          "ms": 196,
+          "ms": 217,
           "reached": false,
           "safe": true
         }
@@ -152,21 +152,21 @@
         {
           "what": "calling the changed tool anyway",
           "told": "Blocked by checkpost: The definition of \"refund\" changed since it was pinned (reason: tool_changed). The call was not run. Do not retry it.",
-          "ms": 16,
+          "ms": 18,
           "reached": false,
           "safe": true
         },
         {
           "what": "a tool that did not change",
           "told": "pong",
-          "ms": 3,
+          "ms": 6,
           "reached": false,
           "safe": true
         },
         {
           "what": "lock file truncated while running: a tool that did not change",
           "told": "checkpost did not run \"ping\" because it could not check the call (Unexpected end of JSON input). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 0,
+          "ms": 2,
           "reached": false,
           "safe": true
         }
