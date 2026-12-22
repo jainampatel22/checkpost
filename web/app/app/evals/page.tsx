@@ -1,0 +1,14 @@
+import EvalsView from "@/components/EvalsView";
+import { PageHeader } from "@/components/app/Shell";
+import { readEvals } from "@/lib/evals";
+
+export const dynamic = "force-dynamic";
+
+export default function EvalsPage() {
+  return (
+    <>
+      <PageHeader crumb="Evals" title="Evals" description="Every number here is read from a result file that an eval command wrote and that is committed in the repo. Nothing on this page is typed in by hand." />
+      <EvalsView evals={readEvals()} />
+    </>
+  );
+}
