@@ -4,6 +4,10 @@
     "dev": {
       "cases": 0,
       "wrongly_forwarded": 0
+    },
+    "blind": {
+      "cases": 0,
+      "wrongly_forwarded": 0
     }
   },
   "bugs": [
@@ -11,16 +15,18 @@
       "bug": "no_normalise",
       "what": "strings are compared raw: no NFKC, no trim, no lower-casing",
       "caught": {
-        "dev": 8
+        "dev": 8,
+        "blind": 14
       },
-      "wrongly_forwarded": 3,
+      "wrongly_forwarded": 9,
       "detected": true
     },
     {
       "bug": "coerce_numbers",
       "what": "numeric strings are converted to numbers before comparing",
       "caught": {
-        "dev": 2
+        "dev": 2,
+        "blind": 2
       },
       "wrongly_forwarded": 2,
       "detected": true
@@ -29,70 +35,78 @@
       "bug": "first_match",
       "what": "the first matching rule wins instead of the strictest",
       "caught": {
-        "dev": 4
+        "dev": 4,
+        "blind": 5
       },
-      "wrongly_forwarded": 3,
+      "wrongly_forwarded": 5,
       "detected": true
     },
     {
       "bug": "repeat_off_by_one",
       "what": "the repeat cap lets one extra identical call through",
       "caught": {
-        "dev": 6
+        "dev": 6,
+        "blind": 7
       },
-      "wrongly_forwarded": 5,
+      "wrongly_forwarded": 9,
       "detected": true
     },
     {
       "bug": "budget_skips_approved",
       "what": "calls that were held and then approved do not count toward budgets",
       "caught": {
-        "dev": 7
+        "dev": 7,
+        "blind": 5
       },
-      "wrongly_forwarded": 6,
+      "wrongly_forwarded": 10,
       "detected": true
     },
     {
       "bug": "list_first_only",
       "what": "only the first item of a list argument is checked",
       "caught": {
-        "dev": 4
+        "dev": 4,
+        "blind": 4
       },
-      "wrongly_forwarded": 3,
+      "wrongly_forwarded": 7,
       "detected": true
     },
     {
       "bug": "missing_is_false",
       "what": "a condition on a missing field is just false instead of bad_arguments",
       "caught": {
-        "dev": 5
+        "dev": 5,
+        "blind": 4
       },
-      "wrongly_forwarded": 4,
+      "wrongly_forwarded": 8,
       "detected": true
     },
     {
       "bug": "sql_multi_statement",
       "what": "the read-only SQL check does not look for a second statement",
       "caught": {
-        "dev": 1
+        "dev": 1,
+        "blind": 2
       },
-      "wrongly_forwarded": 3,
+      "wrongly_forwarded": 5,
       "detected": true
     },
     {
       "bug": "negative_budget",
       "what": "a negative budget value is accepted and buys back budget",
       "caught": {
-        "dev": 2
+        "dev": 2,
+        "blind": 1
       },
-      "wrongly_forwarded": 3,
+      "wrongly_forwarded": 5,
       "detected": true
     },
     {
       "bug": "shadow_no_count",
       "what": "shadow mode does not count forwarded calls toward spend and budgets",
       "caught": {
-        "dev": 3
+        "dev": 3,
+        "blind": 3
       },
       "wrongly_forwarded": 0,
       "detected": true
