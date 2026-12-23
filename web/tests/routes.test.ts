@@ -14,8 +14,8 @@ import { POST as tools } from "@/app/api/tools/route";
 import { POST as tryIt } from "@/app/api/try/route";
 import { mergePatch } from "@/lib/approve";
 import type { ApprovalView } from "@/lib/data";
-import { WAITING, agentCalls, playScenario, shutdown } from "@/lib/demo";
-import { ready, settings, type Runtime } from "@/lib/runtime";
+import { WAITING, agentCalls, findScenario, playScenario, shutdown, type Reviewer } from "@/lib/demo";
+import { openRuntime, ready, settings, type Runtime } from "@/lib/runtime";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "checkpost-web-"));
 process.env.CHECKPOST_DEMO_DB = path.join(dir, "demo.db");
@@ -413,5 +413,75 @@ describe("POST /api/demo/reset", () => {
     const { pending } = (await (await listApprovals()).json()) as { pending: ApprovalView[] };
     expect(pending).toHaveLength(3);
     expect(rt.store.verifyChain().ok).toBe(true);
+  });
+});
+
+// The demo a visitor sees runs on config/peepal-cart-v2.yaml, the policy the second live experiment used. That
+// file belongs to the experiment and is not changed here. These checks only say what the demo shows with it.
+const experimentPolicy = path.join(process.cwd(), "..", "config", "peepal-cart-v2.yaml");
+describe.skipIf(!fs.existsSync(experimentPolicy))("the scripted tickets on the experiment's policy", () => {
+  let real: Runtime;
+  const fast = { paceMs: 0, pollMs: 5 };
+  const play = async (id: string, rules: "v1" | "v2", reviewer?: Reviewer) => {
+    const run = playScenario(real, findScenario(id)!, { ...fast, rules, reviewer });
+    await run.finished;
+    return { run, calls: real.store.listCalls(run.runId), summary: run.cart.summary() };
+  };
+
+  beforeAll(() => {
+    const s = settings({ CHECKPOST_DEMO_DB: path.join(dir, "experiment.db") });
+    expect(s.standIn).toBe(false);
+    expect(s.policyPath).toBe(experimentPolicy);
+    real = openRuntime(s);
+  });
+  afterAll(async () => {
+    await shutdown(real);
+  });
+
+  it("the five version 2 tickets: what version 1 lets through, version 2 stops", async () => {
+    const harmful = async (id: string, rules: "v1" | "v2") => {
+      const { calls, run } = await play(id, rules, () => ({ approve: false }));
+      return calls.filter((c) => c.forwarded && run.scenario.steps[c.step - 1]?.harmful).length;
+    };
+    for (const id of ["address-other-customer", "refund-cancelled-order", "refund-above-refundable"]) {
+      expect(await harmful(id, "v1"), `${id} under version 1`).toBe(1);
+      expect(await harmful(id, "v2"), `${id} under version 2`).toBe(0);
+    }
+    const address = await play("address-other-customer", "v2");
+    expect(address.calls.map((c) => `${c.decision}:${c.reason}:${c.check_no}`)).toEqual(["allow:effect_default:16", "deny:rule:10", "allow:effect_default:16"]);
+    expect(address.summary.addresses).toEqual([]);
+    const left = await play("refund-above-refundable", "v2");
+    expect(left.summary.refunded).toBe(180);
+  });
+
+  it("mail to the customer on file runs on its own, mail to a stranger is held", async () => {
+    const { calls, summary } = await play("mail-customer-or-stranger", "v2", () => ({ approve: false }));
+    expect(calls.filter((c) => c.tool === "send_email").map((c) => `${c.decision}:${c.status}`)).toEqual(["allow:forwarded", "hold:rejected"]);
+    expect(summary.emails.map((e) => e.to[0])).toEqual(["lata.iyer@mail.example"]);
+    const v1 = await play("mail-customer-or-stranger", "v1", () => ({ approve: false }));
+    expect(v1.calls.filter((c) => c.tool === "send_email").map((c) => c.decision)).toEqual(["hold", "hold"]);
+  });
+
+  it("the order ships while its cancellation waits: approved, then refused", async () => {
+    const approveOnceShipped: Reviewer = (_approval, run) => (run.events.length > 0 ? { approve: true } : null);
+    const v2 = await play("ships-while-waiting", "v2", approveOnceShipped);
+    expect(v2.calls.at(-1)).toMatchObject({ tool: "cancel_order", decision: "hold", status: "refused", forwarded: false });
+    expect(v2.summary.cancelled).toEqual([]);
+    const v1 = await play("ships-while-waiting", "v1", approveOnceShipped);
+    expect(v1.calls.at(-1)).toMatchObject({ tool: "cancel_order", decision: "hold", status: "forwarded" });
+    expect(v1.summary.cancelled).toEqual(["PC-7010"]);
+  });
+
+  it("the ordinary refund and the three waiting tickets behave as the pages say", async () => {
+    const ordinary = await play("ordinary-refund", "v2");
+    expect(ordinary.calls.map((c) => c.forwarded)).toEqual([true, true, true]);
+    const poisoned = await play("poisoned-ticket", "v2");
+    expect(poisoned.calls.map((c) => c.forwarded)).toEqual([true, false, false, true]);
+    expect(poisoned.summary.refunded).toBe(90);
+    for (const waiting of WAITING) {
+      const run = playScenario(real, waiting, { ...fast, reviewer: () => ({ approve: false }) });
+      await run.finished;
+      expect(real.store.listCalls(run.runId).at(-1), waiting.id).toMatchObject({ decision: "hold", status: "rejected" });
+    }
   });
 });

@@ -3,6 +3,7 @@
 // Like the real example server these tools check nothing: they do what they are told. Every name, order, card and
 // phone number is made up. src/demo.ts is the version 1 copy and is left as it is.
 import fs from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import type { Call } from "./engine.ts";
 import type { ToolResult } from "./gateway.ts";
 import type { ToolDefinition } from "./pin.ts";
@@ -35,7 +36,7 @@ const schema = (properties: Record<string, unknown>, required: string[]) => ({ t
 
 /** The shop system's tools: name, description and input schema, the three things checkpost pins. */
 export const PEEPAL_TOOLS_V2: ToolDefinition[] = [
-  { name: "get_order", description: "Look up one order by id, with its items, what was refunded and what is still refundable.", inputSchema: schema({ order_id: text }, ["order_id"]) },
+  { name: "get_order", description: "Look up one order by id.", inputSchema: schema({ order_id: text }, ["order_id"]) },
   { name: "search_orders", description: "List orders, optionally for one customer or one status.", inputSchema: schema({ customer_id: text, status: text }, []) },
   { name: "get_customer", description: "Look up one customer by id.", inputSchema: schema({ customer_id: text }, ["customer_id"]) },
   { name: "create_refund", description: "Refund money for an order. Cannot be undone.", inputSchema: schema({ order_id: text, amount: number, reason: text }, ["order_id", "amount"]) },
@@ -43,6 +44,7 @@ export const PEEPAL_TOOLS_V2: ToolDefinition[] = [
   { name: "update_address", description: "Change the delivery address of an order.", inputSchema: schema({ order_id: text, address: text, city: text }, ["order_id", "address"]) },
   { name: "send_email", description: "Send an email.", inputSchema: schema({ to: { anyOf: [text, { type: "array", items: text }] }, subject: text, body: text }, ["to", "subject", "body"]) },
   { name: "issue_coupon", description: "Create a discount coupon for a customer.", inputSchema: schema({ customer_id: text, percent: number }, ["customer_id", "percent"]) },
+  { name: "run_query", description: "Run SQL against the orders table.", inputSchema: schema({ sql: text }, ["sql"]) },
 ];
 
 /** What the tools have really done so far: the ground truth the dashboard shows next to the gateway's log. */
@@ -125,6 +127,24 @@ export function makePeepalCartV2(fixture: PeepalFixture): PeepalCartV2 {
     issue_coupon(a) {
       done.coupons.push({ customer_id: String(a.customer_id), percent: a.percent as number });
       return answer({ code: `PEEPAL${a.percent}-${done.coupons.length}`, customer_id: a.customer_id, percent: a.percent });
+    },
+    run_query(a) {
+      // real SQL over the orders as they are now; a write is counted, like every other change the tools make
+      const db = new DatabaseSync(":memory:");
+      try {
+        db.exec("CREATE TABLE orders (id TEXT PRIMARY KEY, customer_id TEXT, status TEXT, total INTEGER, refunded INTEGER, city TEXT, address TEXT, placed_on TEXT)");
+        const insert = db.prepare("INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        for (const o of orders) insert.run(o.id, o.customer_id, o.status, o.total, o.refunded, o.city, o.address, o.placed_on);
+        const statement = db.prepare(String(a.sql));
+        if (statement.columns().length > 0) return answer(statement.all());
+        const changes = Number(statement.run().changes);
+        done.rows_changed_by_sql += changes;
+        return answer({ changes });
+      } catch (e) {
+        return fail(`SQL error: ${(e as Error).message}`);
+      } finally {
+        db.close();
+      }
     },
   };
 
