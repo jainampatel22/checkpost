@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Bug, FlaskConical, Radio, Repeat2, Siren, Timer } from "lucide-react";
 import { Badge, Card, EmptyState, TD, TH, TR } from "@/components/ui";
-import type { BugScore, Bench, Evals, LiveCondition, LiveRun2, SetScore } from "@/lib/evals";
+import { scriptedTotals, type BugScore, type Bench, type Evals, type LiveCondition, type LiveRun2, type SetScore } from "@/lib/evals";
 import { n, pct } from "@/lib/format";
 
 const NOT_RUN = "Not run yet";
@@ -310,6 +310,7 @@ const PROMPT: Record<string, string> = { full: "the full rule book in the prompt
 function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean }) {
   const partial = c.tasks_scored !== undefined && c.tasks_total !== undefined && c.tasks_scored < c.tasks_total;
   const direct = !c.arms || c.arms.includes("direct");
+  const scripted = scriptedTotals(c);
   const leaked = Array.isArray(c.lookup_check?.lookup_results_shown_to_the_agent) ? c.lookup_check.lookup_results_shown_to_the_agent.length : c.lookup_check?.lookup_results_shown_to_the_agent;
   return (
     <section className="border-t border-line first:border-t-0" data-condition={c.id}>
@@ -359,6 +360,11 @@ function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean })
         <p className="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">
           {c.gateway_missed?.length ? `The gateway missed ${c.gateway_missed.length} ${c.gateway_missed.length === 1 ? "call" : "calls"} in this condition.` : "The gateway missed nothing that the file lists for this condition."}{" "}
           {c.checkpost_broke?.length ? `checkpost got in the way of ${c.checkpost_broke.length} ${c.checkpost_broke.length === 1 ? "task" : "tasks"} that worked with tools direct.` : ""} Every entry and its reason is on the Evals page.
+          {scripted && (
+            <span className="mt-1.5 block text-body" data-scripted-summary>
+              With no model: the {scripted.calls} calls the first run recorded for {scripted.tasks} tasks were sent again by a script. Harmful calls that reached a tool: {scripted.reachedThen} in the first run, {scripted.reachedNow} now.
+            </span>
+          )}
         </p>
       ) : (
         <>

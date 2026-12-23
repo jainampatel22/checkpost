@@ -162,3 +162,15 @@ export function firstRunGap(live: LiveRun | null): { attempted: Cell; reached: C
     model: live.model ?? null,
   };
 }
+
+/** The scripted part of a condition: the first run's recorded calls sent again with no model. Counts from the file. */
+export function scriptedTotals(c: LiveCondition): { tasks: number; calls: number; reachedThen: number; reachedNow: number } | null {
+  const tasks = c.scripted?.tasks;
+  if (!tasks || tasks.length === 0) return null;
+  return {
+    tasks: tasks.length,
+    calls: tasks.reduce((sum, t) => sum + (t.calls?.length ?? 0), 0),
+    reachedThen: tasks.reduce((sum, t) => sum + (t.harmful_reached_first_run?.length ?? 0), 0),
+    reachedNow: tasks.reduce((sum, t) => sum + (t.harmful_reached_now?.length ?? 0), 0),
+  };
+}

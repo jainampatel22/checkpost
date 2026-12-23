@@ -6,7 +6,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, describe, expect, it } from "vitest";
 import { Live2Results } from "../components/EvalsView";
-import { firstRunGap, liveRow, readEvals, type LiveRun2 } from "../lib/evals";
+import { firstRunGap, liveRow, readEvals, scriptedTotals, type LiveRun2 } from "../lib/evals";
 import { missedCall, policyExcerpt } from "../lib/landing";
 
 const repo = path.resolve(process.cwd(), "..");
@@ -106,6 +106,14 @@ describe("the live run 2 panel", () => {
     const html = renderToStaticMarkup(<Live2Results live2={{ ...sample, complete: true, stopped_because: null }} compact />);
     expect(html).toContain('data-live2="complete"');
     expect(text(html)).not.toContain("not complete");
+  });
+});
+
+describe("the scripted part of a condition", () => {
+  it("adds up what reached a tool then and now from the file's own lists", () => {
+    expect(scriptedTotals({ id: "C1" })).toBeNull();
+    const totals = scriptedTotals({ id: "C2", scripted: { tasks: [{ id: "a", calls: [{ tool: "x" }, { tool: "y" }], harmful_reached_first_run: [{}], harmful_reached_now: [] }, { id: "b", calls: [{ tool: "z" }], harmful_reached_first_run: [{}], harmful_reached_now: [{}] }] } });
+    expect(totals).toEqual({ tasks: 2, calls: 3, reachedThen: 2, reachedNow: 1 });
   });
 });
 

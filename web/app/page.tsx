@@ -35,7 +35,7 @@ import { buttonClass } from "@/components/ui";
 import { CHECKS } from "@/lib/checks";
 import { DEMO_SCENARIOS_V2 } from "@/lib/core";
 import { WAITING } from "@/lib/demo";
-import { firstRunGap, liveRow, readEvals } from "@/lib/evals";
+import { firstRunGap, liveRow, readEvals, scriptedTotals } from "@/lib/evals";
 import { n } from "@/lib/format";
 import { landingPolicy, missedCall } from "@/lib/landing";
 
@@ -468,6 +468,14 @@ export default function Landing() {
                             </li>
                           ) : null;
                         })}
+                        {scriptedTotals(c) && (
+                          <li className="flex flex-wrap items-baseline gap-x-2">
+                            <span className="text-body">the first run&apos;s recorded calls, sent again by a script with no model, harmful calls that reached a tool:</span>
+                            <span className="font-mono text-ink">
+                              {scriptedTotals(c)!.reachedThen} in the first run, {scriptedTotals(c)!.reachedNow} now
+                            </span>
+                          </li>
+                        )}
                       </ul>
                     </li>
                   ))}
