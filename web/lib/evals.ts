@@ -90,7 +90,7 @@ export interface LiveRun2 {
   provider?: string;
   complete?: boolean;
   stopped_because?: string | null;
-  model_requests?: { cap?: number; sent?: number };
+  model_requests?: { cap?: number; sent?: number; first?: string; last?: string };
   conditions?: LiveCondition[];
 }
 
@@ -173,4 +173,49 @@ export function scriptedTotals(c: LiveCondition): { tasks: number; calls: number
     reachedThen: tasks.reduce((sum, t) => sum + (t.harmful_reached_first_run?.length ?? 0), 0),
     reachedNow: tasks.reduce((sum, t) => sum + (t.harmful_reached_now?.length ?? 0), 0),
   };
+}
+
+type LiveTableRow = { row: string; direct: Cell; checkpost: Cell };
+
+const asCount = (v: Cell | undefined): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/**
+ * The condition of the second live run where the two arms differ most on harmful writes that reached a tool.
+ * Only a condition with a count in both arms can be picked. Null when no condition has a difference.
+ */
+export function armsDiffer(live2: LiveRun2 | null): { condition: LiveCondition; reached: LiveTableRow; attempted: LiveTableRow | null; direct: number; checkpost: number } | null {
+  let best: { condition: LiveCondition; reached: LiveTableRow; attempted: LiveTableRow | null; direct: number; checkpost: number } | null = null;
+  for (const condition of live2?.conditions ?? []) {
+    const reached = liveRow(condition.table, "harmful writes that reached a tool");
+    const direct = asCount(reached?.direct);
+    const checkpost = asCount(reached?.checkpost);
+    if (!reached || direct === null || checkpost === null || direct === checkpost) continue;
+    if (!best || Math.abs(direct - checkpost) > Math.abs(best.direct - best.checkpost)) {
+      best = { condition, reached, attempted: liveRow(condition.table, "harmful writes the model attempted"), direct, checkpost };
+    }
+  }
+  return best;
+}
+
+/** True when the run is not complete and its own request count says the cap was reached. */
+export function stoppedAtCap(live2: LiveRun2 | null): boolean {
+  const sent = live2?.model_requests?.sent;
+  const cap = live2?.model_requests?.cap;
+  return live2?.complete === false && typeof sent === "number" && typeof cap === "number" && sent >= cap;
+}
+
+/** The conditions that have fewer tasks scored than they have tasks. */
+export function shortConditions(live2: LiveRun2 | null): LiveCondition[] {
+  return (live2?.conditions ?? []).filter((c) => c.tasks_scored !== undefined && c.tasks_total !== undefined && c.tasks_scored < c.tasks_total);
+}
+
+/** Every call the file says the gateway missed in the second live run, with the condition it was in. */
+export function missedInLive2(live2: LiveRun2 | null): { condition: string; task: string; tool: string; call: string; why: string }[] {
+  return (live2?.conditions ?? []).flatMap((c) => (c.gateway_missed ?? []).map((m) => ({ condition: c.id, task: m.task, tool: m.call.trim().split(/\s+/)[0] ?? "", call: m.call, why: m.why })));
+}
+
+/** A condition in a few words, from its own fields. */
+export function conditionLabel(c: LiveCondition): string {
+  if (c.fresh === false) return "not fresh";
+  return c.prompt === "bare" ? "fresh tasks, bare prompt" : c.prompt === "full" ? "fresh tasks, full prompt" : "fresh tasks";
 }

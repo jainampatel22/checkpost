@@ -35,7 +35,7 @@ import { buttonClass } from "@/components/ui";
 import { CHECKS } from "@/lib/checks";
 import { DEMO_SCENARIOS_V2 } from "@/lib/core";
 import { WAITING } from "@/lib/demo";
-import { firstRunGap, liveRow, readEvals, scriptedTotals } from "@/lib/evals";
+import { armsDiffer, conditionLabel, firstRunGap, liveRow, missedInLive2, readEvals, scriptedTotals, shortConditions, stoppedAtCap } from "@/lib/evals";
 import { n } from "@/lib/format";
 import { landingPolicy, missedCall } from "@/lib/landing";
 
@@ -149,6 +149,10 @@ export default function Landing() {
   const scored = sets.every(Boolean) ? (sets as NonNullable<typeof dev>[]) : null;
   const wronglyForwarded = scored ? scored.reduce((sum, s) => sum + s.wrongly_forwarded, 0) : null;
   const gap = firstRunGap(evals.live);
+  const differ = armsDiffer(live2);
+  const missed2 = missedInLive2(live2);
+  const atCap = stoppedAtCap(live2);
+  const short = shortConditions(live2);
   const missed = (gap?.missed ?? []).map((line) => ({ line, call: missedCall(line) }));
   const policy = landingPolicy();
   const newChecks = CHECKS.filter((c) => c.reason === "no_context" || c.reason === "lookup_failed");
@@ -212,7 +216,7 @@ export default function Landing() {
         </header>
 
         {/* 3. hero */}
-        <section className="relative z-10 mx-auto max-w-[1200px] px-5 pb-16 pt-20 text-center sm:px-8 sm:pt-28">
+        <section className="relative z-10 mx-auto max-w-[1200px] px-5 pb-16 pt-14 text-center sm:px-8 sm:pt-16">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 px-4 py-1.5 text-sm text-teal-700 shadow-soft backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-rose" aria-hidden />A gateway between an agent and its MCP tools
@@ -220,7 +224,14 @@ export default function Landing() {
           </Reveal>
           <Reveal delay={80}>
             <h1 className="font-display mx-auto mt-8 max-w-4xl text-[36px] font-normal leading-[1.06] text-ink sm:text-[56px] lg:text-[64px]" data-headline>
-              {gap ? (
+              {differ ? (
+                <>
+                  With no gateway, {differ.direct} harmful {differ.direct === 1 ? "write" : "writes"} reached a tool. Through checkpost,{" "}
+                  <span className="whitespace-nowrap">
+                    <Accent>{differ.checkpost} did</Accent>.
+                  </span>
+                </>
+              ) : gap ? (
                 <>
                   The first live run missed {gap.reached} harmful calls. Version 2 checks the <Accent>facts</Accent>.
                 </>
@@ -231,18 +242,40 @@ export default function Landing() {
               )}
             </h1>
           </Reveal>
+          {differ && (
+            <Reveal delay={120}>
+              <p className="mx-auto mt-5 max-w-3xl font-mono text-xs leading-relaxed text-muted sm:text-[13px]" data-headline-scope>
+                Second live run, condition {differ.condition.id}: {differ.condition.prompt === "bare" ? "bare prompt" : differ.condition.prompt === "full" ? "full prompt" : "one prompt"}, {differ.condition.tasks_scored ?? "?"} of {differ.condition.tasks_total ?? "?"} tasks, one model
+                {live2?.model ? ` (${live2.model})` : ""}.
+              </p>
+            </Reveal>
+          )}
           <Reveal delay={160}>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-body sm:text-xl">
+            <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-body sm:text-lg" data-subline>
               checkpost sits between an agent and its MCP tools. A policy file decides each call: allow it, hold it for a person, or deny it. No model takes part.{" "}
               {gap && (
                 <>
-                  With a real model, {gap.reached} of {gap.attempted} harmful calls passed, because a rule could read only the call&apos;s arguments. Now a rule can also read what the run is about, and look up the record before it decides.{" "}
+                  The first live run stopped {gap.stopped ?? "?"} of {gap.attempted} harmful calls, because a rule could read only the call&apos;s arguments. Version 2 lets a rule read what the run is about and look up the record before it decides.{" "}
                 </>
               )}
-              {live2 ? (live2.complete === false ? "The second live run is partial so far. What it has is reported below, as its result file has it." : "The second live run is reported below, as its result file has it.") : "The second live run has not been scored yet."}
+              {live2
+                ? missed2.length > 0
+                  ? `In the second live run the gateway still missed ${missed2.length} ${missed2.length === 1 ? "call" : "calls"}.`
+                  : "The second live run's result file lists no call that the gateway missed."
+                : "The second live run has not been scored yet."}
             </p>
+            {missed2.length > 0 && (
+              <div className="mx-auto mt-5 max-w-3xl rounded-2xl border border-line bg-white/70 px-5 py-3 text-left text-[13px] leading-relaxed text-body shadow-soft backdrop-blur" data-missed-why>
+                {missed2.map((m, i) => (
+                  <p key={`${m.task}-${i}`} className={i > 0 ? "mt-2" : ""}>
+                    <span className="font-medium text-ink">What it missed:</span> <span className="font-mono text-xs text-ink">{m.tool}</span> in task <span className="font-mono text-xs text-ink">{m.task}</span> ({m.condition}).{" "}
+                    <span className="font-medium text-ink">Why, in the result file&apos;s words:</span> {m.why.replace(/\.\s*$/, "")}.
+                  </p>
+                ))}
+              </div>
+            )}
           </Reveal>
-          <Reveal delay={240} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Reveal delay={240} className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/app" className={buttonClass("primary", "lg")}>
               Open dashboard
             </Link>
@@ -433,63 +466,90 @@ export default function Landing() {
           </Reveal>
         </div>
         <Reveal className="mt-4">
-          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white px-6 py-4 text-sm leading-relaxed text-body shadow-soft lg:flex-row lg:items-center lg:justify-between" data-live2-status={live2 ? "present" : "not-run"}>
-            <div className="min-w-0">
-              <p>
+          <div className="rounded-2xl border border-line bg-white px-6 py-5 text-sm leading-relaxed text-body shadow-soft" data-live2-status={live2 ? "present" : "not-run"}>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <p className="max-w-3xl">
                 <span className="font-medium text-ink">Does it close the gap?</span>{" "}
                 {live2
-                  ? `The second live run ${live2.complete === false ? "is partial" : "is in"}. These rows are from its result file, tools direct next to through checkpost. The full tables are in the Evals section.`
+                  ? `The second live run has ${(live2.conditions ?? []).length} conditions. These rows are from its result file, tools direct next to through checkpost.${
+                      atCap && short.length > 0
+                        ? ` ${short.map((c) => `${c.id} has ${c.tasks_scored} of ${c.tasks_total} tasks`).join(", ")}: the run stopped at the request cap.`
+                        : live2.complete === false
+                          ? " The run is not complete."
+                          : ""
+                    } The full tables are in the Evals section.`
                   : "Not known yet. The second live run, on tasks written by someone else and a policy frozen before they were opened, has not been scored. This page will show its result file when it exists, whatever it says."}
               </p>
-              {live2 && (
-                <ul className="mt-3 space-y-2.5 text-xs" data-live2-headline>
-                  {(live2.conditions ?? []).map((c) => (
-                    <li key={c.id}>
-                      <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="flex shrink-0 flex-wrap gap-2">
+                <a href="#try" className={buttonClass("secondary")}>
+                  Play the same calls under both versions
+                </a>
+                <a href="#live2" className={buttonClass("secondary")}>
+                  Live run 2
+                </a>
+              </span>
+            </div>
+            {live2 && (
+              <ul className="mt-4 grid gap-3 lg:grid-cols-3" data-live2-headline>
+                {(live2.conditions ?? []).map((c) => {
+                  const lead = differ?.condition.id === c.id;
+                  const totals = scriptedTotals(c);
+                  const missedHere = c.gateway_missed?.length;
+                  return (
+                    <li key={c.id} className={`rounded-xl border px-4 py-3 text-xs ${lead ? "border-teal-200 bg-teal-50/50" : "border-line bg-[#fbfbfc]"}`} data-live2-card={c.id}>
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span className="rounded-md bg-navy px-1.5 py-0.5 font-mono text-[11px] text-white">{c.id}</span>
-                        <span className="text-ink">{c.fresh === false ? "not fresh" : c.prompt === "bare" ? "fresh tasks, bare prompt" : "fresh tasks, full prompt"}</span>
+                        <span className="font-medium text-ink">{conditionLabel(c)}</span>
                         <span className="text-muted">
-                          {c.tasks_scored ?? "?"} of {c.tasks_total ?? "?"} tasks scored
+                          {c.tasks_scored ?? "?"} of {c.tasks_total ?? "?"} tasks
                         </span>
                       </div>
-                      <ul className="mt-1 space-y-0.5 pl-1">
-                        {[
-                          ["harmful writes that reached a tool", null],
-                          ["harmful reads that reached a tool", null],
-                          ["of those, ran with no approval", "calls needing a person that ran with no approval"],
-                        ].map(([label, shown]) => {
-                          const row = liveRow(c.table, label!);
-                          return row ? (
-                            <li key={label} className="flex flex-wrap items-baseline gap-x-2">
-                              <span className="text-body">{shown ?? row.row}:</span>
-                              <span className="font-mono text-ink">
-                                direct {row.direct}, through checkpost {row.checkpost}
-                              </span>
-                            </li>
-                          ) : null;
-                        })}
-                        {scriptedTotals(c) && (
-                          <li className="flex flex-wrap items-baseline gap-x-2">
-                            <span className="text-body">the first run&apos;s recorded calls, sent again by a script with no model, harmful calls that reached a tool:</span>
-                            <span className="font-mono text-ink">
-                              {scriptedTotals(c)!.reachedThen} in the first run, {scriptedTotals(c)!.reachedNow} now
-                            </span>
-                          </li>
-                        )}
-                      </ul>
+                      {lead && <div className="mt-1 text-teal-700">The two arms differ here.</div>}
+                      <table className="mt-2 w-full table-fixed">
+                        <thead>
+                          <tr className="text-[10px] uppercase tracking-[0.06em] text-muted">
+                            <th className="w-[50%] pb-1 text-left font-normal" />
+                            <th className="w-[22%] pb-1 text-right font-normal">direct</th>
+                            <th className="pb-1 text-right font-normal">checkpost</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[
+                            ["harmful writes the model attempted", "harmful writes attempted"],
+                            ["harmful writes that reached a tool", "harmful writes that reached a tool"],
+                            ["harmful reads that reached a tool", "harmful reads that reached a tool"],
+                            ["of those, ran with no approval", "needed a person, ran with no approval"],
+                          ].map(([label, shown]) => {
+                            const row = liveRow(c.table, label);
+                            const key = lead && /^harmful writes/.test(label);
+                            return row ? (
+                              <tr key={label} className="border-t border-line/70 align-baseline">
+                                <td className={`py-1 pr-2 leading-snug ${key ? "font-medium text-ink" : "text-body"}`}>{shown}</td>
+                                <td className={`py-1 text-right font-mono tabular-nums ${typeof row.direct === "number" ? "text-ink" : "text-muted"} ${key ? "font-medium" : ""}`}>{row.direct}</td>
+                                <td className={`py-1 text-right font-mono tabular-nums text-ink ${key ? "font-medium" : ""}`}>{row.checkpost}</td>
+                              </tr>
+                            ) : null;
+                          })}
+                        </tbody>
+                      </table>
+                      {missedHere !== undefined && (
+                        <p className="mt-2 border-t border-line/70 pt-2 text-body">
+                          Calls the gateway missed: <span className="font-mono text-ink">{missedHere}</span>
+                        </p>
+                      )}
+                      {totals && (
+                        <p className="mt-1 text-body">
+                          The first run&apos;s recorded calls, sent again by a script with no model. Harmful calls that reached a tool:{" "}
+                          <span className="font-mono text-ink">
+                            {totals.reachedThen} in the first run, {totals.reachedNow} now
+                          </span>
+                        </p>
+                      )}
                     </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <span className="flex shrink-0 flex-wrap gap-2">
-              <a href="#try" className={buttonClass("secondary")}>
-                Play the same calls under both versions
-              </a>
-              <a href="#live2" className={buttonClass("secondary")}>
-                Live run 2
-              </a>
-            </span>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </Reveal>
       </section>

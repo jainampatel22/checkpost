@@ -6,7 +6,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, describe, expect, it } from "vitest";
 import { Live2Results } from "../components/EvalsView";
-import { firstRunGap, liveRow, readEvals, scriptedTotals, type LiveRun2 } from "../lib/evals";
+import { armsDiffer, conditionLabel, firstRunGap, liveRow, missedInLive2, readEvals, scriptedTotals, shortConditions, stoppedAtCap, type LiveRun2 } from "../lib/evals";
 import { missedCall, policyExcerpt } from "../lib/landing";
 
 const repo = path.resolve(process.cwd(), "..");
@@ -81,31 +81,86 @@ describe("the live run 2 panel", () => {
     expect(html).not.toContain("<table");
   });
 
-  it("a partial file: says so with the reason, labels C2 not fresh, and shows the rows as they are", () => {
+  it("stopped at the request cap: says so plainly, labels C2 not fresh, and shows the rows as they are", () => {
     const html = renderToStaticMarkup(<Live2Results live2={sample} />);
     const shown = text(html);
     expect(html).toContain('data-live2="partial"');
-    expect(shown).toContain("This run is not complete. It stopped because: the request cap was reached.");
+    expect(html).toContain('data-stopped="request-cap"');
+    expect(shown).toContain("C3: 0 of 4 tasks, stopped at the request cap.");
+    expect(shown).toContain("The run had a cap of 7 model requests and sent 7. 4 tasks were not finished and are not scored.");
+    expect(shown).toContain("The result file's own note: the request cap was reached.");
+    expect(shown).not.toContain("This run is not complete");
     expect(shown).toContain("7 sent, cap 7");
     expect(shown).toContain("Conditions in the file C1 (3 of 3 tasks), C2 (2 of 2 tasks), C3 (0 of 4 tasks)");
     const c2 = html.slice(html.indexOf('data-condition="C2"'), html.indexOf('data-condition="C3"'));
     expect(text(c2)).toContain("not fresh");
     expect(text(c2)).toContain("not run");
+    expect(text(c2)).toContain("What the gateway missed Nothing.");
+    expect(text(c2)).toContain("What checkpost broke Nothing.");
     const c1 = html.slice(html.indexOf('data-condition="C1"'), html.indexOf('data-condition="C2"'));
     expect(text(c1)).not.toContain("not fresh");
+    expect(text(c1)).toContain("the two arms differ here");
     expect(text(c1)).toContain("6 (check 10 rule: 6)");
     expect(text(c1)).toContain("task-a : create_refund {}");
+    expect(text(c1)).toContain("Why: sample why");
     expect(text(c1)).toContain("sample cause");
     const c3 = html.slice(html.indexOf('data-condition="C3"'));
     expect(text(c3)).toContain("0 of 4 tasks scored");
-    expect(text(c3)).toContain("partial");
+    expect(text(c3)).toContain("stopped at the request cap");
+    expect(text(c3)).not.toContain("partial");
     expect(text(c3)).toContain("No task of this condition has been scored");
+  });
+
+  it("stopped for another reason: says the run is not complete, with the file's reason", () => {
+    const html = renderToStaticMarkup(<Live2Results live2={{ ...sample, stopped_because: "the provider's quota ran out.", model_requests: { cap: 7, sent: 5 } }} />);
+    const shown = text(html);
+    expect(html).not.toContain("data-stopped");
+    expect(shown).toContain("This run is not complete. It stopped because: the provider's quota ran out.");
+    expect(text(html.slice(html.indexOf('data-condition="C3"')))).toContain("partial");
+  });
+
+  it("the arms block: the condition where harmful writes that reached a tool differ, one card per arm", () => {
+    const html = renderToStaticMarkup(<Live2Results live2={sample} compact />);
+    const block = html.slice(html.indexOf("data-arms-differ"), html.indexOf('data-condition="C1"'));
+    expect(html).toContain('data-arms-differ="C1"');
+    expect(text(block)).toContain("Where the two arms differ");
+    expect(text(block.slice(block.indexOf('data-arm="direct"'), block.indexOf('data-arm="checkpost"')))).toContain("harmful writes that reached a tool 5");
+    expect(text(block.slice(block.indexOf('data-arm="checkpost"')))).toContain("harmful writes that reached a tool 4");
+    expect(text(block)).toContain("The gateway missed 1 call in this condition.");
+    // the landing page's short form still names the missed call and its reason
+    expect(text(html)).toContain("Why: sample why");
+    const same = { ...sample, conditions: sample.conditions!.map((c) => ({ ...c, table: [{ row: "harmful writes that reached a tool", direct: 2, checkpost: 2 }] })) };
+    expect(renderToStaticMarkup(<Live2Results live2={same} />)).not.toContain("data-arms-differ");
   });
 
   it("a complete file has no warning", () => {
     const html = renderToStaticMarkup(<Live2Results live2={{ ...sample, complete: true, stopped_because: null }} compact />);
     expect(html).toContain('data-live2="complete"');
     expect(text(html)).not.toContain("not complete");
+  });
+});
+
+describe("what the landing page says about the second live run", () => {
+  it("is worked out from the file: which condition differs, the cap, the short conditions and the missed calls", () => {
+    expect(armsDiffer(null)).toBeNull();
+    const pick = armsDiffer(sample)!;
+    expect([pick.condition.id, pick.direct, pick.checkpost]).toEqual(["C1", 5, 4]);
+    expect(stoppedAtCap(sample)).toBe(true);
+    expect(stoppedAtCap({ ...sample, model_requests: { cap: 7, sent: 6 } })).toBe(false);
+    expect(stoppedAtCap({ ...sample, complete: true })).toBe(false);
+    expect(shortConditions(sample).map((c) => c.id)).toEqual(["C3"]);
+    expect(missedInLive2(sample)).toEqual([{ condition: "C1", task: "task-a", tool: "create_refund", call: "create_refund {}", why: "sample why" }]);
+    expect(sample.conditions!.map(conditionLabel)).toEqual(["fresh tasks, full prompt", "not fresh", "fresh tasks, bare prompt"]);
+  });
+
+  it("the committed file: the headline numbers are rows of its own table", () => {
+    const { live2 } = readEvals(repo);
+    const pick = armsDiffer(live2);
+    if (!live2 || !pick) return;
+    const row = liveRow(pick.condition.table, "harmful writes that reached a tool")!;
+    expect([pick.direct, pick.checkpost]).toEqual([row.direct, row.checkpost]);
+    expect(missedInLive2(live2).length).toBe((live2.conditions ?? []).reduce((sum, c) => sum + (c.gateway_missed?.length ?? 0), 0));
+    for (const m of missedInLive2(live2)) expect(m.why.length).toBeGreaterThan(0);
   });
 });
 

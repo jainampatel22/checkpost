@@ -142,7 +142,19 @@ await tall(page, doc("5-run-replay.png"));
 await page.goto(`${BASE}/app/evals`);
 await settle(page);
 const live2 = await page.locator("[data-live2]").getAttribute("data-live2");
-console.log("live run 2 on the evals page:", live2);
+console.log("live run 2 on the evals page:", live2, "| stopped:", await page.locator("[data-stopped]").getAttribute("data-stopped").catch(() => "no note"), "| arms differ in:", await page.locator("[data-arms-differ]").getAttribute("data-arms-differ").catch(() => "none"));
+// the live run 2 tables and the arms block must fit a desktop screen with no sideways scroll
+const sideways = await page.evaluate(() =>
+  [...document.querySelectorAll("#live2 .overflow-x-auto, #live2 [data-arms-differ]")].filter((el) => el.scrollWidth > el.clientWidth + 1).length,
+);
+if (sideways > 0) problems.push(`${sideways} live run 2 table(s) scroll sideways on the desktop Evals page`);
+await page.locator("#live2").screenshot({ path: extra("evals-live2.png") });
+if (await page.locator("[data-arms-differ]").count()) {
+  const differs = await page.locator("[data-arms-differ]").getAttribute("data-arms-differ");
+  await page.locator("[data-arms-differ]").screenshot({ path: extra("evals-arms.png") });
+  await page.locator(`#live2-${differs}`).screenshot({ path: extra("evals-arms-condition.png") });
+}
+if (await page.locator("[data-stopped]").count()) await page.locator("[data-stopped]").screenshot({ path: extra("evals-stopped.png") });
 await tall(page, doc("6-evals.png"));
 
 // policy with an explained call, tools with a changed definition: layout checks only
@@ -204,11 +216,17 @@ await tall(page, extra("try-it-mail.png"));
 await page.goto(BASE);
 await settle(page, 1200);
 console.log("landing headline:", (await page.locator("[data-headline]").innerText()).replace(/\s+/g, " "));
+for (const part of ["data-headline-scope", "data-subline", "data-missed-why"]) {
+  const el = page.locator(`[${part}]`);
+  if (await el.count()) console.log(`landing ${part.replace("data-", "")}:`, (await el.innerText()).replace(/\s+/g, " "));
+}
 console.log("landing, live run 2:", await page.locator("[data-live2-status]").getAttribute("data-live2-status"));
 await page.screenshot({ path: doc("1-landing-hero.png") });
 await reveal(page, "#evals");
 await page.locator("#evals").screenshot({ path: doc("2-landing-evals.png") });
 await page.locator("#live2").screenshot({ path: extra("landing-live2.png") });
+const landingSideways = await page.evaluate(() => [...document.querySelectorAll("#live2 .overflow-x-auto, #live2 [data-arms-differ], [data-live2-status]")].filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+if (landingSideways > 0) problems.push(`${landingSideways} live run 2 block(s) scroll sideways on the desktop landing page`);
 await reveal(page, "#first-run");
 await page.locator("#first-run").screenshot({ path: extra("landing-first-run.png") });
 await reveal(page, "#how");
@@ -224,6 +242,8 @@ await settle(page, 1200);
 await page.screenshot({ path: doc("7-mobile-landing.png") });
 await reveal(page, "body");
 await page.screenshot({ path: extra("mobile-landing-full.png"), fullPage: true });
+if (await page.locator("[data-live2-status]").count()) await page.locator("[data-live2-status]").screenshot({ path: extra("mobile-landing-live2-cards.png") });
+if (await page.locator("[data-arms-differ]").count()) await page.locator("[data-arms-differ]").screenshot({ path: extra("mobile-landing-arms.png") });
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 if (overflow > 0) problems.push(`mobile landing is ${overflow}px wider than the screen`);
 for (const route of ["/app", "/app/approvals", "/app/runs", "/app/try", "/app/policy", "/app/evals"]) {

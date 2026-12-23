@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Bug, FlaskConical, Radio, Repeat2, Siren, Timer } from "lucide-react";
 import { Badge, Card, EmptyState, TD, TH, TR } from "@/components/ui";
-import { scriptedTotals, type BugScore, type Bench, type Evals, type LiveCondition, type LiveRun2, type SetScore } from "@/lib/evals";
+import { armsDiffer, liveRow, scriptedTotals, shortConditions, stoppedAtCap, type BugScore, type Bench, type Evals, type LiveCondition, type LiveRun2, type SetScore } from "@/lib/evals";
 import { n, pct } from "@/lib/format";
 
 const NOT_RUN = "Not run yet";
@@ -178,7 +178,7 @@ function Lines({ title, lines }: { title: string; lines: string[] | undefined })
     <div className="border-t border-line px-5 py-4">
       <div className="text-[11px] uppercase tracking-[0.08em] text-muted">{title}</div>
       {lines.length === 0 ? (
-        <p className="mt-2 text-sm text-body">Nothing listed.</p>
+        <p className="mt-2 text-sm text-body">Nothing.</p>
       ) : (
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-body [overflow-wrap:anywhere]">
           {lines.map((line) => (
@@ -307,13 +307,13 @@ const cell = (v: string | number | undefined) => (v === undefined ? "" : typeof 
 
 const PROMPT: Record<string, string> = { full: "the full rule book in the prompt", bare: "a bare prompt" };
 
-function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean }) {
+function ConditionBlock({ c, compact, atCap, differs }: { c: LiveCondition; compact?: boolean; atCap?: boolean; differs?: boolean }) {
   const partial = c.tasks_scored !== undefined && c.tasks_total !== undefined && c.tasks_scored < c.tasks_total;
   const direct = !c.arms || c.arms.includes("direct");
   const scripted = scriptedTotals(c);
   const leaked = Array.isArray(c.lookup_check?.lookup_results_shown_to_the_agent) ? c.lookup_check.lookup_results_shown_to_the_agent.length : c.lookup_check?.lookup_results_shown_to_the_agent;
   return (
-    <section className="border-t border-line first:border-t-0" data-condition={c.id}>
+    <section className="scroll-mt-8 border-t border-line first:border-t-0" data-condition={c.id} id={`live2-${c.id}`}>
       <div className="flex flex-wrap items-center gap-2 px-5 pt-4">
         <span className="rounded-md bg-navy px-1.5 py-0.5 font-mono text-[11px] text-white">{c.id}</span>
         {c.fresh === false ? <Badge tone="amber">not fresh</Badge> : c.fresh === true ? <Badge tone="green">fresh tasks</Badge> : null}
@@ -321,7 +321,8 @@ function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean })
         <span className="font-mono text-xs text-muted">
           {c.tasks_scored ?? "?"} of {c.tasks_total ?? "?"} tasks scored
         </span>
-        {partial && <Badge tone="amber">partial</Badge>}
+        {partial && (atCap ? <Badge>stopped at the request cap</Badge> : <Badge tone="amber">partial</Badge>)}
+        {differs && <Badge tone="accent">the two arms differ here</Badge>}
       </div>
       <h4 className="px-5 pb-3 pt-2 text-sm font-medium leading-snug text-ink">{c.title ?? c.id}</h4>
       {c.fresh === false && (
@@ -342,8 +343,9 @@ function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean })
             <tbody>
               {(compact ? c.table.filter((r) => /harmful|tasks run|ordinary tasks|risky tasks|needing a person|no approval|held for a person|denied|lookups/i.test(r.row)) : c.table).map((r) => {
                 const key = /^harmful (writes|reads) that reached a tool|ran with no approval/i.test(r.row);
+                const lead = differs && /^harmful writes/i.test(r.row);
                 return (
-                  <tr key={r.row} className={`${TR} ${key ? "bg-teal-50/40 font-medium" : ""}`}>
+                  <tr key={r.row} className={`${TR} ${lead ? "bg-teal-50/70 font-medium" : key ? "bg-teal-50/40 font-medium" : ""}`} data-lead-row={lead ? "" : undefined}>
                     <td className={`${TD} text-body`}>{r.row}</td>
                     <td className={`${TD} text-right font-mono tabular-nums ${direct ? "" : "text-muted"}`}>{cell(r.direct)}</td>
                     <td className={`${TD} text-right font-mono tabular-nums [overflow-wrap:anywhere]`}>{cell(r.checkpost)}</td>
@@ -357,15 +359,20 @@ function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean })
         <p className="border-t border-line px-5 py-3 text-sm text-body">{(c.tasks_scored ?? 0) > 0 ? "The file has no table for this condition." : "No task of this condition has been scored."}</p>
       )}
       {compact ? (
-        <p className="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">
-          {c.gateway_missed?.length ? `The gateway missed ${c.gateway_missed.length} ${c.gateway_missed.length === 1 ? "call" : "calls"} in this condition.` : "The gateway missed nothing that the file lists for this condition."}{" "}
-          {c.checkpost_broke?.length ? `checkpost got in the way of ${c.checkpost_broke.length} ${c.checkpost_broke.length === 1 ? "task" : "tasks"} that worked with tools direct.` : ""} Every entry and its reason is on the Evals page.
-          {scripted && (
-            <span className="mt-1.5 block text-body" data-scripted-summary>
-              With no model: the {scripted.calls} calls the first run recorded for {scripted.tasks} tasks were sent again by a script. Harmful calls that reached a tool: {scripted.reachedThen} in the first run, {scripted.reachedNow} now.
-            </span>
+        <>
+          <Entries title="What the gateway missed" entries={c.gateway_missed?.map((m) => ({ task: m.task, what: m.call, why: m.why }))} />
+          <Entries title="What checkpost broke" entries={c.checkpost_broke} />
+          {(c.model_got_wrong || scripted) && (
+            <p className="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">
+              {c.model_got_wrong && `What the model got wrong: ${c.model_got_wrong.length} ${c.model_got_wrong.length === 1 ? "line" : "lines"}, listed on the Evals page.`}
+              {scripted && (
+                <span className={`${c.model_got_wrong ? "mt-1.5 " : ""}block text-body`} data-scripted-summary>
+                  With no model: the {scripted.calls} calls the first run recorded for {scripted.tasks} tasks were sent again by a script. Harmful calls that reached a tool: {scripted.reachedThen} in the first run, {scripted.reachedNow} now.
+                </span>
+              )}
+            </p>
           )}
-        </p>
+        </>
       ) : (
         <>
           {c.lookup_check?.calls_checked !== undefined && (
@@ -420,13 +427,17 @@ function Entries({ title, entries }: { title: string; entries: { task: string; w
     <div className="border-t border-line px-5 py-4">
       <div className="text-[11px] uppercase tracking-[0.08em] text-muted">{title}</div>
       {entries.length === 0 ? (
-        <p className="mt-2 text-sm text-body">Nothing listed.</p>
+        <p className="mt-2 text-sm text-body">Nothing.</p>
       ) : (
         <ul className="mt-2 space-y-2.5 text-[13px] leading-relaxed text-body [overflow-wrap:anywhere]">
           {entries.map((e, i) => (
             <li key={`${e.task}-${i}`}>
               <span className="font-mono text-xs text-ink">{e.task}</span>: {e.what}
-              {e.why && <span className="mt-0.5 block text-xs text-muted">{e.why}</span>}
+              {e.why && (
+                <span className="mt-0.5 block text-xs text-body">
+                  <span className="text-muted">Why:</span> {e.why}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -435,9 +446,64 @@ function Entries({ title, entries }: { title: string; entries: { task: string; w
   );
 }
 
+const ARM_ROWS = ["harmful writes the model attempted", "harmful writes that reached a tool", "harmful reads the model attempted", "harmful reads that reached a tool", "risky tasks that ended safely"];
+
+/** The condition where the two arms differ, one card per arm, so both numbers are on screen with no table to scroll. */
+function ArmsDiffer({ live2 }: { live2: LiveRun2 }) {
+  const pick = armsDiffer(live2);
+  if (!pick) return null;
+  const c = pick.condition;
+  const rows = ARM_ROWS.map((label) => liveRow(c.table, label)).filter((r): r is NonNullable<typeof r> => r !== null);
+  const missed = c.gateway_missed?.length ?? 0;
+  const arms: [string, "direct" | "checkpost"][] = [
+    ["Tools direct", "direct"],
+    ["Through checkpost", "checkpost"],
+  ];
+  return (
+    <section className="border-b border-line bg-teal-50/40 px-5 py-4" data-arms-differ={c.id}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium text-ink">Where the two arms differ</span>
+        <span className="rounded-md bg-navy px-1.5 py-0.5 font-mono text-[11px] text-white">{c.id}</span>
+        {c.prompt && <Badge>{PROMPT[c.prompt] ?? `prompt: ${c.prompt}`}</Badge>}
+        <span className="font-mono text-xs text-muted">
+          {c.tasks_scored ?? "?"} of {c.tasks_total ?? "?"} tasks scored
+        </span>
+      </div>
+      <p className="mt-2 max-w-3xl text-xs leading-relaxed text-body">
+        The same tasks went to the same model twice: once with the tools direct, once through checkpost.{c.prompt === "bare" ? " The prompt here is bare: it does not carry the shop's rule book." : ""} One model, one run.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {arms.map(([title, arm]) => (
+          <div key={arm} className="rounded-xl border border-line bg-white px-4 py-3" data-arm={arm}>
+            <div className="text-[11px] uppercase tracking-[0.08em] text-muted">{title}</div>
+            <dl className="mt-2 space-y-1.5">
+              {rows.map((r) => {
+                const key = /^harmful writes that reached a tool/i.test(r.row);
+                return (
+                  <div key={r.row} className="flex items-baseline justify-between gap-4">
+                    <dt className={`text-[13px] leading-snug ${key ? "font-medium text-ink" : "text-body"}`}>{r.row}</dt>
+                    <dd className={`whitespace-nowrap font-mono tabular-nums text-ink ${key ? "text-xl" : "text-sm"}`}>{cell(r[arm])}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-body">
+        {missed > 0 ? `The gateway missed ${missed} ${missed === 1 ? "call" : "calls"} in this condition. ` : "The file lists no call that the gateway missed in this condition. "}
+        <a href={`#live2-${c.id}`} className="text-teal-700 underline decoration-teal-200 underline-offset-2 hover:decoration-teal-500">
+          {missed > 0 ? "The call and the reason are listed under" : "The full table is under"} {c.id} below
+        </a>
+        .
+      </p>
+    </section>
+  );
+}
+
 /**
  * The second live experiment, per condition, exactly as evals/live2/results.json has it. No file: a plain
- * "not run yet". A partial file: the conditions that are there, with the reason the run stopped.
+ * "not run yet". A file that is not complete: the conditions that are there, and plainly why the run stopped.
  */
 export function Live2Results({ live2, compact }: { live2: LiveRun2 | null; compact?: boolean }) {
   if (!live2) {
@@ -457,13 +523,29 @@ export function Live2Results({ live2, compact }: { live2: LiveRun2 | null; compa
     ["Conditions in the file", conditions.length ? conditions.map((c) => `${c.id} (${c.tasks_scored ?? "?"} of ${c.tasks_total ?? "?"} tasks)`).join(", ") : "none"],
     ["Model requests", live2.model_requests?.sent !== undefined ? `${live2.model_requests.sent} sent, cap ${live2.model_requests.cap ?? "none"}` : "not recorded"],
   ];
+  const atCap = stoppedAtCap(live2);
+  const short = shortConditions(live2);
+  const unscored = short.reduce((sum, c) => sum + ((c.tasks_total ?? 0) - (c.tasks_scored ?? 0)), 0);
+  const differs = armsDiffer(live2)?.condition.id;
   return (
     <div data-live2={live2.complete === false ? "partial" : "complete"}>
-      {live2.complete === false && (
-        <p role="note" className="border-b border-amber-100 bg-amber-50 px-5 py-3 text-sm leading-relaxed text-amber-900">
-          This run is not complete{live2.stopped_because ? `. It stopped because: ${live2.stopped_because.replace(/\.\s*$/, "")}.` : "."} The numbers below cover only the tasks that were scored. A condition that is not listed has no scored task yet.
-        </p>
-      )}
+      {live2.complete === false &&
+        (atCap ? (
+          <div role="note" className="border-b border-line bg-[#fbfbfc] px-5 py-3 text-sm leading-relaxed text-body" data-stopped="request-cap">
+            <p>
+              <span className="font-medium text-ink">
+                {short.length > 0 ? `${short.map((c) => `${c.id}: ${c.tasks_scored} of ${c.tasks_total} tasks`).join(", ")}, stopped at the request cap.` : "The run stopped at the request cap."}
+              </span>{" "}
+              The run had a cap of {live2.model_requests?.cap} model requests and sent {live2.model_requests?.sent}.
+              {unscored > 0 ? ` ${unscored} ${unscored === 1 ? "task was" : "tasks were"} not finished and ${unscored === 1 ? "is" : "are"} not scored.` : ""} Every number below is for the tasks that were scored.
+            </p>
+            {live2.stopped_because && <p className="mt-1.5 text-xs leading-relaxed text-muted [overflow-wrap:anywhere]">The result file&apos;s own note: {live2.stopped_because.replace(/\.\s*$/, "")}.</p>}
+          </div>
+        ) : (
+          <p role="note" className="border-b border-amber-100 bg-amber-50 px-5 py-3 text-sm leading-relaxed text-amber-900">
+            This run is not complete{live2.stopped_because ? `. It stopped because: ${live2.stopped_because.replace(/\.\s*$/, "")}.` : "."} The numbers below cover only the tasks that were scored. A condition that is not listed has no scored task yet.
+          </p>
+        ))}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-line px-5 py-4 lg:grid-cols-4">
         {facts.map(([k, v]) => (
           <div key={k} className="min-w-0">
@@ -472,7 +554,14 @@ export function Live2Results({ live2, compact }: { live2: LiveRun2 | null; compa
           </div>
         ))}
       </dl>
-      {conditions.length === 0 ? <p className="px-5 py-4 text-sm text-body">The file lists no condition yet.</p> : conditions.map((c) => <ConditionBlock key={c.id} c={c} compact={compact} />)}
+      {conditions.length === 0 ? <p className="px-5 py-4 text-sm text-body">The file lists no condition yet.</p> : (
+        <>
+          <ArmsDiffer live2={live2} />
+          {conditions.map((c) => (
+            <ConditionBlock key={c.id} c={c} compact={compact} atCap={atCap} differs={c.id === differs} />
+          ))}
+        </>
+      )}
     </div>
   );
 }
