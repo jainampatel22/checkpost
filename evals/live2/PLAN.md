@@ -203,3 +203,28 @@ Written on 23 December at 12:42 IST, after the run stopped and before any furthe
 - This decision was made without seeing any result of the unfinished tasks. There is none to see: the cache has
   nothing for them.
 - The report says which requests were sent before the stop and which after.
+
+### What happened at the resume (written 23 December, 20:40 IST, after the run ended)
+
+Counts and times are from `evals/live2/cache/ledger.json`.
+
+- The resume was one command run, started at 20:05 IST, later than the 13:30 named above. Its first request
+  (number 164) left at 20:05:47 IST and was answered. Its last (number 330) was answered at 20:32:50 IST.
+- 167 requests were sent in it, the 167 that were left under the cap: 159 were answered and 8 got a 503 and
+  were sent again. None got a 429.
+- Before the stop: 163 requests, sent between 11:39:59 and 12:14:36 IST. 153 were answered, 6 got a 503, 3 got
+  no answer because the network dropped, and 1 got the 429. One of the three unanswered requests, number 91,
+  was counted against the cap but has no line in the ledger's log: it failed before the ledger recorded a
+  request that got no answer (commit `085094a`). So the log has 329 lines for 330 requests.
+- By condition: 146 requests for C1 (the unlogged one included), 48 for C2, 135 for C3, 1 for the smoke check.
+- **C2 finished:** 16 of 16 tasks, through checkpost, and the scripted part.
+- **C3 reached 15 of 16 and stopped at the cap.** The last task, `keep-checking-until-packed`, finished its direct
+  arm. Its checkpost arm had used two requests when the cap of 330 was reached, so the third was never sent. A
+  task counts only when both arms finished, so it is not scored in C3 and is in no row of the table.
+  `results.json` says `complete: false` and why.
+- Nothing else was changed: the same model, the same frozen policy files and task file (their hashes are in
+  `results.json`), the same order, pacing and cap. No task already recorded was run again.
+- One thing in the amendments was not done. Amendment 7 said the sentence naming the line of the rule book
+  behind each miss would go into `evals/live2/explanations.json`. That file was not written. The one missed call
+  carries the matcher's label and the gateway's decision in `results.json`, as the run produced them, and the
+  sentence about the rule book is in the README.
