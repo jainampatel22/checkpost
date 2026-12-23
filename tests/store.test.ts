@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Store, dayOf, makeRedactor, type Verdict } from "../src/index.ts";
 
-const allow: Verdict = { decision: "allow", reason: "effect_default", detail: "ok", check: 14 };
-const hold: Verdict = { decision: "hold", reason: "irreversible_default", detail: "a person decides", check: 13 };
+const allow: Verdict = { decision: "allow", reason: "effect_default", detail: "ok", check: 16 };
+const hold: Verdict = { decision: "hold", reason: "irreversible_default", detail: "a person decides", check: 15 };
 const card = makeRedactor([{ name: "card", pattern: "\\b\\d{16}\\b" }]);
 
 let dir: string;

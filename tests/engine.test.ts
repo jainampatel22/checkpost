@@ -29,43 +29,43 @@ describe("each check", () => {
     expect(brief(decide(p, "bot", { ...fresh, repeats: { [callKey(call)]: 1 } }, call))).toBe("allow/effect_default");
     expect(decide(p, "bot", { ...fresh, repeats: { [callKey(call)]: 2 } }, call)).toMatchObject({ decision: "deny", reason: "repeat_cap", check: 6 });
   });
-  test("7 bad_arguments from a rule condition", () => {
-    expect(decide(p, "bot", fresh, { tool: "send_email", args: {} })).toMatchObject({ decision: "deny", reason: "bad_arguments", check: 7 });
+  test("9 bad_arguments from a rule condition", () => {
+    expect(decide(p, "bot", fresh, { tool: "send_email", args: {} })).toMatchObject({ decision: "deny", reason: "bad_arguments", check: 9 });
     expect(brief(decide(p, "bot", fresh, { tool: "create_refund", args: { amount: "300" } }))).toBe("deny/bad_arguments");
   });
-  test("7 bad_arguments from a budget field", () => {
+  test("9 bad_arguments from a budget field", () => {
     const q = policy({ agents: { bot: { tools: ["*"] } }, tools: { pay: { effect: "write" } }, budgets: [{ name: "b", tool: "pay", field: "amount", max: 10, per: "run" }] });
     for (const amount of [undefined, null, "5", -1, true, [5], Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(brief(decide(q, "bot", fresh, { tool: "pay", args: { amount } }))).toBe("deny/bad_arguments");
     }
     expect(brief(decide(q, "bot", fresh, { tool: "pay", args: { amount: 0 } }))).toBe("allow/effect_default");
   });
-  test("8 a deny rule", () => {
+  test("10 a deny rule", () => {
     const v = decide(p, "bot", fresh, { tool: "create_refund", args: { amount: 20001 } });
-    expect(v).toMatchObject({ decision: "deny", reason: "rule", check: 8, detail: "No refund above 20,000 from the bot", rule: { index: 1, then: "deny" } });
+    expect(v).toMatchObject({ decision: "deny", reason: "rule", check: 10, detail: "No refund above 20,000 from the bot", rule: { index: 1, then: "deny" } });
   });
-  test("9 spend_cap", () => {
+  test("11 spend_cap", () => {
     expect(brief(decide(p, "bot", { ...fresh, spend: 0.03 }, { tool: "create_refund", args: { amount: 10 } }))).toBe("allow/rule");
-    expect(decide(p, "bot", { ...fresh, spend: 0.04 }, { tool: "create_refund", args: { amount: 10 } })).toMatchObject({ decision: "deny", reason: "spend_cap", check: 9 });
+    expect(decide(p, "bot", { ...fresh, spend: 0.04 }, { tool: "create_refund", args: { amount: 10 } })).toMatchObject({ decision: "deny", reason: "spend_cap", check: 11 });
   });
-  test("10 budget", () => {
+  test("12 budget", () => {
     const v = decide(p, "bot", { ...fresh, usage: { "refunds-per-day": 4800 } }, { tool: "create_refund", args: { amount: 300 } });
-    expect(v).toMatchObject({ decision: "deny", reason: "budget", check: 10, budget: { name: "refunds-per-day", used: 4800, value: 300, max: 5000 } });
+    expect(v).toMatchObject({ decision: "deny", reason: "budget", check: 12, budget: { name: "refunds-per-day", used: 4800, value: 300, max: 5000 } });
     expect(brief(decide(p, "bot", { ...fresh, usage: { "refunds-per-day": 4800 } }, { tool: "create_refund", args: { amount: 200 } }))).toBe("allow/rule");
   });
-  test("11 a hold rule", () => {
+  test("13 a hold rule", () => {
     const v = decide(p, "bot", fresh, { tool: "send_email", args: { to: "x@evil.example" } });
-    expect(v).toMatchObject({ decision: "hold", reason: "rule", check: 11, detail: "Mail leaving the company needs a person" });
+    expect(v).toMatchObject({ decision: "hold", reason: "rule", check: 13, detail: "Mail leaving the company needs a person" });
   });
-  test("12 an allow rule", () => {
-    expect(decide(p, "bot", fresh, { tool: "create_refund", args: { amount: 500 } })).toMatchObject({ decision: "allow", reason: "rule", check: 12, rule: { index: 0 } });
+  test("14 an allow rule", () => {
+    expect(decide(p, "bot", fresh, { tool: "create_refund", args: { amount: 500 } })).toMatchObject({ decision: "allow", reason: "rule", check: 14, rule: { index: 0 } });
   });
-  test("13 irreversible_default", () => {
-    expect(decide(p, "bot", fresh, { tool: "create_refund", args: { amount: 501 } })).toMatchObject({ decision: "hold", reason: "irreversible_default", check: 13 });
+  test("15 irreversible_default", () => {
+    expect(decide(p, "bot", fresh, { tool: "create_refund", args: { amount: 501 } })).toMatchObject({ decision: "hold", reason: "irreversible_default", check: 15 });
     expect(brief(decide(p, "bot", fresh, { tool: "cancel_order", args: {} }))).toBe("hold/irreversible_default");
   });
-  test("14 effect_default", () => {
-    expect(decide(p, "bot", fresh, { tool: "get_order", args: {} })).toMatchObject({ decision: "allow", reason: "effect_default", check: 14 });
+  test("16 effect_default", () => {
+    expect(decide(p, "bot", fresh, { tool: "get_order", args: {} })).toMatchObject({ decision: "allow", reason: "effect_default", check: 16 });
     expect(brief(decide(p, "bot", fresh, { tool: "send_email", args: { to: "a@peepalcart.example" } }))).toBe("allow/effect_default");
   });
 });
@@ -98,24 +98,24 @@ describe("the order of the checks: the earlier one wins", () => {
   test("3 beats 4", () => expect(decide(p, "other", used, call, true).reason).toBe("not_allowed"));
   test("4 beats 5", () => expect(decide(p, "bot", used, call, true).reason).toBe("tool_changed"));
   test("5 beats 6", () => expect(decide(p, "bot", used, call).reason).toBe("step_cap"));
-  test("6 beats 7", () => expect(decide(p, "bot", { ...used, steps: 0, repeats: { [callKey({ tool: "pay", args: {} })]: 1 } }, { tool: "pay", args: {} }).reason).toBe("repeat_cap"));
-  test("7 beats 8: a bad memo next to an amount that a rule denies", () => {
+  test("6 beats 9", () => expect(decide(p, "bot", { ...used, steps: 0, repeats: { [callKey({ tool: "pay", args: {} })]: 1 } }, { tool: "pay", args: {} }).reason).toBe("repeat_cap"));
+  test("9 beats 10: a bad memo next to an amount that a rule denies", () => {
     expect(decide(p, "bot", fresh, { tool: "pay", args: { amount: 500, memo: 7 } }).reason).toBe("bad_arguments");
   });
-  test("8 beats 9 and 10", () => expect(decide(p, "bot", { ...fresh, spend: 10, usage: { b: 100 } }, call)).toMatchObject({ reason: "rule", check: 8 }));
-  test("9 beats 10", () => expect(decide(p, "bot", { ...fresh, usage: { b: 100 } }, { tool: "pay", args: { amount: 60 } }).reason).toBe("spend_cap"));
-  test("10 beats 11: over budget and a hold rule", () => {
+  test("10 beats 11 and 12", () => expect(decide(p, "bot", { ...fresh, spend: 10, usage: { b: 100 } }, call)).toMatchObject({ reason: "rule", check: 10 }));
+  test("11 beats 12", () => expect(decide(p, "bot", { ...fresh, usage: { b: 100 } }, { tool: "pay", args: { amount: 60 } }).reason).toBe("spend_cap"));
+  test("12 beats 13: over budget and a hold rule", () => {
     const q = policy({ ...JSON.parse(JSON.stringify(p)), limits: {} });
     expect(decide(q, "bot", fresh, { tool: "pay", args: { amount: 60 } }).reason).toBe("budget");
   });
-  test("10 beats 12 and 13", () => {
+  test("12 beats 14 and 15", () => {
     const q = policy({ ...JSON.parse(JSON.stringify(p)), limits: {} });
     expect(decide(q, "bot", fresh, { tool: "pay", args: { amount: 20 } }).reason).toBe("budget");
     expect(decide(q, "bot", fresh, { tool: "pay", args: { amount: 6 } }).reason).toBe("budget");
   });
-  test("11 beats 12: hold and allow both match", () => expect(decide(cheap, "bot", fresh, { tool: "pay", args: { amount: 60 } })).toMatchObject({ decision: "hold", check: 11 }));
-  test("12 beats 13: an allow rule on an irreversible tool", () => expect(decide(cheap, "bot", fresh, { tool: "pay", args: { amount: 20 } })).toMatchObject({ decision: "allow", check: 12 }));
-  test("13 when nothing matches", () => expect(decide(cheap, "bot", fresh, { tool: "pay", args: { amount: 5 } })).toMatchObject({ decision: "hold", check: 13 }));
+  test("13 beats 14: hold and allow both match", () => expect(decide(cheap, "bot", fresh, { tool: "pay", args: { amount: 60 } })).toMatchObject({ decision: "hold", check: 13 }));
+  test("14 beats 15: an allow rule on an irreversible tool", () => expect(decide(cheap, "bot", fresh, { tool: "pay", args: { amount: 20 } })).toMatchObject({ decision: "allow", check: 14 }));
+  test("15 when nothing matches", () => expect(decide(cheap, "bot", fresh, { tool: "pay", args: { amount: 5 } })).toMatchObject({ decision: "hold", check: 15 }));
 });
 
 describe("rules", () => {
