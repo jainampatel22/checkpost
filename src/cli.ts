@@ -209,9 +209,9 @@ export async function main(argv: string[], io: Io): Promise<number> {
     const v = decide(policy, need(opt.agent, "--agent is required"), newRunState(), call, opt.changed ?? false, facts);
     io.out(`${v.decision.toUpperCase()}  reason: ${v.reason}  (check ${v.check} of 16)`);
     io.out(v.detail);
-    if (v.check >= 8) for (const [name, l] of Object.entries(facts.lookups)) io.out(`lookup ${name}: ${l.ok ? JSON.stringify(l.result) : `failed, ${l.why}`}`);
     if (v.rule) io.out(`rule ${v.rule.index + 1} of ${call.tool}: then ${v.rule.then}`);
     if (v.budget) io.out(`budget ${v.budget.name}: used ${v.budget.used}, this call ${v.budget.value}, max ${v.budget.max}`);
+    if (v.check >= 8) for (const [name, l] of Object.entries(facts.lookups)) io.out(`lookup ${name}: ${l.ok ? JSON.stringify(l.result) : `failed, ${l.why}`}`);
     if (policy.mode === "shadow") io.out("The policy is in shadow mode: the call would be forwarded anyway.");
     return 0;
   }
