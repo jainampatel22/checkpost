@@ -51,7 +51,7 @@ describe("runs and calls", () => {
     expect(store.getRun(runId)!.ended_at).not.toBeNull();
     expect(store.listRuns().map((r) => r.id)).toEqual([runId]);
     const [first, second] = store.listCalls(runId);
-    expect(first).toMatchObject({ id: callId, step: 1, tool: "get_order", args: { order_id: "A" }, decision: "allow", reason: "effect_default", check_no: 14, status: "forwarded", forwarded: true, result: { content: [{ type: "text", text: "ok" }] } });
+    expect(first).toMatchObject({ id: callId, step: 1, tool: "get_order", args: { order_id: "A" }, decision: "allow", reason: "effect_default", check_no: 16, status: "forwarded", forwarded: true, result: { content: [{ type: "text", text: "ok" }] } });
     expect(first!.finished_at).not.toBeNull();
     expect(second).toMatchObject({ step: 2, decision: "hold", status: "decided", forwarded: false, rule: { index: 0, then: "hold", reason: "why" }, result: null });
   });
