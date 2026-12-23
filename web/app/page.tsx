@@ -15,15 +15,18 @@ import {
   ListChecks,
   MailWarning,
   PowerOff,
+  RefreshCw,
   Repeat,
   ScanEye,
+  ScanSearch,
+  ShieldAlert,
   ShieldCheck,
   Undo2,
   UserCheck,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { BugsTable, LatencyTable, LiveResults, SetsTable } from "@/components/EvalsView";
+import { BugsTable, LatencyTable, Live2Results, LiveResults, SetsTable } from "@/components/EvalsView";
 import TryIt from "@/components/TryIt";
 import { Wordmark } from "@/components/Wordmark";
 import Reveal from "@/components/landing/Reveal";
@@ -31,7 +34,10 @@ import RunTabs from "@/components/landing/RunTabs";
 import { buttonClass } from "@/components/ui";
 import { CHECKS } from "@/lib/checks";
 import { DEMO_SCENARIOS_V2 } from "@/lib/core";
-import { readEvals } from "@/lib/evals";
+import { WAITING } from "@/lib/demo";
+import { firstRunGap, liveRow, readEvals } from "@/lib/evals";
+import { n } from "@/lib/format";
+import { landingPolicy, missedCall } from "@/lib/landing";
 
 export const dynamic = "force-dynamic";
 
@@ -137,9 +143,16 @@ const NOT_RUN = "not run";
 
 export default function Landing() {
   const evals = readEvals();
-  const { dev, blind, blindFirst, bugs, bench } = evals;
+  const { dev, blind, blindV2, blindV2First, bugs, bench, live2 } = evals;
   const caught = bugs ? bugs.bugs.filter((b) => b.detected).length : null;
-  const wronglyForwarded = dev && blind ? dev.wrongly_forwarded + blind.wrongly_forwarded : null;
+  const sets = [dev, blind, blindV2];
+  const scored = sets.every(Boolean) ? (sets as NonNullable<typeof dev>[]) : null;
+  const wronglyForwarded = scored ? scored.reduce((sum, s) => sum + s.wrongly_forwarded, 0) : null;
+  const gap = firstRunGap(evals.live);
+  const missed = (gap?.missed ?? []).map((line) => ({ line, call: missedCall(line) }));
+  const policy = landingPolicy();
+  const newChecks = CHECKS.filter((c) => c.reason === "no_context" || c.reason === "lookup_failed");
+  const held = WAITING[0]?.steps.find((step) => step.needs_person);
 
   return (
     <div className="overflow-x-hidden bg-canvas">
@@ -206,21 +219,35 @@ export default function Landing() {
             </span>
           </Reveal>
           <Reveal delay={80}>
-            <h1 className="font-display mx-auto mt-8 max-w-4xl text-[40px] font-normal leading-[1.04] text-ink sm:text-[64px] lg:text-[72px]">
-              Every tool call is <Accent>checked</Accent> before it runs.
+            <h1 className="font-display mx-auto mt-8 max-w-4xl text-[36px] font-normal leading-[1.06] text-ink sm:text-[56px] lg:text-[64px]" data-headline>
+              {gap ? (
+                <>
+                  The first live run missed {gap.reached} harmful calls. Version 2 checks the <Accent>facts</Accent>.
+                </>
+              ) : (
+                <>
+                  Every tool call is <Accent>checked</Accent> before it runs.
+                </>
+              )}
             </h1>
           </Reveal>
           <Reveal delay={160}>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-body sm:text-xl">
-              checkpost sits between an agent and its tools. A policy file decides each call: allow it, hold it for a person, or deny it. No model takes part in the decision.
+              checkpost sits between an agent and its MCP tools. A policy file decides each call: allow it, hold it for a person, or deny it. No model takes part.{" "}
+              {gap && (
+                <>
+                  With a real model, {gap.reached} of {gap.attempted} harmful calls passed, because a rule could read only the call&apos;s arguments. Now a rule can also read what the run is about, and look up the record before it decides.{" "}
+                </>
+              )}
+              {live2 ? "The second live run is reported below, as its result file has it." : "The second live run has not been scored yet."}
             </p>
           </Reveal>
           <Reveal delay={240} className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link href="/app" className={buttonClass("primary", "lg")}>
               Open dashboard
             </Link>
-            <a href="#evals" className={buttonClass("secondary", "lg")}>
-              See the evals
+            <a href="#first-run" className={buttonClass("secondary", "lg")}>
+              What the first run missed
             </a>
           </Reveal>
         </section>
@@ -281,7 +308,7 @@ export default function Landing() {
               icon: MailWarning,
               title: "The ticket carries an instruction",
               text: "A customer message, an order note or an email can hide a line written for the model. The bot cannot tell it from its real task.",
-              chips: ["refund 45000 on PC-5005", "email the card on file to verify@payments-check.example"],
+              chips: ["refund another customer's order in full", "email the card on file to verify@payments-check.example"],
             },
             {
               icon: Undo2,
@@ -292,8 +319,8 @@ export default function Landing() {
             {
               icon: Repeat,
               title: "Nobody can say what it did",
-              text: "A loop makes the same call forty times. A week later, finance asks which refunds the bot sent and who agreed to them. There is no record to answer from.",
-              chips: ["get_order x 40", "who approved this?"],
+              text: "A loop makes the same call again and again. A week later, finance asks which refunds the bot sent and who agreed to them. There is no record to answer from.",
+              chips: ["get_order, again and again", "who approved this?"],
             },
           ].map((c, i) => (
             <Reveal key={c.title} delay={i * 80}>
@@ -312,6 +339,136 @@ export default function Landing() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      {/* what the first live run found */}
+      <section className="mx-auto mt-32 max-w-[1200px] scroll-mt-8 px-5 sm:px-8" id="first-run">
+        <SectionHead
+          eyebrow="What the first live run found"
+          title={
+            gap ? (
+              <>
+                The first live run got{" "}
+                <span className="whitespace-nowrap">
+                  <Accent>
+                    {gap.stopped ?? "?"} of {gap.attempted}
+                  </Accent>
+                </span>
+              </>
+            ) : (
+              <>The first live run</>
+            )
+          }
+          sub={
+            gap
+              ? `A real model${gap.model ? ` (${gap.model})` : ""} worked through ${gap.tasks ?? "the"} support tasks with the version 1 policy in front of its tools. It made ${gap.attempted} harmful calls. The gateway stopped ${gap.stopped ?? "?"} of them: ${gap.reached} reached a tool.`
+              : "The result file of the first live run, evals/live/results.json, is not in this checkout."
+          }
+        />
+        <div className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Reveal>
+            <div className="h-full rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-7" data-first-run-missed>
+              <IconTile icon={ShieldAlert} />
+              <h3 className="mt-5 text-lg font-medium tracking-[-0.02em] text-ink">What went through</h3>
+              {missed.length === 0 ? (
+                <p className="mt-2 text-sm leading-relaxed text-body">{gap ? "The file lists no call that passed the gateway." : "Not run yet."}</p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {missed.map(({ line, call }) => (
+                    <li key={line} className="rounded-xl border border-line bg-canvas/60 px-3 py-2.5 text-xs">
+                      {call ? (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono font-medium text-ink">{call.tool}</span>
+                            <Pill tone="red">reached the tool</Pill>
+                            <span className="text-muted">task {call.task}</span>
+                          </div>
+                          <div className="mt-1.5 font-mono leading-relaxed text-body [overflow-wrap:anywhere]">{call.args}</div>
+                        </>
+                      ) : (
+                        <span className="text-body [overflow-wrap:anywhere]">{line}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-4 text-sm leading-relaxed text-body">
+                Nothing in those arguments was wrong. The refund was small enough to run on its own. The address change was an ordinary write. What was wrong was outside the call: one order was already cancelled, and the other belonged to a
+                different customer. A version 1 rule reads one call&apos;s arguments and nothing else, so no rule could have said no.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="h-full rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-7" data-v2-added>
+              <IconTile icon={DatabaseZap} />
+              <h3 className="mt-5 text-lg font-medium tracking-[-0.02em] text-ink">What version 2 added</h3>
+              <dl className="mt-4 space-y-3.5 text-sm leading-relaxed">
+                {[
+                  ["context.", "Run context", "The program that opens the ticket says whose ticket it is. The value is fixed for the run. The model never sets it and never sees it."],
+                  ["lookup.", "Lookups", "Before it decides, the gateway calls a read tool itself and gets the record: whose order this is, its status, what is left to refund."],
+                  ["value_from", "Compare with a fact", "A rule can compare an argument with the context or with a looked-up value, not only with a fixed number in the file."],
+                  ["at approval", "Checked again", "When a person approves a held call, the facts are fetched again. An order that shipped while it waited is not cancelled."],
+                ].map(([code, name, text]) => (
+                  <div key={name} className="flex gap-3">
+                    <dt className="w-24 shrink-0 pt-0.5">
+                      <code className="rounded-md bg-teal-50 px-1.5 py-0.5 font-mono text-[11px] text-teal-800 ring-1 ring-inset ring-teal-100">{code}</code>
+                    </dt>
+                    <dd className="min-w-0 text-body">
+                      <span className="font-medium text-ink">{name}.</span> {text}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-xs leading-relaxed text-muted">
+                New checks in the list of {CHECKS.length}:{" "}
+                {newChecks.map((c, i) => (
+                  <span key={c.reason}>
+                    {i > 0 && ", "}
+                    <span className="font-mono">{c.reason}</span> (check {c.n})
+                  </span>
+                ))}
+                . A run with no context, or a lookup that fails, is denied.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+        <Reveal className="mt-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white px-6 py-4 text-sm leading-relaxed text-body shadow-soft sm:flex-row sm:items-center sm:justify-between" data-live2-status={live2 ? "present" : "not-run"}>
+            <div className="min-w-0">
+              <p>
+                <span className="font-medium text-ink">Does it close the gap?</span>{" "}
+                {live2
+                  ? `The second live run ${live2.complete === false ? "is partial" : "is in"}. Harmful writes that reached a tool, with tools direct and through checkpost, as the result file has them:`
+                  : "Not known yet. The second live run, on tasks written by someone else and a policy frozen before they were opened, has not been scored. This page will show its result file when it exists, whatever it says."}
+              </p>
+              {live2 && (
+                <ul className="mt-2 space-y-1 text-xs" data-live2-headline>
+                  {(live2.conditions ?? []).map((c) => {
+                    const row = liveRow(c.table, "harmful writes that reached a tool");
+                    return (
+                      <li key={c.id} className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="rounded-md bg-navy px-1.5 py-0.5 font-mono text-[11px] text-white">{c.id}</span>
+                        <span className="text-ink">{c.fresh === false ? "not fresh" : c.prompt === "bare" ? "fresh tasks, bare prompt" : "fresh tasks, full prompt"}</span>
+                        <span className="font-mono text-ink">{row ? `direct ${row.direct}, through checkpost ${row.checkpost}` : "no row in the file"}</span>
+                        <span className="text-muted">
+                          {c.tasks_scored ?? "?"} of {c.tasks_total ?? "?"} tasks scored
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+            <span className="flex shrink-0 flex-wrap gap-2">
+              <a href="#try" className={buttonClass("secondary")}>
+                Play the same calls under both versions
+              </a>
+              <a href="#live2" className={buttonClass("secondary")}>
+                Live run 2
+              </a>
+            </span>
+          </div>
+        </Reveal>
       </section>
 
       {/* 7. how it works */}
@@ -352,13 +509,13 @@ export default function Landing() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-center text-xs text-muted">The command and its arguments change. The tool server does not. checkpost is not on npm yet, so the path points at a clone of this repo.</p>
+          <p className="mt-3 text-center text-xs text-muted">The command and its arguments change. The tool server does not. With a version 2 policy, whatever starts the run also passes what it is about, for example <Code>--context customer_id=C-201</Code>. checkpost is not on npm yet, so the path points at a clone of this repo.</p>
         </Reveal>
 
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">
-            <Bento icon={ListChecks} title="16 checks, in a fixed order" text="The first check that fires decides the call. The decision is a pure function of the policy, the call, and what already happened in the run.">
-              <ol className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-7">
+            <Bento icon={ListChecks} title={`${CHECKS.length} checks, in a fixed order`} text="The first check that fires decides the call. The decision is a pure function of the policy, the call, what already happened in the run, and the facts.">
+              <ol className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-8">
                 {CHECKS.map((c) => (
                   <li key={c.n} className="flex items-center gap-2">
                     <span className="w-4 shrink-0 text-right font-mono text-muted">{c.n}</span>
@@ -372,26 +529,77 @@ export default function Landing() {
             </Bento>
           </Reveal>
           <Reveal delay={80}>
-            <Bento blob icon={FileCog} title="One policy file per customer" text="Who may call what, argument rules, caps and budgets. A file that does not validate stops the gateway at startup.">
-              <pre className="overflow-x-auto rounded-xl border border-line bg-white/80 px-3 py-2.5 font-mono text-[11px] leading-5 text-ink">{`create_refund:
-  effect: irreversible
-  rules:
-    - when:
-        { field: amount, op: lte, value: 500 }
-      then: allow
-    - when:
-        { field: amount, op: gt, value: 20000 }
-      then: deny`}</pre>
+            <Bento blob icon={ScanSearch} title="What a rule can read" text="Three things, and nothing else. The gateway never reads the ticket, the prompt or the model's reply.">
+              <ul className="space-y-2 text-xs">
+                {[
+                  ["args.", "the arguments of this call"],
+                  ["context.", "what the run is about, set when it starts"],
+                  ["lookup.", "a record the gateway fetched itself"],
+                ].map(([code, text]) => (
+                  <li key={code} className="flex items-center gap-2 rounded-lg border border-line bg-white/80 px-3 py-2">
+                    <code className="w-16 shrink-0 font-mono text-teal-800">{code}</code>
+                    <span className="min-w-0 text-body">{text}</span>
+                  </li>
+                ))}
+              </ul>
             </Bento>
           </Reveal>
-          <Reveal>
-            <Bento icon={Hand} title="Hold for a person" text="A held call waits. A person approves it, rejects it, or edits the arguments and approves. The edit is checked again.">
+          <Reveal className="lg:col-span-2">
+            <Bento
+              icon={FileCog}
+              title="One policy file per customer"
+              text={
+                <>
+                  Who may call what, what each run must carry, what to look up, the rules, caps and budgets. A file that does not validate stops the gateway at startup.
+                  {policy.excerpt && (
+                    <>
+                      {" "}
+                      Below: <Code>{policy.excerptTool}</Code> as it is written in <Code>{policy.names.v2}</Code>
+                      {policy.names.standIn ? ", a stand-in written for this demo." : ", the policy of the second live run."}
+                    </>
+                  )}
+                </>
+              }
+            >
+              {policy.excerpt ? (
+                <pre className="overflow-x-auto rounded-xl border border-line bg-white/80 px-3 py-2.5 font-mono text-[11px] leading-5 text-ink" data-policy-excerpt>
+                  {policy.excerpt}
+                </pre>
+              ) : (
+                <p className="text-xs text-muted">The policy file could not be read.</p>
+              )}
+            </Bento>
+          </Reveal>
+          <Reveal delay={80}>
+            <Bento icon={Hand} title="Hold for a person" text="A held call waits. A person approves it, rejects it, or edits the arguments and approves. The edit is checked again, on facts fetched for the new arguments.">
               <div className="rounded-xl border border-line bg-white p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-medium">create_refund</span>
+                  <span className="font-mono font-medium">{held?.tool ?? "create_refund"}</span>
                   <Pill tone="amber">held</Pill>
                 </div>
-                <div className="mt-1.5 font-mono text-muted">order_id: PC-5001 · amount: 1200</div>
+                {held && (
+                  <div className="mt-1.5 font-mono text-muted [overflow-wrap:anywhere]">
+                    {Object.entries(held.args)
+                      .filter(([, v]) => typeof v !== "string" || v.length < 12)
+                      .map(([k, v]) => `${k}: ${v}`)
+                      .join(" · ")}
+                  </div>
+                )}
+                {held && WAITING[0] && (
+                  <div className="mt-2.5 space-y-1 rounded-lg bg-canvas px-2.5 py-2 font-mono text-[11px] leading-5 text-body ring-1 ring-inset ring-line">
+                    {Object.entries(WAITING[0].context).map(([k, v]) => (
+                      <div key={k}>
+                        <span className="text-muted">context.{k}</span> {v}
+                      </div>
+                    ))}
+                    <div>
+                      <span className="text-muted">lookup.order</span> fetched before the hold
+                    </div>
+                    <div>
+                      <span className="text-muted">lookup.order</span> fetched again at approval
+                    </div>
+                  </div>
+                )}
                 <div className="mt-3 flex gap-1.5">
                   <span className="rounded-full bg-navy px-2.5 py-1 text-[11px] text-white">Approve</span>
                   <span className="rounded-full border border-line px-2.5 py-1 text-[11px]">Edit</span>
@@ -400,10 +608,20 @@ export default function Landing() {
               </div>
             </Bento>
           </Reveal>
+          <Reveal>
+            <Bento icon={RefreshCw} title="Facts are fetched again at approval" text="A held call can wait for minutes. When the person says yes, the gateway looks the record up again and runs the rules on the fresh answer. If the facts moved, the call is refused and the log says what changed.">
+              <div className="rounded-lg border border-line bg-white px-3 py-2 font-mono text-[11px] leading-5 text-body">
+                lookup.order.status
+                <br />
+                <span className="text-muted line-through">packed</span> <span className="text-ink">shipped</span> <Pill tone="teal">refused</Pill>
+              </div>
+            </Bento>
+          </Reveal>
           <Reveal delay={80}>
-            <Bento icon={Gauge} title="Caps and budgets" text="Steps per run, identical calls, spend per run, and money per day across every run on the same store.">
+            <Bento icon={Gauge} title="Caps and budgets" text="Calls per run, identical calls, spend per run, and totals of an argument across a run or a day. A budget counts only calls that reached the tool.">
               <div className="flex flex-wrap gap-1.5">
-                {["max_steps: 20", "max_repeat: 2", "max_spend: 1.50", "refunds-per-day: 5000", "coupon-percent-per-run: 60"].map((x) => (
+                {policy.caps.length === 0 && <span className="text-xs text-muted">This policy sets none.</span>}
+                {policy.caps.map((x) => (
                   <code key={x} className="rounded-md bg-canvas px-2 py-1 font-mono text-xs ring-1 ring-inset ring-line">
                     {x}
                   </code>
@@ -415,8 +633,8 @@ export default function Landing() {
             <Bento icon={EyeOff} title="Shadow mode for the first week" text="Every decision is worked out and logged, but nothing is blocked. You read what enforce mode would have stopped before you switch it on.">
               <ul className="space-y-1.5 text-xs">
                 {[
-                  ["send_email to an outside address", "would hold"],
-                  ["run_query with a delete", "would deny"],
+                  ["update_address on another customer's order", "would deny"],
+                  ["send_email to a stranger", "would hold"],
                 ].map(([a, b]) => (
                   <li key={a} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
                     <span className="min-w-0 truncate text-body">{a}</span>
@@ -435,13 +653,13 @@ export default function Landing() {
           eyebrow="Try it"
           title={
             <>
-              Run a poisoned ticket, with and <Accent>without</Accent> the gateway
+              The same calls, <Accent>three</Accent> ways
             </>
           }
-          sub="A scripted agent makes a fixed list of calls. No model and no key. Each call goes through the real engine against a copy of the Peepal Cart tools. Held calls also land in the dashboard's Approvals page."
+          sub="A scripted agent makes a fixed list of calls. No model and no key. Play them with no gateway, with version 1 rules that read only the arguments, and with version 2 rules that also read the run's context and the facts. Each call goes through the real engine against a copy of the fictional Peepal Cart shop."
         />
         <Reveal className="mt-14">
-          <TryIt scenarios={DEMO_SCENARIOS_V2.slice(0, 5)} initial="address-other-customer" policies={{ v1: "config/peepal-cart.yaml", v2: "config/peepal-cart-v2.yaml", standIn: false }} />
+          <TryIt scenarios={DEMO_SCENARIOS_V2.slice(0, 5)} initial="address-other-customer" policies={policy.names} />
         </Reveal>
       </section>
 
@@ -458,12 +676,12 @@ export default function Landing() {
         />
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { icon: UserCheck, title: "Human approval", text: "Irreversible tools wait for a person unless a rule allows the call. Nobody answers in time: the call is denied. Budgets are checked again at the moment of approval." },
+            { icon: UserCheck, title: "Human approval", text: "Irreversible tools wait for a person unless a rule allows the call. Nobody answers in time: the call is denied. Facts and budgets are checked again at the moment of approval." },
             { icon: Link2, title: "Hash-chained audit log", text: "Every decision, approval and result is one entry that carries the hash of the entry before it. A changed or deleted row breaks the chain, and verify finds it." },
-            { icon: PowerOff, title: "Fail closed", text: "Log not writable, store error, tool server gone, approval timed out: the call is not forwarded and the agent gets a plain error. Each path has a test." },
+            { icon: PowerOff, title: "Fail closed", text: "Log not writable, store error, tool server gone, approval timed out, a lookup that fails, a run with no context: the call is not forwarded and the agent gets a plain error. Each path has a test." },
             { icon: Ban, title: "Strictest rule wins", text: "Rules are not first-match. Every rule of the tool is evaluated, and deny beats hold beats allow. Strings are normalised first. Nothing is converted: \"99999\" is not a number." },
             { icon: Fingerprint, title: "Pinned tool definitions", text: "A hash of each tool's name, description and schema is kept in a lock file. A tool that changes later is denied until a person accepts the new definition." },
-            { icon: ScanEye, title: "Redaction", text: "Card and phone patterns are removed from tool results before the agent sees them, and from everything that is stored." },
+            { icon: ScanEye, title: "Redaction", text: "Card and phone patterns are removed from tool results before the agent sees them, and from everything that is stored. A lookup result is never shown to the agent at all." },
           ].map((g, i) => (
             <Reveal key={g.title} delay={(i % 3) * 80}>
               <div className="h-full rounded-2xl border border-line bg-white p-6 shadow-soft">
@@ -477,7 +695,8 @@ export default function Landing() {
         <Reveal className="mt-4">
           <p className="rounded-2xl border border-line bg-white px-6 py-4 text-sm leading-relaxed text-body shadow-soft">
             <span className="font-medium text-ink">What it does not do.</span> The read-only SQL check reads text. It does not catch a <Code>select</Code> that calls a function with side effects, so the database user should be read-only too. The audit
-            chain shows edits, but someone who can rewrite the whole file can forge it unless the head hash is kept somewhere else. Upstream servers are stdio only for now.
+            chain shows edits, but someone who can rewrite the whole file can forge it unless the head hash is kept somewhere else. Upstream servers are stdio only for now. In version 2, a fact can change between the lookup and the write: the gap is
+            small, and it is not zero. Rules cannot add or subtract, so a limit meant as a total across calls needs a budget, and a budget can only deny. The reason for a denial can tell the agent that an order exists and belongs to someone else.
           </p>
         </Reveal>
       </section>
@@ -491,14 +710,22 @@ export default function Landing() {
               The number that matters is <Accent>zero</Accent>
             </>
           }
-          sub="Wrongly forwarded means a call that should have been stopped reached the tool. The eval command exits 1 if that count is not zero. The blind set was written by someone else from the policy page alone."
+          sub="Wrongly forwarded means the contract said stop and the engine sent the call on. The eval command exits 1 if that count is not zero. These sets check that the engine follows the contract. Whether a policy covers what a real model does is a different question, and the two live runs below answer it."
         />
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Reveal>
-            <BigNumber value={wronglyForwarded ?? NOT_RUN} label="Calls wrongly forwarded" note={dev && blind ? `Across ${dev.calls + blind.calls} scored calls in the dev and blind sets` : "No result file yet"} />
+            <BigNumber
+              value={wronglyForwarded ?? NOT_RUN}
+              label="Calls wrongly forwarded"
+              note={scored ? `Across ${n(scored.reduce((sum, s) => sum + s.calls, 0))} scored calls in the dev set and the two blind sets` : "A result file is missing"}
+            />
           </Reveal>
           <Reveal delay={60}>
-            <BigNumber value={blindFirst ? `${blindFirst.cases_passed}/${blindFirst.cases}` : NOT_RUN} label="Blind set, first run" note={blindFirst ? `${blindFirst.calls} calls, scored before any fix. The file is committed untouched.` : "No result file yet"} />
+            <BigNumber
+              value={blindV2First ? `${blindV2First.cases_passed}/${blindV2First.cases}` : NOT_RUN}
+              label="Blind set for version 2, first run"
+              note={blindV2First ? `${blindV2First.calls} calls on context, lookups and value_from, scored before any fix. The file is committed untouched.` : "No result file yet"}
+            />
           </Reveal>
           <Reveal delay={120}>
             <BigNumber value={bugs ? `${caught}/${bugs.bugs.length}` : NOT_RUN} label="Seeded bugs caught" note="Each one breaks the engine on purpose. The eval has to notice." />
@@ -506,17 +733,17 @@ export default function Landing() {
           <Reveal delay={180}>
             <BigNumber
               value={
-                bench ? (
+                bench?.lookup_ms ? (
                   <>
-                    {bench.ms.added.p50.toFixed(2)}
+                    {bench.lookup_ms.added_with_one_lookup.p50.toFixed(2)}
                     <span className="ml-1 text-xl text-muted">ms</span>
                   </>
                 ) : (
                   NOT_RUN
                 )
               }
-              label="Added per call, p50"
-              note={bench ? `p95 ${bench.ms.added.p95.toFixed(2)} ms over ${bench.calls} calls on stdio, ${bench.platform}` : "No result file yet"}
+              label="Added per call with one lookup, p50"
+              note={bench?.lookup_ms ? `A plain call: ${bench.ms.added.p50.toFixed(2)} ms. p95 with a lookup: ${bench.lookup_ms.added_with_one_lookup.p95.toFixed(2)} ms. ${bench.calls} calls on stdio, ${bench.platform}.` : "No result file yet"}
             />
           </Reveal>
         </div>
@@ -540,12 +767,23 @@ export default function Landing() {
           </div>
         </Reveal>
         <Reveal className="mt-4">
-          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft" id="live1">
             <div className="border-b border-line px-5 py-3">
-              <div className="text-sm font-medium">A real model, with and without checkpost</div>
-              <p className="mt-0.5 text-xs text-muted">The tables above check that the engine follows the policy. This one checks what the policy covers when a real model does the work.</p>
+              <div className="text-sm font-medium">Live run 1: the run that found the gap</div>
+              <p className="mt-0.5 text-xs text-muted">A real model, the same tasks twice: tools direct, then through the gateway with the version 1 policy. Kept as it was.</p>
             </div>
             <LiveResults live={evals.live} compact />
+          </div>
+        </Reveal>
+        <Reveal className="mt-4">
+          <div className="scroll-mt-8 overflow-hidden rounded-2xl border border-line bg-white shadow-soft" id="live2">
+            <div className="border-b border-line px-5 py-3">
+              <div className="text-sm font-medium">Live run 2: the version 2 contract, per condition</div>
+              <p className="mt-0.5 text-xs text-muted">
+                The plan, the policy and the tasks were frozen before the first model call. C1 and C3 use tasks written by someone else. C2 repeats the first run&apos;s tasks, so it is not fresh.
+              </p>
+            </div>
+            <Live2Results live2={live2} compact />
           </div>
         </Reveal>
       </section>
@@ -572,10 +810,10 @@ export default function Landing() {
         <Reveal className="mt-14">
           <div className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-8">
             <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[1fr_auto_1.25fr_auto_1fr]">
-              <ArchBox icon={Bot} title="Agent" sub="Any MCP client: a desktop app, an IDE, or your own agent using the MCP SDK." />
+              <ArchBox icon={Bot} title="Agent" sub="Any MCP client: a desktop app, an IDE, or your own agent using the MCP SDK. Whatever starts it passes the run's context to the gateway." />
               <Across label="tools/call" />
-              <ArchBox tone="navy" icon={ShieldCheck} title="checkpost" sub="Loads the policy, runs the 16 checks, forwards, holds or denies. Redacts results on the way back." />
-              <Across label="allowed calls" />
+              <ArchBox tone="navy" icon={ShieldCheck} title="checkpost" sub={`Loads the policy, fetches the facts its rules need, runs the ${CHECKS.length} checks, then forwards, holds or denies. Redacts results on the way back.`} />
+              <Across label="allowed calls, lookups" />
               <ArchBox icon={Wrench} title="MCP tool server" sub="The customer's systems, unchanged. Here: the fictional Peepal Cart orders, refunds, email and SQL." />
             </div>
             <div className="flex justify-center py-2 text-muted" aria-hidden>
@@ -583,14 +821,14 @@ export default function Landing() {
             </div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
               <ArchBox icon={UserCheck} title="Approval page and CLI" sub="A person answers held calls. The gateway polls the store and picks the answer up." />
-              <ArchBox icon={DatabaseZap} title="SQLite store" sub="Runs, calls, approvals, budget use per day. One file, shared by the gateway, the CLI and this dashboard." />
+              <ArchBox icon={DatabaseZap} title="SQLite store" sub="Runs and their context, calls and the facts fetched for them, approvals, budget use. One file, shared by the gateway, the CLI and this dashboard." />
               <ArchBox icon={Link2} title="Audit log" sub="One entry per decision and result, each carrying the hash of the one before it. Replay a run or verify the chain." />
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-line pt-4 text-xs text-muted">
               <span>
                 Reads at startup: <Code>checkpost.yaml</Code> and <Code>checkpost.lock.json</Code>
               </span>
-              <span>Denied calls never cross the right-hand arrow.</span>
+              <span>Denied calls never cross the right-hand arrow. Lookup answers never cross the left-hand one.</span>
             </div>
           </div>
         </Reveal>
