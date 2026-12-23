@@ -14,7 +14,7 @@ const PRESETS: { label: string; agent: string; tool: string; args: unknown }[] =
   { label: "Analyst tries a refund", agent: "ops-analyst", tool: "create_refund", args: { order_id: "PC-5002", amount: 100 } },
 ];
 
-/** `checkpost explain` in the browser: one call in, the 14 checks out, with the one that decided. */
+/** `checkpost explain` in the browser: one call in, the 16 checks out, with the one that decided. */
 export default function ExplainBox({ agents, tools }: { agents: string[]; tools: string[] }) {
   const [agent, setAgent] = useState(agents[0] ?? "");
   const [tool, setTool] = useState(tools.includes("create_refund") ? "create_refund" : (tools[0] ?? ""));
@@ -114,7 +114,7 @@ export default function ExplainBox({ agents, tools }: { agents: string[]; tools:
             <div className="flex flex-wrap items-center gap-2">
               <DecisionBadge decision={out.verdict.decision} />
               <span className="font-mono text-xs text-body">{out.verdict.reason}</span>
-              <span className="text-xs text-muted">check {out.verdict.check} of 14</span>
+              <span className="text-xs text-muted">check {out.verdict.check} of 16</span>
               {out.shadow && <Badge>shadow mode: forwarded anyway</Badge>}
             </div>
             <p className="mt-2 text-sm text-ink">{out.verdict.detail}</p>

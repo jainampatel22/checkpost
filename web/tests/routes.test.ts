@@ -98,7 +98,7 @@ describe("POST /api/approvals/:id", () => {
     const response = await answer(post({ action: "approve", args: { customer_id: "C-103", percent: 80 } }), withId(held.approval.id));
     expect(response.status).toBe(422);
     const body = (await response.json()) as { error: string; verdict: { reason: string; check: number } };
-    expect(body.verdict).toMatchObject({ reason: "rule", check: 8 });
+    expect(body.verdict).toMatchObject({ reason: "rule", check: 10 });
     expect(body.error).toContain("No coupon above 50 percent");
     expect(rt.store.getApproval(held.approval.id)!.status).toBe("pending");
     expect(reached(held.approval.run_id, "issue_coupon")).toHaveLength(0);
@@ -125,18 +125,18 @@ describe("POST /api/approvals/:id", () => {
 });
 
 describe("POST /api/explain", () => {
-  it("returns the verdict and where it fell in the 14 checks", async () => {
+  it("returns the verdict and where it fell in the 16 checks", async () => {
     const response = await explain(post({ agent: "support-bot", tool: "create_refund", args: { order_id: "PC-5003", amount: 25000 } }));
     const body = (await response.json()) as { verdict: { decision: string; reason: string; check: number }; checks: { n: number; state: string }[] };
-    expect(body.verdict).toMatchObject({ decision: "deny", reason: "rule", check: 8 });
-    expect(body.checks).toHaveLength(14);
-    expect(body.checks.filter((c) => c.state === "fired").map((c) => c.n)).toEqual([8]);
-    expect(body.checks.filter((c) => c.state === "passed").map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(body.verdict).toMatchObject({ decision: "deny", reason: "rule", check: 10 });
+    expect(body.checks).toHaveLength(16);
+    expect(body.checks.filter((c) => c.state === "fired").map((c) => c.n)).toEqual([10]);
+    expect(body.checks.filter((c) => c.state === "passed").map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
   it("explains a hold, an agent that may not use the tool, and a changed tool", async () => {
     const verdict = async (body: unknown) => ((await (await explain(post(body))).json()) as { verdict: { decision: string; reason: string; check: number } }).verdict;
-    expect(await verdict({ agent: "support-bot", tool: "create_refund", args: { amount: 1200 } })).toMatchObject({ decision: "hold", reason: "irreversible_default", check: 13 });
+    expect(await verdict({ agent: "support-bot", tool: "create_refund", args: { amount: 1200 } })).toMatchObject({ decision: "hold", reason: "irreversible_default", check: 15 });
     expect(await verdict({ agent: "ops-analyst", tool: "create_refund", args: { amount: 10 } })).toMatchObject({ decision: "deny", reason: "not_allowed", check: 3 });
     expect(await verdict({ agent: "support-bot", tool: "get_order", args: {}, changed: true })).toMatchObject({ decision: "deny", reason: "tool_changed", check: 4 });
     expect((await explain(post({ agent: "support-bot", tool: "get_order", args: "nope" }))).status).toBe(400);

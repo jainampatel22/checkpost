@@ -5,7 +5,7 @@ import { ready } from "@/lib/runtime";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Dry-run one call against the loaded policy: the verdict and where it fell in the 14 checks. Nothing is stored. */
+/** Dry-run one call against the loaded policy: the verdict and where it fell in the 16 checks. Nothing is stored. */
 export async function POST(request: Request) {
   const body = await readBody(request);
   if (!body) return json({ error: "The request body must be a JSON object." }, 400);

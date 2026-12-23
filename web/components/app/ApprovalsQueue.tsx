@@ -75,7 +75,7 @@ function PendingCard({ item, onAnswered }: { item: ApprovalView; onAnswered: () 
               "No rule matched. The tool is marked irreversible, so the default is to ask."
             )}
             <br />
-            Check {call?.check_no ?? "?"} of 14, reason <span className="font-mono">{approval.reason}</span>.{" "}
+            Check {call?.check_no ?? "?"} of 16, reason <span className="font-mono">{approval.reason}</span>.{" "}
             <Link href={`/app/runs/${approval.run_id}#step-${call?.step ?? 1}`} className="text-teal-700 hover:underline">
               See the run
             </Link>

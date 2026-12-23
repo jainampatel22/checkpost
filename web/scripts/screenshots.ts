@@ -136,7 +136,7 @@ await page.goto(`${BASE}/app/policy`);
 await page.getByRole("button", { name: "Refund 25,000" }).click();
 await page.locator("[data-explain-result]").waitFor();
 const verdict = await page.locator("[data-explain-result]").innerText();
-if (!verdict.includes("check 8 of 14")) throw new Error("explain did not report check 8 for a 25,000 refund");
+if (!verdict.includes("check 10 of 16")) throw new Error("explain did not report check 10 for a 25,000 refund");
 await settle(page, 200);
 await tall(page, extra("policy.png"));
 

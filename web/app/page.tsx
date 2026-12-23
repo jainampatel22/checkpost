@@ -357,7 +357,7 @@ export default function Landing() {
 
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">
-            <Bento icon={ListChecks} title="14 checks, in a fixed order" text="The first check that fires decides the call. The decision is a pure function of the policy, the call, and what already happened in the run.">
+            <Bento icon={ListChecks} title="16 checks, in a fixed order" text="The first check that fires decides the call. The decision is a pure function of the policy, the call, and what already happened in the run.">
               <ol className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-7">
                 {CHECKS.map((c) => (
                   <li key={c.n} className="flex items-center gap-2">
@@ -574,7 +574,7 @@ export default function Landing() {
             <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[1fr_auto_1.25fr_auto_1fr]">
               <ArchBox icon={Bot} title="Agent" sub="Any MCP client: a desktop app, an IDE, or your own agent using the MCP SDK." />
               <Across label="tools/call" />
-              <ArchBox tone="navy" icon={ShieldCheck} title="checkpost" sub="Loads the policy, runs the 14 checks, forwards, holds or denies. Redacts results on the way back." />
+              <ArchBox tone="navy" icon={ShieldCheck} title="checkpost" sub="Loads the policy, runs the 16 checks, forwards, holds or denies. Redacts results on the way back." />
               <Across label="allowed calls" />
               <ArchBox icon={Wrench} title="MCP tool server" sub="The customer's systems, unchanged. Here: the fictional Peepal Cart orders, refunds, email and SQL." />
             </div>

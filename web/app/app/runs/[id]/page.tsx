@@ -84,7 +84,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
               </div>
               <p className="mt-3 text-sm text-ink">{c.detail}</p>
               <p className="mt-1 text-xs text-muted">
-                Decided by check {c.check_no} of 14{check ? `: ${check.label.toLowerCase()}` : ""} <span className="font-mono">({c.reason})</span>
+                Decided by check {c.check_no} of 16{check ? `: ${check.label.toLowerCase()}` : ""} <span className="font-mono">({c.reason})</span>
                 {rule && (
                   <>
                     {" "}
