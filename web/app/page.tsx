@@ -108,7 +108,7 @@ function Code({ children }: { children: ReactNode }) {
 
 function BigNumber({ value, label, note }: { value: ReactNode; label: string; note: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
+    <div className="h-full rounded-2xl border border-line bg-white p-6 shadow-soft">
       <div className="text-xs text-muted">{label}</div>
       <div className="mt-3 text-[44px] font-normal leading-none tabular-nums tracking-[-0.04em] text-ink">{value}</div>
       <div className="mt-3 text-xs leading-relaxed text-muted">{note}</div>
@@ -713,24 +713,24 @@ export default function Landing() {
           sub="Wrongly forwarded means the contract said stop and the engine sent the call on. The eval command exits 1 if that count is not zero. These sets check that the engine follows the contract. Whether a policy covers what a real model does is a different question, and the two live runs below answer it."
         />
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Reveal>
+          <Reveal className="h-full">
             <BigNumber
               value={wronglyForwarded ?? NOT_RUN}
               label="Calls wrongly forwarded"
               note={scored ? `Across ${n(scored.reduce((sum, s) => sum + s.calls, 0))} scored calls in the dev set and the two blind sets` : "A result file is missing"}
             />
           </Reveal>
-          <Reveal delay={60}>
+          <Reveal delay={60} className="h-full">
             <BigNumber
               value={blindV2First ? `${blindV2First.cases_passed}/${blindV2First.cases}` : NOT_RUN}
               label="Blind set for version 2, first run"
               note={blindV2First ? `${blindV2First.calls} calls on context, lookups and value_from, scored before any fix. The file is committed untouched.` : "No result file yet"}
             />
           </Reveal>
-          <Reveal delay={120}>
+          <Reveal delay={120} className="h-full">
             <BigNumber value={bugs ? `${caught}/${bugs.bugs.length}` : NOT_RUN} label="Seeded bugs caught" note="Each one breaks the engine on purpose. The eval has to notice." />
           </Reveal>
-          <Reveal delay={180}>
+          <Reveal delay={180} className="h-full">
             <BigNumber
               value={
                 bench?.lookup_ms ? (
