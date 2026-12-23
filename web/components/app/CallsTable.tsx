@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CallView } from "@/lib/data";
+import { factValue } from "@/components/Facts";
 import { clock } from "@/lib/format";
 import { Badge, DecisionBadge, StatusBadge, TD, TH, TR, argsLine } from "@/components/ui";
 
@@ -41,6 +42,11 @@ export default function CallsTable({ calls }: { calls: CallView[] }) {
                 <div className="mt-1 font-mono text-[11px] text-muted">
                   {c.reason} · check {c.check_no}
                 </div>
+                {c.facts.read[0] && (
+                  <div className="mt-0.5 max-w-[220px] truncate font-mono text-[11px] text-teal-800" title={c.facts.read.map((r) => `${r.path} = ${r.found ? factValue(r.value) : "missing"}`).join(", ")}>
+                    {c.facts.read[0].path.replace(/^lookup\.|^context\./, "")} = {c.facts.read[0].found ? factValue(c.facts.read[0].value) : "missing"}
+                  </div>
+                )}
               </td>
               <td className={`${TD} whitespace-nowrap`}>
                 <StatusBadge status={c.status} />

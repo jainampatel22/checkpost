@@ -15,7 +15,7 @@ interface LookupLine {
 }
 
 /** The run's context as small labelled values. */
-export function ContextChips({ context, needed = [], empty }: { context: Record<string, string> | null | undefined; needed?: string[]; empty?: ReactNode }) {
+export function ContextChips({ context, needed = [], empty, short }: { context: Record<string, string> | null | undefined; needed?: string[]; empty?: ReactNode; /** leave out the "context." prefix, for tables */ short?: boolean }) {
   const keys = [...new Set([...needed, ...Object.keys(context ?? {})])];
   if (keys.length === 0) return <span className="text-xs text-muted">{empty ?? "This run carries no context."}</span>;
   return (
@@ -23,8 +23,8 @@ export function ContextChips({ context, needed = [], empty }: { context: Record<
       {keys.map((key) => {
         const value = context?.[key];
         return (
-          <span key={key} className={`inline-flex items-baseline gap-1.5 rounded-lg px-2 py-1 font-mono text-[11px] ring-1 ring-inset ${value ? "bg-teal-50/70 text-ink ring-teal-100" : "bg-red-50 text-red-700 ring-red-100"}`}>
-            <span className="text-muted">context.{key}</span>
+          <span key={key} className={`inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 font-mono text-[11px] ring-1 ring-inset ${value ? "bg-teal-50/70 text-ink ring-teal-100" : "bg-red-50 text-red-700 ring-red-100"}`}>
+            <span className="text-muted">{short ? key : `context.${key}`}</span>
             <span className="font-medium">{value ?? "not set"}</span>
           </span>
         );

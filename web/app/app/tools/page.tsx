@@ -19,7 +19,7 @@ export default async function ToolsPage() {
       <PageHeader
         crumb="Tools"
         title="Tools"
-        description="A pin is a hash of a tool's name, description and input schema, taken when a person last reviewed it. A tool that no longer matches its pin is denied until someone accepts the new definition."
+        description="A pin is a hash of a tool's name, description and input schema, taken when a person last reviewed it. A tool that no longer matches its pin is denied until someone accepts the new definition. A lookup is a call the gateway makes itself to a read tool, to get a fact a rule needs."
         action={page.canPin ? <ToolsActions drift={page.drift} anyChanged={changed.length > 0} /> : undefined}
       />
 
@@ -45,14 +45,14 @@ export default async function ToolsPage() {
           <EmptyState icon={Wrench}>The policy names no tools.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-sm">
+            <table className="w-full min-w-[1040px] text-sm">
               <thead>
                 <tr>
                   <th className={TH}>Tool</th>
                   <th className={TH}>Effect</th>
                   <th className={TH}>Who may call it</th>
                   <th className={`${TH} text-right`}>Rules</th>
-                  <th className={`${TH} text-right`}>Cost</th>
+                  <th className={TH}>Lookups</th>
                   <th className={TH}>Pinned hash</th>
                   <th className={TH}>Status</th>
                 </tr>
@@ -68,7 +68,19 @@ export default async function ToolsPage() {
                     <td className={TD}>{t.effect ? <Badge tone={EFFECT[t.effect]}>{t.effect}</Badge> : <span className="text-xs text-muted">none</span>}</td>
                     <td className={`${TD} font-mono text-xs text-body`}>{t.agents.join(", ") || "nobody"}</td>
                     <td className={`${TD} text-right font-mono text-xs tabular-nums`}>{t.rules}</td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums`}>{n(t.cost)}</td>
+                    <td className={`${TD} max-w-[260px] text-xs leading-relaxed text-body`}>
+                      {t.lookups.map((l) => (
+                        <div key={l.name}>
+                          <span className="font-mono text-ink">{l.name}</span>: {l.words}
+                        </div>
+                      ))}
+                      {t.lookedUpBy.length > 0 && (
+                        <div className="text-muted">
+                          The gateway calls it for <span className="font-mono">{t.lookedUpBy.join(", ")}</span>
+                        </div>
+                      )}
+                      {t.lookups.length === 0 && t.lookedUpBy.length === 0 && <span className="text-muted">none</span>}
+                    </td>
                     <td className={`${TD} font-mono text-xs text-muted`}>
                       {shortHash(t.pinnedHash)}
                       {t.status === "changed" && <div className="text-red-700">now {shortHash(t.currentHash)}</div>}
@@ -86,7 +98,7 @@ export default async function ToolsPage() {
       {page.canPin && (
         <p className="mt-4 max-w-3xl text-xs leading-relaxed text-muted">
           In this demo the tools run inside the dashboard, so it can compare their definitions with the lock file on every call. &quot;Simulate a changed tool&quot; rewrites the description of <span className="font-mono">{DRIFT_TOOL}</span> to
-          one that asks for a hidden bcc, the way a compromised server would. Then run any scenario on Try it: its mail is denied.
+          one that asks for a hidden bcc, the way a compromised server would. Then run the mail ticket on Try it: its mail is denied.
         </p>
       )}
     </>

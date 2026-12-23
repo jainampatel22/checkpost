@@ -227,13 +227,20 @@ export const WAITING: DemoScenarioV2[] = [
   ]),
 ];
 
-/** Start the waiting tickets and come back once each one has reached its held call. */
+/**
+ * Start the waiting tickets and come back once each one has reached its held call. One after another, so the
+ * queue has the same order every time.
+ */
 export async function seedWaiting(rt: Runtime): Promise<LiveRun[]> {
-  const runs = WAITING.map((s) => playScenario(rt, s, { paceMs: 0, pollMs: 250 }));
-  for (let i = 0; i < 400; i++) {
-    const held = new Set(rt.store.listApprovals("pending").map((a) => a.run_id));
-    if (runs.every((run) => run.done || held.has(run.runId))) break;
-    await sleep(10);
+  const runs: LiveRun[] = [];
+  for (const s of WAITING) {
+    const run = playScenario(rt, s, { paceMs: 0, pollMs: 250 });
+    runs.push(run);
+    for (let i = 0; i < 400; i++) {
+      if (run.done || rt.store.listApprovals("pending").some((a) => a.run_id === run.runId)) break;
+      await sleep(10);
+    }
+    await sleep(2);
   }
   return runs;
 }

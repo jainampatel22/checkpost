@@ -1,18 +1,14 @@
 // Read-only views of the store for the dashboard pages. Counting and joining only: no decisions are made here.
 import { CHECKS } from "./checks";
 import { dayOf, decide, locate, makePeepalCartV2, missingContext, newRunState, patternMatches, toolHash, type ApprovalRow, type AuditEntry, type CallRow, type ChainReport, type LookupRecord, type Policy, type RunRow, type Scope, type Verdict } from "./core";
-import { fetchFacts, givenFacts, type FetchedFact } from "./facts";
+import { fetchFacts, givenFacts, valuesRead, type FactRead, type FetchedFact } from "./facts";
 import { changedTools, liveDefinitions, lockFile, type Runtime } from "./runtime";
 import { conditionWords, lookupWords, readsFacts, ruleText, whenWords } from "./words";
 
 export { ruleText, whenText } from "./words";
 
 /** One value a rule read from the run's context or from a lookup. */
-export interface FactRead {
-  path: string;
-  found: boolean;
-  value?: unknown;
-}
+export type { FactRead };
 
 /** The facts behind one call: what the gateway fetched, what the deciding rule read, and what moved before approval. */
 export interface CallFacts {
@@ -22,6 +18,8 @@ export interface CallFacts {
   approval: LookupRecord[];
   /** the rule that decided, in words, when a rule did */
   rule: string | null;
+  /** the same rule as it is written in the policy file */
+  ruleText: string | null;
   /** the context and lookup values that rule read */
   read: FactRead[];
   /** looked-up values that were different when the person approved */
@@ -138,14 +136,7 @@ export function factsOf(policy: Policy, run: RunRow, call: CallRow): CallFacts {
   const approval = all.filter((l) => l.at === "approval");
   const rule = call.rule ? policy.tools[call.tool]?.rules[call.rule.index] : undefined;
   const scope = scopeOf(policy, run, decision);
-  const read: FactRead[] = [];
-  for (const cond of rule?.when ?? []) {
-    for (const path of [cond.field, cond.value_from]) {
-      if (!path || !readsFacts(policy.version, path) || read.some((r) => r.path === path)) continue;
-      const at = locate(path, call.args, scope);
-      read.push(at.found ? { path, found: true, value: at.value } : { path, found: false });
-    }
-  }
+  const read = valuesRead(policy, call.tool, call.rule?.index, call.args, scope);
   const changed: CallFacts["changed"] = [];
   for (const after of approval) {
     const before = decision.find((l) => l.name === after.name);
@@ -155,7 +146,7 @@ export function factsOf(policy: Policy, run: RunRow, call: CallRow): CallFacts {
       if (JSON.stringify(was.get(path)) !== JSON.stringify(value)) changed.push({ path, before: was.get(path), after: value });
     }
   }
-  return { decision, approval, rule: rule ? whenWords(policy.version, rule.when) : null, read, changed: changed.slice(0, 8) };
+  return { decision, approval, rule: rule ? whenWords(policy.version, rule.when) : null, ruleText: rule ? ruleText(rule) : null, read, changed: changed.slice(0, 8) };
 }
 
 export interface BudgetView {
@@ -174,6 +165,10 @@ export interface Overview {
   runs: number;
   openRuns: number;
   spend: { total: number; highestRun: number; cap: number | null };
+  /** lookups the gateway made itself, for decisions and again at approvals */
+  lookups: { made: number; failed: number };
+  /** calls whose deciding rule read the run's context or a looked-up fact */
+  decidedOnFacts: number;
   budgets: BudgetView[];
   recent: CallView[];
   chain: ChainReport;
@@ -193,6 +188,8 @@ export function overview(rt: Runtime): Overview {
     runs: runs.length,
     openRuns: runs.filter((r) => !r.run.ended_at).length,
     spend: { total: round(runs.reduce((sum, r) => sum + r.spend, 0)), highestRun: Math.max(0, ...runs.map((r) => r.spend)), cap: rt.policy.limits.max_spend ?? null },
+    lookups: { made: calls.reduce((sum, c) => sum + c.facts.decision.length + c.facts.approval.length, 0), failed: calls.reduce((sum, c) => sum + [...c.facts.decision, ...c.facts.approval].filter((l) => !l.ok).length, 0) },
+    decidedOnFacts: calls.filter((c) => c.facts.read.length > 0 || c.reason === "no_context" || c.reason === "lookup_failed").length,
     budgets: rt.policy.budgets.map((b) => ({ name: b.name, tool: b.tool, field: b.field, per: b.per, max: b.max, used: b.per === "day" ? (usedToday[b.name] ?? 0) : null })),
     recent: [...calls].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.step - a.step)).slice(0, 12),
     chain: rt.store.verifyChain(),
@@ -296,6 +293,10 @@ export interface ToolView {
   effect: string | null;
   cost: number;
   rules: number;
+  /** the lookups this tool defines, in words */
+  lookups: { name: string; words: string }[];
+  /** tools whose lookups call this one: the gateway itself calls it for them */
+  lookedUpBy: string[];
   agents: string[];
   description: string | null;
   pinnedHash: string | null;
@@ -318,6 +319,7 @@ export function toolsPage(rt: Runtime): ToolsPage {
   const live = liveDefinitions(rt);
   const changed = changedTools(rt);
   const names = [...new Set([...Object.keys(rt.policy.tools), ...Object.keys(lock?.tools ?? {}), ...(live ?? []).map((t) => t.name)])].sort();
+  const view = policyView(rt.policy);
   const tools = names.map((name): ToolView => {
     const policyTool = rt.policy.tools[name];
     const definition = live?.find((t) => t.name === name);
@@ -329,6 +331,8 @@ export function toolsPage(rt: Runtime): ToolsPage {
       effect: policyTool?.effect ?? null,
       cost: policyTool?.cost ?? 0,
       rules: policyTool?.rules.length ?? 0,
+      lookups: view.tools.find((t) => t.name === name)?.lookups ?? [],
+      lookedUpBy: Object.entries(rt.policy.tools).filter(([, t]) => Object.values(t.lookups ?? {}).some((l) => l.tool === name)).map(([other]) => other),
       agents: Object.entries(rt.policy.agents).filter(([, a]) => a.tools.some((p) => patternMatches(p, name))).map(([agent]) => agent),
       description: definition?.description ?? null,
       pinnedHash,
@@ -384,14 +388,7 @@ export function explain(rt: Runtime, input: ExplainInput): Explanation {
   const checks = CHECKS.map((c) => ({ ...c, state: c.n < verdict.check ? ("passed" as const) : c.n === verdict.check ? ("fired" as const) : ("not reached" as const) }));
   const rule = verdict.rule ? policy.tools[input.tool]?.rules[verdict.rule.index] : undefined;
   const scope: Scope = { version: policy.version, context, lookup: Object.fromEntries(fetched.filter((l) => l.ok).map((l) => [l.name, l.result])) };
-  const read: FactRead[] = [];
-  for (const cond of rule?.when ?? []) {
-    for (const path of [cond.field, cond.value_from]) {
-      if (!path || !readsFacts(policy.version, path) || read.some((r) => r.path === path)) continue;
-      const at = locate(path, call.args, scope);
-      read.push(at.found ? { path, found: true, value: at.value } : { path, found: false });
-    }
-  }
+  const read = valuesRead(policy, input.tool, verdict.rule?.index, call.args, scope);
   return {
     verdict,
     checks,

@@ -32,8 +32,8 @@ export default async function TryPage({ searchParams }: { searchParams: Promise<
       <TryItPanel scenarios={DEMO_SCENARIOS_V2} policies={policyNames(rt)} initial={ticket} />
       <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted">
         Peepal Cart is a fictional shop and every customer, order and card number here is made up. Held calls in a scripted run wait up to {Math.round(rt.settings.holdS / 60)} minutes for you, so there is time to look around. The policy
-        file says {rt.policy.approval.timeout_s} seconds, and that is what a real gateway uses. Refunds that go through count against today&apos;s budget, so after a few runs the budget check starts denying them. Reset the demo data to
-        start the day again.
+        file says {rt.policy.approval.timeout_s} seconds, and that is what a real gateway uses. Every run starts from the same copy of the shop&apos;s data, so one run does not change what the next one finds.
+        {rt.policy.budgets.some((b) => b.per === "day") && " Budgets per day do carry over: reset the demo data to start the day again."}
       </p>
     </>
   );

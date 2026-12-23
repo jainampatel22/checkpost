@@ -1,6 +1,28 @@
 // Fetching the facts for a dry check of one call, the way the gateway fetches them before a real decision:
 // the tool's lookups, in the order they are written, stopping at the first one that fails.
-import { planLookups, readLookupAnswer, type Call, type Facts, type LookupOutcome, type Policy, type ToolResult } from "./core";
+import { locate, planLookups, readLookupAnswer, type Call, type Facts, type LookupOutcome, type Policy, type Scope, type ToolResult } from "./core";
+import { readsFacts } from "./words";
+
+/** One value a rule read from the run's context or from a lookup. */
+export interface FactRead {
+  path: string;
+  found: boolean;
+  value?: unknown;
+}
+
+/** The context and lookup values one rule of a tool reads, as they were for this call. */
+export function valuesRead(policy: Policy, tool: string, ruleIndex: number | undefined, args: unknown, scope: Scope): FactRead[] {
+  const rule = ruleIndex === undefined ? undefined : policy.tools[tool]?.rules[ruleIndex];
+  const read: FactRead[] = [];
+  for (const cond of rule?.when ?? []) {
+    for (const path of [cond.field, cond.value_from]) {
+      if (!path || !readsFacts(policy.version, path) || read.some((r) => r.path === path)) continue;
+      const at = locate(path, args, scope);
+      read.push(at.found ? { path, found: true, value: at.value } : { path, found: false });
+    }
+  }
+  return read;
+}
 
 /** One fact fetched for a dry check: which lookup, what was asked, and what came back. */
 export interface FetchedFact {

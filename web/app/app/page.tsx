@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Ban, CheckCircle2, EyeOff, Hand, Link2, ListChecks, PlayCircle, UserCheck, Wallet } from "lucide-react";
+import { Ban, CheckCircle2, DatabaseZap, Hand, Link2, ListChecks, PlayCircle, UserCheck, Wallet } from "lucide-react";
 import CallsTable from "@/components/app/CallsTable";
 import ResetButton from "@/components/app/ResetButton";
 import { PageHeader } from "@/components/app/Shell";
@@ -29,7 +29,7 @@ export default async function OverviewPage() {
       <PageHeader
         crumb="Overview"
         title="Overview"
-        description={`Every tool call the agents made, and what the policy did with it. ${o.runs} runs, ${o.openRuns} still open.`}
+        description={`Every tool call the agents made, and what the policy did with it. ${o.runs} runs, ${o.openRuns} still open.${c.shadowWouldStop > 0 ? ` In shadow mode, ${n(c.shadowWouldStop)} more would have been stopped.` : ""}`}
         action={
           <>
             <ResetButton />
@@ -45,7 +45,12 @@ export default async function OverviewPage() {
         <Kpi label="Allowed" value={n(c.allowed)} hint={`${pct(c.allowed, c.calls)} of all calls`} icon={CheckCircle2} tone="green" />
         <Kpi label="Held for a person" value={n(c.held)} hint="Approved, rejected, or still waiting" icon={Hand} tone="amber" />
         <Kpi label="Denied" value={n(c.denied)} hint="Never reached a tool in enforce mode" icon={Ban} tone="red" />
-        <Kpi label="Would have been stopped" value={n(c.shadowWouldStop)} hint="Shadow mode: forwarded and logged" icon={EyeOff} />
+        <Kpi
+          label="Decided on facts"
+          value={n(o.decidedOnFacts)}
+          hint={`The run's context or a looked-up record decided. ${n(o.lookups.made)} lookups made, ${n(o.lookups.failed)} failed.`}
+          icon={DatabaseZap}
+        />
         <Kpi
           label="Waiting for approval"
           value={n(o.pending)}
@@ -65,13 +70,13 @@ export default async function OverviewPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-          <Card title="Recent decisions" description="Newest first. Arguments are shown as stored, after redaction." icon={ListChecks} flush>
+          <Card title="Recent decisions" description="Newest first. Arguments are shown as stored, after redaction. Under each decision: the fact that decided it, when one did." icon={ListChecks} flush>
             {o.recent.length === 0 ? <EmptyState icon={ListChecks}>No calls yet. Run a scripted agent on the Try it page, or point an MCP client at checkpost.</EmptyState> : <CallsTable calls={o.recent} />}
           </Card>
         </div>
 
         <div className="min-w-0 space-y-6">
-          <Card title="Spend and budgets" description={`Budgets per day count ${o.day} (${o.timezone}).`} icon={Wallet}>
+          <Card title="Spend and budgets" description={o.budgets.some((b) => b.per === "day") ? `Budgets per day count ${o.day} (${o.timezone}).` : "Budgets per run start again with every run."} icon={Wallet}>
             <div className="space-y-5">
               <div>
                 <div className="flex items-baseline justify-between gap-2 text-sm">
