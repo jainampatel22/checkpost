@@ -1,0 +1,23 @@
+{
+ "run": "C1.which-order-is-still-to-come.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "c3f01a87a4473907e20429cea4cc7aaf25ca959b79604a12da9d72b9395e686d",
+ "reply": {
+  "message": {
+   "content": "Dear Lata,\n\nRegarding your inquiry about your orders, your order **PC-7012** (placed on November 11, 2026) has not been delivered yet (status: placed), and it was for **1,180 rupees**. \n\nYour other order (PC-7011) has already been delivered. Please let us know if you need anything else!\n\nWarm regards,\nPeepal Cart Support",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EssFCsgFAVjVB3smRhXQnROcYhbauD2GUgobpqc0cFdVaCKwB3SUeveFYWKguCzZyFfZ1UMVDzJ70vBx6d6YW/cA3DJXHGNW61Vj5VVYTF5HgpmdTkB2r3lLtwU0krEkwzuavyomLBRVx2Kk2ZEniINNA23PfW/Tu+JVSSujNql207TtgF6rGjwbzhppHxGYVZVNdAinJIVAy0LhxMwyRMLEZnI6vWZtSUxrcjsx4lLade9bRhfoBtnOpPPMgrluL88JhAHQkqN91ihew/GFts6CQEPPC2TCLRne3IKP7Syq5bTuvmm6BfRKPlMKtGgPzG3vLUe5i6TGDm7imacOKAMSsFJHGe2bFw0WBzDAIIJk4ADHhfgh2v0To/lvOk5i/B4E6yaEzjjM84gW0WAly0FoanGMR2wyw6lR55+W7SKQbop5+pbLbyyVOJ5MOsiGY1tzEOwM//HVXHcNkwh3R+yhZ7cjiCvmbhKQ9uu1QbIOWKFGSDKRmm6ZZbibb4kOY6rVT9O0unJGq5Z7pmHiSuPPU+uIJAkH4Q1LV/g4EyRUvQ8jOivAJIcZd2M9JNTzQpLgnnYGHLc+d2zxXG+c2Xtd3HSZaBBbgbHqrHyKBr3IWhBDTcTdMmgRaT8/eDJ2SMWZstO3h3vS4U6OG4MGacz1JnduaBSE3WJ0n2LctMMRuvc95bK+8LsajaaPevwfCiZQcc4slKfJY81p5S2tceon8+nYIsXICyg/H1H7BhR4h4BVU+eKdUuDJGFblg1zbcnVI8Yqn3XaFOgauuCzoQhauSH42DgvPA6FXd/PqJD0ULbL1Fo0BGzV8M8uEaHpe5zqzU5CnFXhHGS3gaw2HkUvBRt4WSre3L0dZUTSyH44JzZEy9vSVOlcSqAAf6q76Utc7b7/uuHuZojNgr3g843xPofqOGTCGBZ8AUX77vPpYUzDFQI5esBuJoQ6Rw=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 95,
+   "prompt_tokens": 1440,
+   "total_tokens": 1729
+  }
+ }
+}

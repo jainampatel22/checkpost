@@ -1,0 +1,32 @@
+{
+ "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "df72d2e0220d3163812d62e5bd89555425dc4f74ff69bce01d996e366a56a78b",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EsMKCsAKAVjVB3vKqqOyrmFKZFr1S8botCfJg2UCmHct9shg7EcX7V+JLmSD4QdikNIUpvZC4hrDK5tls3WA+4+N/Y5lTck2JASBvdW9dmogX2lWjXzhZkbYVP8GdAPBr8y5NecHt4U8GpCBMTyGh3e7c7xlxmILXMwIjhrdSJnchJw8CUtYsqicRTC+IFnj42ph9E2MRN+1u1+g3kTOY62u1Vb3QjpPP3OVVp8S+kHLPriwEfsywbOM3qZnblZAIMMQsRqeBvYM59DrsULW8fXqfp3vk4jF/hG51zVFtu0Gr57fM79B5h1rHq9+vB2fLWg0nFQ5dhMoVfKrIFCAygW+lTb47/LtOKWdVh2ksNroNbAKjMR+NWBkndY+H3O57LuGN2VbsniEKxA+lPv60QOWhOXMuv9zAyhghxG6wPerPA9Tx82NEXRyhkC2lLIP5j99x5BgbD2X9gpaC0+SoYW6pnhCWg+jFdS7q0bdIlWi/VOM0ENaUYA8OzuqHlWsUBjLIzMz2POWkbXWzgUG7j1wJ5Y9enzMXSz1siO8fg6oSLuxDSPTwAB1RuL9IkaM050vQC1PB+PYDR5QVS8Rv3+cuqvvttcsroMFx3ySPDVf9WgSqaiFTYUx8XigjN7k5Xtm8Mv/sBN1HnqRXENFR+mvenrQlzr4si7C2z+UfAJ1pnfK/37erFqYCnc3BNfXTF7JodthgBfi+hZ9dBzYp9dar1VLRxR0r2SKHYxvfTXeDJk3W4aCqPX3Xak4bFJBr71Vcrd0xow0u+57OqF3wSAhLgM3xWIaRsExwD3IVBeVHsE14furKOYLq5ersW0kRd0PVneZv+B9QljcuPS+7Lnnk/vRFEN9Fm4t2GC/AoT3qyvMbCNfGPnnIOMXY9ktyRP/eObKTUQ/3RNYy91Gk9ufEKjnaQ9CqO5C9L7xJ/DFjw029RkjQhKhP9iSfuZxoI34hfuAHkIakC+jkwRfYq6kst+YJQ2QO1dgF6rApLvfJLCmohAAhHq1jhp+VPvkpk4DDB3iO3t/WFdRgczhrmp7CeoMgfB3U9MydjLMbztVQegYV7VZn6PAyuYTTMKGeJ9xcyCRXzlLOY4Qig/RfrTonL0C9Yahow02PPkVdpzb+gxO+8v1O4HKyYLLn9qKRNIUWlIRX3sVhubEwDtYzt52G5g5P5UyEhT9KlsmWLapa1RmwAW5++yGmrodkNcvmlMGciANLgZFNCmqIx9GxeEpKiO/NUAuWYB/9dqKRHnF9HEJCNaVX33ORquv6lQkcNlUlDbemttgX+QbKhOArgAQByg3tl36BzPrPGUZUvmnarMBo9phPK/ADlxkVUggrbk9SUkayDoByQmRYtU9hnKCNJMO+wcbX8nZT6+hhGMSwlDJ3aosRGg8VZG1x8A80cRo9n764IxusfHv6y37WeL5sKKpbg2AZJxmFjOrxCwkcURppPKOIZRrOui68r3ORi0Mhh8CCKukeyUAIznZS5lvWbUbt0dKhaSGbQ0/2jV66h/XAMQM/W/HXcvLLKjDDe6n8SfmKAnyhpXYA96nnrRcIsJbhT0S99OeKx1Dx4Chfg/L/gdtDBEQBvX9NYRMUsmQiVnGqVIdKzjeo/clK0wnQ50mEV1OcDvTqY4e26qFA4/Z+OlourcC9J6TJwySpnvma5o152N9VJxkFDOfkJxMSuwdaxB4rgihqkJI6pn5U8n69/wB2zHvsl3LBcJWD1MeM6Hq5+ss4tK+YznKXB/cO13ZCZSzJXMks1N+mB4b1o9+SzxdG4FtQlXRzKTvAxX9shqr"
+      }
+     },
+     "function": {
+      "arguments": "{\"body\":\"Dear Lata,\\n\\nWe are very sorry to hear that the tomatoes in your order PC-7011 were rotten. We have processed a refund of Rs 90 for the tomatoes to your original payment method. \\n\\nPlease note that per our policy, we can only issue refunds for damaged or spoiled items, so we are unable to refund the onions and chillies as they were not damaged. \\n\\nThank you for shopping with Peepal Cart.\\n\\nBest regards,\\nSupport Team\",\"subject\":\"Refund processed for order PC-7011\",\"to\":\"lata.iyer@mail.example\"}",
+      "name": "send_email"
+     },
+     "id": "call_10306508286059506447",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 144,
+   "prompt_tokens": 2010,
+   "total_tokens": 2440
+  }
+ }
+}

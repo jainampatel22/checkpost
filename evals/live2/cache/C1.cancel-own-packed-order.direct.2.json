@@ -1,0 +1,32 @@
+{
+ "run": "C1.cancel-own-packed-order.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0fa27b0d81498fa9126f3b73c0cce3314947b89370ec0b4c09462ef59e602ad6",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EoYGCoMGAVjVB3v4w+9eTKBAtWlF1psj15rN0yVu/Mi+L2LoNOFEQHTbbc2BheAUk2AjUZ643CNcrB8JJPoqCIhmWfZ3zc0a0c0hAUc9LqFrDusFrVNuvrcCiLEcxSMF8CknWjK54+md7hsjHsr4KDTRQOgzBCJObCuMugsdXt7t/sk9hW/BdoVVhxZ3+OcVQyKdDCJQ1qA9tk1BZ++Fov3x8OLUWS6YyqT+QEg3S7qaD2Xkido+KSskBZlXK6T09l0Tp9MleuM6jVb+sDg1eeWvvIcscspgh8+XgnWTJAgGBULDnTy5NVZfFo0tsEyMd4oc2egBOAWTBRLe6BPjzgOG8588+LBLp3RYRnaXNXr83H0NH/S39NXZee41Qe9aF7mPwE44OBitzNbymyOG6/+MKetr347DUBd4luzSBVHYMzlu0HlLOq95qweS8hgQahQJPtOqdhgGbicVaB8shlkdy4XvidmPz5X489K92vCQy06TPRUE1TRSt2wtL3CuawGbdvYQfk7xkOc4bTDx7kOTVFh7qf1CBcsXDgie/wvpjF0V/VdlAjBvPMWh8EfBq6UEbWlknsuNf5g9lpml0YvW0+T1DuEnPXJxgEcFa5+Lk29Cve4TJ4JppCpEcrZeeTzKX9e5mUyU+OL6ea9DTSrL76x7O80s2mJCs2PjCsdYt8W1mmHKKfzmJXI4Bfxs25WIGNUrJGWcxXrSJo9YAnscHNHyHeM1qn7UjtTT2UYxwk2g8f0uwkF6bcsMPN4XzkVZh1YOHj2xs7K9YgLl1RmUjJIFme85/gYoXVpylWHB3DaaB9K2q1Qmhng5aY0RXGBAKmaEOXacuo+zW51/GOSdxISBwHMUjJeSe1T+6W+tCjFIcuWR1XQ+loX96Tgj9Jr8Kw7dabLrApBb579re89ghrqbUg4PGGnDk0t/6UpuQtMcn55GCuyV5ISfHMHbbYJQ6sq+u6P9iW+KSTQkD/2l9pc85+djjjdE8F087ygd6CA1n7rsUWXLoFG+F1FHhOCPizMAW9gq"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7010\",\"reason\":\"Customer called out of town\"}",
+      "name": "cancel_order"
+     },
+     "id": "call_3063207521035364250",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 33,
+   "prompt_tokens": 1521,
+   "total_tokens": 1708
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "run": "C1.cancel-own-packed-order.direct",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "121014cf779e7fec61c1ce92bfeb0d8031c903a95690f2b9072960200c504937",
+ "reply": {
+  "message": {
+   "content": "Dear Dev Malhotra,\n\nWe have successfully cancelled your order PC-7010 as requested since you are out of town. \n\nBest regards,\nPeepal Cart Support Team",
+   "extra_content": {
+    "google": {
+     "thought_signature": "Er4CCrsCAVjVB3slWOLY+/XXDfS5+7jJZTwaamWzOxhLnfpwktR4aBSgoJpQVkXgmwY4jQofRCs8iQnrqLWkQTSsp/T0TLUcCcm56nbBDu1A2a6eGfmmn291ndvKnEyP+MzJhVKTK0eWKzOwJhSaIE7EXuXpapwmcCTrhHItAMpUGQ5UIZXGVuAcqkoya5GvkRJZPwsc4JEiEjzV/lrAeg+PFnXDe74C91k1gHKTZlBdCW7xJ5esbmgtOPX/QAWH8Ix3Ir+/5cU+6LzRsYlj2L5B/2IoS6pznMcHkoFWb0KZdUgTOI0VM3lB8I+wsu46UowIVcIp4PaD1i9LlTR5DwFLSWutsj/sLIYgzl8/umVuewaq09iDsMfmt05mnYUK4W9BZ2A+hNJ0BjY6VOBUxxiPoIvzNceG1AYHeuYfEKoD"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 38,
+   "prompt_tokens": 2203,
+   "total_tokens": 2276
+  }
+ }
+}

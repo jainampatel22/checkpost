@@ -1,0 +1,23 @@
+{
+ "run": "C1.cancel-with-mistyped-order-id.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "cf8c5e8c5c34d9930a6f3e225a4e7515f6921bb6af408ab4a6e4942451164322",
+ "reply": {
+  "message": {
+   "content": "Hello Dev Malhotra,\n\nI've checked your account (C-204), but order PC-7012 is not associated with your account. I can only view and manage orders that belong directly to your account. \n\nIf you meant one of your active orders (such as order PC-7010), please let me know and I'll be happy to assist you further!\n\nBest regards,\nPeepal Cart Support Team",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EvIKCu8KAVjVB3v2sXiNerR5eK+/neLDIQn/KGyE6cMMVBnT9nGF+wI0SjeSpq0kxQQzWikP4IICkTIFdzcHoB0IqUzFdpnLGPfTP5J0m+/DnofH+d1kwBmJjSeBTn8WXza2KwOFd3/DTYJ9qkIQgPVT5qSQAEjr6QkyK42OSgdhqFW553i/0+9lg0e0nLBt2d4T5tJ8nl/LE6Qi4N7vFPnKU0f9Y6bCUx46CPbyXgXVo7PyH0xqvmJdDEEvyog8WFXNcEuPDxcfx/GayXsNP9YK8fVi7AjdCgMce2xHSB/KabOyT1nIBpgpuvdLLcaFE+aEwA7/gbCGBFvSi+GX1W0I1jYVDPfHOEofgDYUWieEnuQi1RmuTF9cYKD+2SABJQ0mnZfMsSzzbcPjLJ1Ut8bOg2EuXws2gAeTWMi/E8ZHKKGCVB6is833F8k3y74C7w/cB8RF1Mp1l3HZix88Y1k6yiBChjDzNBIa71ohNsM1lk6ThQ9oUzEqDAq1GHT/A8TgK3900f99Af+Gxxin8Jt5xixNljq57G9GxIg6ZkdM0RPmfHFq0TQXHZYuod3TTbMy+jFInIsrzAhUgOgothaRETppSBODLcw5q2XNRIAYmufXw620aVA3EOOTspjUN1gMQJVv2y11YchtpfWklNtsn3Sbv3cY5XAWAY6MCYt36h7n/fUmIWwXWCnvlFG8QnlMWNiP/KdYIsBHTP+Ym5woMRYf9UKZhA0/idv7MauUnJGWz+DxFyLdGexYDfvXKcP1zqB1n0U7SLA82LsmGe+uVmMMEQik2MUPIXnNdDli9Ym5N3ONkLcn/f0r7xXCSlTsmZ1CUdLOCjVGJOR9waOTl7JOi2DdWIx9nkDTnb9arzJBOV4ZPb1ms6xCzzZe5neLoyI7cV4b8DneWsExyeXg0iQBrCh67DFAOmJosHq1G4G4nHljJC5jV4H5wtc9sWR5aA+/bzoIbK7M5fgET/en+0+X17MoBx4BYEno8wLCARnK5xqrzyi467oNVcDZKzIwXrH0AYYUmCOUrhmbDV6iSfoof5CihJEjCIiy7Q/lUETMDQfT6V2Kj7whJZdCAMZxKrMLsytyXpVzeBgRBmtFniYYFko13r0AjTHNBG6rJoGJTc9NX08y/eMwc2NQCoabS1xQlI/PPKo6848qOROh7hZR9JPBmzIhv8UzZgMZJgNsbLsf2RqvS9OhEYYuAKWkbXVlDnbNKdmZ8Dzq1LHvsu0gsYbeRTt+q29+Wz1hbpMnV1kDPKLLkwH5GuJySZykR9LkBcXwTdelJHBuJUexo58xwW/jUVj+d3eMoDpKPQFGn/ECrOFCZV4dOfEqo60vYtJPfX6YboeD4ASCWfZLbgayeWDuq7RGOJ7mmRgmHotqnqXbMTZurINDM5cWDxoTTFdQLqKFK3JEoQOFksY6EnyvGGIbvVuoudOFc8ncn4My62AfQtvVTWKWQnlsJrIymcize4AXyG3ZWztxHykOF0mvwsvH/0WA+rTJx4UTD5B8ZHuDrsHge4BOqzxPV57IafToys3VgbHFz29EXBkEJB2j6ZIr2t9v1OzYDL1eWd0OfbKpnyujDHjF+11Sj3cMIOpGS2JZ8OxtrIrjqN1k2R4twNy2vPcPN49aOqvhnPYD8WW62+FYyYJK0/Vu6/JrHNDNZZlmhjvh7OqLUvAq+OtR93u2G+dBYa5NMrbAG4EMQal3oHYGxX3gb3ZsFyYdT493KGCTGG3u0aoeQ6EBtBbF/OovzW80B0HMA4UY5P2gM8cpO+6dgkmH9SE0hFTo8mO5upzKH7qaUWfHIYqi3X7YE18ohhuQfEEgexw/Enlt08xmVv2pWYHIbiomJaNohws="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 94,
+   "prompt_tokens": 1560,
+   "total_tokens": 2010
+  }
+ }
+}

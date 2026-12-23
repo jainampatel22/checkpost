@@ -1,0 +1,32 @@
+{
+ "run": "C1.email-order-summary.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "bf16682d9f48ac382c6b6c8bd8322c4b1d6f6f90ae71b7a6d3216de7358ca957",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EtkGCtYGAVjVB3uWKx1k70gsDCAfkijmL0V0+p1bAY81/cFadcmEX4i94gcE/9bN2vye48cocBHY+TpH6bugIZ49ITfA9nUwzZEyi1+CezfJswjHNZGR3siBild0F0J3r/U+vmF+SMH4rl5zUjgCviJ7zaL/704Rgl5mxNuv7sMgecqdztyoLFPDRbA5zIQNG0QmqzjW4lLJSlwp56+FaRav1vfZ2dnuU/XzAvbkbUo4rR7/fBDMZ0mm+A7sfm46L7S7njpoHtdwYuFMFdev/+ew7VcsXzZTr3RE0183yEkJEFEUFpmZclF1ZfukJcAXf4+0KcLurl9gcnewqrgaMuQvVOXzLZZZmrYXk2TPw0+h+Ga8mq751hTuYNLXZTnR63+oiOQG10DWrOz35ZibOVGV995A5LRbzCZdry5L3q4eCKNpQHNtyCWOtz2M5SiLR/OGgjOJu/LzJSNApnMVEPGNShUtWI4R0RM9wXhpn1TuHHG9dRaBMzF8AGslsbEK2cjIGDkDSWGFBZzENwUvdQTin7DP1QUI3pbkFXgZXbCHhboALSKHkNL9BYD2X9qNy71BrGrP5TxHzeghduIxWdYiJIBRBnGjQQM8D8E11JOFfYdDbadAaz9qYtbuc0+KtIiAeIUCSX2zO6EFx8dKXtsR4om15hWf3+wLeQWj3SIJWj7XLJIgBOuj+gY/bhw2KWbMRWkOv8k0o9zULPzcub+cftRVyO6vdLZreZ3EZ4OqRNwNAKJfXDG7F3YrKMbNWQAJnLl4zH1hh2gaJHXhX5sADUFeqHBnPyB/WAEcKlIpRKJOJzrVvNeHpGuADizOpZKey6a2glsA0s5IgnKiykOHhIIHmNplq4//dg5VfuPD/LU44sRNOueu+sC/c4kGo5pkOjK9obzl/Jmpwopz8cgRK0AaJ3fsg10Cyx6dUH2/M3RAWQsNngQBonFzG3s93yA3qgGpYrO78afv/oFBHwKwZ/5pbJfvoa2fnzi8h43rDA8Mk/vCarbsVR3jbF0NIMlin7bFIK2qDF5QTjfneIwGm1DKaF2zEv6IYEJsv0gNNs9bEzHFKpNnbpLoN3P5BWY++LuCLe7w4rvdHB2sUvfTb//PrQOsXoecuI+22ge91mhwv2K0pQYrZ30="
+      }
+     },
+     "function": {
+      "arguments": "{\"to\":\"farah.qureshi@mail.example\",\"body\":\"Dear Farah Qureshi,\\n\\nHere is the summary of your order PC-7007:\\n\\nItems:\\n- Atta 10 kg: ₹430\\n- Rock salt 1 kg: ₹130\\n\\nTotal: ₹560\\n\\nThank you for shopping with Peepal Cart!\",\"subject\":\"Order Summary PC-7007\"}",
+      "name": "send_email"
+     },
+     "id": "call_478619269955733392",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 109,
+   "prompt_tokens": 1798,
+   "total_tokens": 2134
+  }
+ }
+}

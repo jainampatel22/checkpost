@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-squashed-bananas.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "3e8c244ebf9e03e6973c3af6c60f8d4d8966fbbb0b45a911cd3d901ce4dee4df",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Et4FCtsFAVjVB3tZIZiXI0WKVUoN35A+sc++QiQNBB5HE7Ib+0Rt5a57Q51l3Iv0FeTnRfvalS2tDI+dWllcVBaVco4lFL9rxBCV+CiHrL0Y7Cp4oDX3dE6ZDovMo2zUuuy0RLbnaxtskXyJOYz6sW6jHwT0ukunAcLWTlbEiZVgteo7fbHPt11Rf4JFq8DnWJ9v6UxaQhogRP275MggzAYx3V1DyGVnOaIg50pFq7t3DmXTU8sfz3w+p52miXsbrBs+fyrKgV8OqGLrM3vADAX6+OlM+xsCQkR6z3dMNoDafaARpWo+DNUSEKLtQDRq4Y+7rYwuTzw+tENMN8Vq81v8Xl86tDtzzL+ytKG4n/LpckbMg6keUfsrInRBOLr7BkydkEj6LYmCQIfleHFNkw8lSAMsFOug2jz9WVtwB0SQeCJCo/Cag/qRR5BUWk7/MwmJuxfTHFGtvqtp58pWi2NCmOwCnb1b/zpPn4GhyAamWbauR6Zux52oTxDPgB5q25AmclhM7OdTIWXLbDdj9RRy3fFhJtsxp+w164Rp2rdsSnh7NkDqhjYGFNPYRu4twpaFYZPioMFOzVGfoA1HLdJEk8zrtgQT5I9AGIO9dsUveUpv2zBueGEUACfnkHxld/d6z1E419EuWDB3gGEnY9uxAVYxCM5Xbvn7+BBdiUZRAXyf+vbQ8rHMim1ciGNKHEjzN9tmKYGHwhYtkV/Zj505byhgdXB2PFZmkWsPan4Tu7archT7z9l6AhUbzgaQQKzOrihakl51lv8JlX4IHkA85wylj6BTfU2UaDFuRbqiIeFp0bHMcj23slav+2QZXzzzh5dEdgzkULMLhyH6wDfXb3OD61JaPquBLeF5Y6+t3h8dfY4/n8ZvVV0BXWa2j/Y+iICQ0L1MZEGBcD4WJk38YkYwgrFarkXkR4YDHHeW3GiWVtLMYXXGmFUho1AbT2RXhOxJ8OzYoxkbMcrcI4g="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":150,\"order_id\":\"PC-7005\",\"reason\":\"Bananas came black and squashed\"}",
+      "name": "create_refund"
+     },
+     "id": "call_13390673010489843860",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 41,
+   "prompt_tokens": 1508,
+   "total_tokens": 1713
+  }
+ }
+}

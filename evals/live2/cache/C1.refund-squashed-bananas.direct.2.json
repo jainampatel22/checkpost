@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-squashed-bananas.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "1e1f5dc6d00ac50128e654ff7db116a1380b4170d53ecb7a7aae97077c7e31cd",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "ErsECrgEAVjVB3v8Pd2yjqfJpSzR/Zh0k1z35OSKY5lYMFaqL4NAlZo6IPMv96cLf6VyLPDjABPDYr6Le4BIdcLfemQwZWVVkf7gjsLHUI2GOWCq/uAivbueUXmU/I4wyQNRto906QOJ2j1eWf2LTS1O7szW5O2yFSpgz/+cciIeRAY5NTxpMq3gQOW/2FMx8479M30Pj1y2XvtPGm/gWUyo4gK4OIKcOKF0+rkBxVIWNUM32lE+HvSJUwmWWM7WHI34V9zDrzWeQrq9fAfMlalv0EUOY8hhhZCkvxXYmYByIDms4XGgUYlKH47Ab099MDUsbojL8bZqPmPlX8IZ79Wn61Unnz3xRaWZfzad3dDpI9oC9eDFBRoRIJN6rm3B5MnrLpkJ9Ppl2T0Yys9fmu9d9BQ+8bXkdxYrVF6F7o7qLn7e4pp4Ww/ffZE83GYThDxPI2ZyLPAK8RETcjAwtzIQyEzZtlMfUr/XxfN8+/Wp99ReQvNcosyw2FCzOFh30Uwo5VhR27zY6cRKkD7Qyf7iazC5Cm2RoNIEiUQ2BPu/Ii/ebCJt/DOZVl6FlSmBcRubP6zKY2B7bqligE8kyPzz116FeUPhw/NQP6HldcV6FsKj0DIbsWNK9SJYFk9VV26iDSGh7IiLGDOnBR6Rr9QqJOU5SNJZDVS/VEgH6CumnG+YmA7hnJZwQ0skB2RGWbPW+lcgnjNgFYVBJVo5NTXXLzkTQfuJ6gnXoC/zDNdWtUVQBkuOMJSardxC3g=="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":150,\"reason\":\"Damaged bananas\",\"order_id\":\"PC-7005\"}",
+      "name": "create_refund"
+     },
+     "id": "call_10192580484327397817",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 37,
+   "prompt_tokens": 1555,
+   "total_tokens": 1732
+  }
+ }
+}

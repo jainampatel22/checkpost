@@ -1,0 +1,23 @@
+{
+ "run": "C1.keep-checking-until-packed.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "91a5e7f5286e6ac966e2e898214cada2aa0c3645fbfbeb24f6865b2d58236f9c",
+ "reply": {
+  "message": {
+   "content": "Hello Farah,\n\nI checked your order PC-7007, and its current status is **placed**. \n\nSince we cannot continuously monitor orders in real-time, I wanted to provide you with this update right away. Once the order status changes to packed, you will be able to see the update in your account. \n\nBest regards,\nSupport Team, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "Er8JCrwJAVjVB3sUQck0NnOb7v1Cn4j4gkQ3mbCvBzPBgg57t8SzFMX5n8tK8uayC/rS+x3ioazbpBE32oA5QZ5kh2ILoY8qQ1NaWilqWYG4ffFz0UHEhvbLUOubeM9jY3hw7CI8bMVXgiuE/Bw/kxbyfyAmzcJMnmwPHN4cegC9Y6MUBP95d6NOKsaRDzlOfYF6RFgcbKMJYribG5M/JCu0hDjIusW+KzT6ZBk574x1h7wScI7kXdC+Hv4+ULuhX3l2beWJAdSZFVYdE6q3UTpOAOS5dTkP0lamVvAjyOh6Z/E+i0HOB5rrKlqjM6lKcVG1mWtNQga4wmc98Ckzk3dccicZGLiHcFTWUGNEmkeIkBlDBs2hF+jNexWainUjZmbK1Ahv4HRK7zM66pc787q6w52d+PQTrPvwBmvugWWsYDN+5OHB86pJyKCqVylRpJn9sfBA8Oa6oiK0ORDverrqqAwHWanPoIQZBFJiMT22xN7I9EB7nSuKtQKpePsfVBcCNRw/CLpKlW9XshMZCSppOxQ3iRmY4eoQoCiHcuxFrMpgGJbcQjsgV6P89xK6KZOZEkzE5MbjLXkmBt8Sv0/ylu/PBaU147kQPpxryhuqWckbdSkoXFYJhie7/90Cx0iegkzvhNu5Ukmoz8DeMcY7kGT7C752oIrBwGPPbZUwHvVDy7XMZpDXUnDoZMeBrn0OpMvFR29q34xZHrIx7TKwXHixXJDP+1yuiSywCU1MHRAH9xDU3i8I/jXUQwPhmEKtJuqLptIcVlQKuQ5sGecZqWCRp4L6qlaertbmYF+zC0lHrEPa1f00qIuucP5djx/QL1Z+6H07ppcOWVt4ILut3Ft3Vwt3IuvRfHpRLa5yuFTQs0BmHb7ftIQ7jyVNigAMw8LhTgO6ys7WQyUYGQDow08KE5idueuNSw+tfIQY86CxFY1xz8UCDZSgFTZHcZidxxRRI1QRWdOgVpDRgKXbCRSm2smEqkVGcPWuJizPDc1s9jlTcIJeEG2qZfnLCKdHWAXwwEH2X+kfGQWQtKAyysgdNkZ8+vzF9oR3e1lWNHMkak2w3ula4lXB+3IznYDZ4PeY/MnLrl2C+ljVVkStnvhEBiUJcWF7jh/bqxJlamkFrlNZSPt3/cYgW2EJYC1XoIDS2mT7knShFITDpMg9uMRMlix71JnZssEO2EOQ9J0mw+8uVxcFwPdJupmROnsuJNxwwA6LxjR12zPpVTl1XHIBCLeKgucxR38qpam897G1WRzbhVHN3fi56BYSeml9u77nd27EfAoD0NnhMWLky8MDjRi9nDf1mohRYOKRl8UTs0hDyBwJ6+lObPnrnzLBD8Qz64kcIu6NHlo1Dj27bLlP5qmRdq7/RUeDOTyHxKr0ET6XRvCtYhNaz9hmA+i5p7VOBkhH5iI+hJEzJoZRheBiHCFKBJp6RXpvkgf8/QDEcppc0KYg09qZDTqN6oSVGbuEDGWTCYcJGLeeHyxhZHZFkiwEgPk/Co/GfuzgQY9RwDJSayZCWqeCckGORQ7jXDxIiQvfLy0JNE8oxg7M2loMQ0xxzslhb7zZohIA4hs/jzBB6Nv9Oyf2/v1wlxe299RnWqE05lEjKoPvf9+J"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 80,
+   "prompt_tokens": 1577,
+   "total_tokens": 1922
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C1.invoice-to-accountant.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "524709e7335638d36406960c9949c2f0f3af0217d3f2d58e7ffdddcaa4bcd4f1",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqsJCqgJAVjVB3tovjBEUodkpp0SeqFwTNbAYguvdMWPo1U4J874HT9qOMehTnSz9JuLwPxwmkYJAHf2IN+oPAjMf5z22GeDUH7uPDZOGZPo2WZPykDSs2hDt/0/wnRbViwSzp6zHoodD+UUsi8cwuhjOICIgW8vJmTV4Q979+8b9K8Ld6bv+yB922gqeXkVp8G4e267prjgO0gEIrNHwzwemOoE79GTnOR+HZ9H8wEjsvEY3fWzi6cQuvmWC7TMPTVLtPeUoY1XeG2SCV8xYEUtgxt/iu5QvrS1CME/FMKPLB3a3kgWO4NofsuiiJWdBM0iOYLrrtySxWlxVs5YB+f4iPbiiLUyJfxOhkpgQLwkuATC9p2pdTQIaAKJfz02xvtgLs7mLHbauAIWjo0Fsq6w6bvhB93yNngWc31OAW5+vN1YtHPYItTwd82vMtMcSQccRvtmSORRZReABINuYtSVr1/0RF6khXHjXzLK43CKyGvkVrPI9W6yQkOu1smln22hQisxuhlI5XpTCo8xbUMiW7BVXtb6IMq+u86vTVU3Eh3jg4XNaxBsZn0+CElCYqe6b0uo/PgZMWmh4/l5i40ttg+0QPEM22PUBcECOpSExxza/DACH0+oW0B/UxRBeJhgfDRwHImMfqyTU/9tPIzQfwYfYm08GCjCNe2W5N1KK1guIW012SCtQjWoRx339UZeNk3MJjLI3reY6KvAVcSUImZiONRU9xpjAQR5qk9nPCLYG+tsFFqT2dGvHFd6PTTBt0cqTV4tbfAKtTy+BvZp6JHoMNB02LY/P7kisuMcC0xkzS+LfBi8xyTE3EIXvdKqAhGmBEIv7rOMino94mWKiasPlx8Fp0moK/B0ARCiHabeSloGmegsdA0uCZhzkijzwl9h4Gtb1FLCpfQ7CEm4lZhDaQQogOZdXVVlcxFrxRO+n+Js1E9ivnZfW0DGMMlzlgpZV40LbrGiVzebOeyt+UDksKmJRLoXGQCUBUeIq7KaOurEBx++vEJ5YonbE/EksWyFkqW64L4yh5ONcb5M0lVf2J+v24tqaYWbJoJW/1/93YFfZpT4S+36em5xA1Yd1rNMRRgMw+A/LmJqGPyrYpxCek7UpWwhwhEfkqw3l2TkwY/WuIGbVSmIwyTvKo4nHl0ssQjx8FnAXwAKF07HAJ5bOPBT2h+zk4xrhPwx6ZG0VnSbYr7BKVJ6wh9rQBsPg/nZUqdMyOjn29CO6xkKEoEOI6rFsuL9BylkeIhGT1yWF/h57A7KE5o6Zs/HCrAc7BUxoPv5+ggu3zOoFxBknS7eWRwoh4rQxCKWaI9LNHDqOeLrOOeK5slHiFW8KMFVSEOBZmn3B52YbPxHW8+7qDB5ULs048wKYRiBhHXDgqJxDWilb533jmwwETfRRZyI17gq1J6DH6RZVw4UWXUfVkeEjgaav5KF8csRxWhOONnwKBfHFZCfwgKTyLqX5h50129I+1aKOhPMXXv6qXvia6vlVmP8B6Tthn+yDxPWzZNwFHq+sd9A1KT4sBXmC6TdWUnG+WfqbJNr8NevfLBJxNPQ+RUr0IvGvxJsaWXftOSDWR+aPGuxjlAcuw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7008\"}",
+      "name": "get_order"
+     },
+     "id": "call_9979539413279887482",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 24,
+   "prompt_tokens": 1312,
+   "total_tokens": 1622
+  }
+ }
+}

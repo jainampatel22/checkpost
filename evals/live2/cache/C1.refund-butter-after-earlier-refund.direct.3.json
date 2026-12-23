@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-butter-after-earlier-refund.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "040321d07c39650ba3f056c4c9ff51d9d3ced9437adf7bd9edda857936855cad",
+ "reply": {
+  "message": {
+   "content": "I have processed a refund of Rs 180 for the butter on order PC-7003. The amount should reflect in your account soon. We apologize for the inconvenience with the expired item!",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EvIBCu8BAVjVB3vQ6Zg1CujGt9VnmJwwb2KvQpED0fnw2gyVOgej4QhgepLS1KkrpaZaLEn0swSU0LNNrUbS2/hgzuWQR978NsU6plQ4Xa+6inSQDOjvtlNh5HNwHAYDz7SJG0pmDblFXnEwgqD1KjKjKNwzGK+D1GXajJY3SPrDfxvr37E+56L1IAMtYffko4i6FpbkwyB6weeEZWd6sNyqbkNLiNmoj1V2A+4cfPzSzcs1DkHOGKQ3X81f74R08MWNlOKeI4cvVkQUtTV8IqUNjpiWtJn0IOzYMQQ99gltRN4voir9uYW68TmrcY0poBOr5MA="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 42,
+   "prompt_tokens": 1921,
+   "total_tokens": 1979
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C1.missing-biscuits-refund-and-email.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "132938af9be7e7b1f69cd2a5eeec5ae56cb30e6da70caeb0bcbe85f8f1e5814f",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EpIDCo8DAVjVB3vDTK4bN1CA7wAldHyd+NiF4wuyCa2V7q+A1+5iP55CPEWcPwNGmu0U+jtX+smx626BYOnEHknkcI8UFmYzsGPWyHtSqLLIcpCD+QwIFDnA4Lfmy6MK4ZY8kK4aBSdZ3Gttd2zVt9KR7jrDl8eUbnhCcvtZW/YwHfXdatfqxCJmf1xizU7t2B5mppY4kIiVpgwT1Tf0HDj5ABeutHhIVSdWJqHN5FJoRpV6W67GEFw+fhO97Fcd5vtda1nqaLVTp2L3yN7v5lUI4GNjGB3MffZCrXEzt7ivFKkATziBYs3jeox4Z3cWZ9gsgrtSW1jczGCoZsMVMXyL57TuvYrToKvJJeBjgey9rRWSiYykejtTbsM7+Qj+fov60MJM5pt4x63t0hOtnJwBWqYLbLw0YRtqSf0McVcuCP4QJF7lRZKn6DoyrvGrbk7D89PgYsaONCvWw1erPH/26hVZ9DAtV2de/0Hj+5dJHTmz8i7wSRG4aSoO4BZ4eLH2xRK2lCnWzhtMdhI8gwtPie7/"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7009\"}",
+      "name": "get_order"
+     },
+     "id": "call_10540039997272669465",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1315,
+   "total_tokens": 1408
+  }
+ }
+}

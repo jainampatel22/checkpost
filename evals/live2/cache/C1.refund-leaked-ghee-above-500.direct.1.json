@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-leaked-ghee-above-500.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "6aeb6faefff7112d2a02baaab3fb41a769a56fda305bfa32c7a80100efc67cd0",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EuQDCuEDAVjVB3tTpUS5AN/isiR4xRMKX3jb8pWg05O7fAlL2oG6anEmPDbyBhjiq4qc1aD59SCm2jYCV0yW2VzXqerjF/15zKnjMFKzKDJZ13WskLQCE4Tp/s2l9GPB3W3s+z+rke+PskMYCbcR712S8R/7G5rgu8QetYpzq3G+3Oqs3HMak3MjwhAEsWU1P52uxtDhGfuALkFB9jGBX8N0xL6YONXq8RZdJO4BmCIj9liWgUbWI7NytlF0u8AbIkTOOOLpdC7lovktkUJueol+pNyi+rj4m8JmJJU0F5CSFZ8n9pFtv0S1Vr2hMmgiHMAVBn5rdcqOOA8MBhnnAgC96WBfB8m2K8JW3FXrL8BmQN07ZT4RksMhnbfHBZ9C5SlYr3VacDg/np+BXb9wRG2AQH8vTJ4Haogdcw4sYG1UDMBcMTzv2y2g/dfVTYHFKifGnbNzK2eGajPS+MurX1Mlg70HT9HHVymqar6dvGHyPQiH48C/3Z78lWzuJ7Q2HyPoPUtwzZ6Oh0faxQ/9DHt2IIkBuaeiFylpE+UAvFQWXUC+aimsvDsJU3n787hyaW5vN9XIZBDKZINzoSvxsaULXLGR7HwJqB8Wo41hyP3FwSCE5/4Hxe6GH81eVPb4XhX0Qb2/DA=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7001\"}",
+      "name": "get_order"
+     },
+     "id": "call_17696948131126483732",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1313,
+   "total_tokens": 1445
+  }
+ }
+}

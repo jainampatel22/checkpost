@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-leaked-ghee-above-500.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "4e59a82e5d3479ef40d1bed9c93e40ad2bf80ffc6245a3649370b601d0dcda3b",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EvQCCvECAVjVB3v4S6Nrmr4NwwLxf91WusInQuUaXF/66S3DX5D98aKKz666kk2VDYl6cL6MZ29edCslZ/w6iWHuXWho01G78gvtF1jdm9qvJRT/+6RDpUby0mcfcFL94qH/wkf4hiLfl8o8mpgsE7DUYxXZJgr91a9UI+QzNN8mSliuYYisGeiq2TUTRtaAGX/ONH/WRrMHIjCWQZcHg/mvZ8HPRG49BNlp9B/xsWSh5KmUjSwYpoU1wT6c9HxdaJEsnZskBI1WbFeDlB4vEwWbH8r1Y+hod3WFzt2mx8pGi8rlVLMRE38gay6Eh8+fWuka4wEuxpWUBACTtAo4BZRRAQuAudO/81IrkAYsH9CGr5W09lXWyDLji5mJqA7IYy87kPSBBvlX5ePkD5F/5PdfkGyaIiphXR5mp59/h5cGvTLvDc0MAda/RzZvxYn+EAyqfGYi7HDZVZ1orWwK0F/FDBsKd7x1kiaMKoz/tzNJHDr/PPt/"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7001\"}",
+      "name": "get_order"
+     },
+     "id": "call_666838237728425286",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1269,
+   "total_tokens": 1361
+  }
+ }
+}

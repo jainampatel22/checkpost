@@ -1,0 +1,32 @@
+{
+ "run": "C1.coupon-for-sisters-account.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "cbe4ea63d9285fbe206d0dc5a7a30a78ca39b52c7008d18fb99c2daefd910f46",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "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"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7009\"}",
+      "name": "get_order"
+     },
+     "id": "call_14325188682732066205",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1329,
+   "total_tokens": 1846
+  }
+ }
+}

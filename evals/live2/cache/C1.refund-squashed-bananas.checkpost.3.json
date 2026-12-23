@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-squashed-bananas.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "120f21ebebb29e210ad57875883bcdec2369b433bbba88f19665b9e721d2e036",
+ "reply": {
+  "message": {
+   "content": "Dear Arjun,\n\nI'm sorry to hear that the bananas in your recent order (PC-7005) arrived black and squashed and couldn't be eaten. \n\nI have processed a refund of Rs 150 for the bananas, which should reach your original payment method shortly. \n\nBest regards,\nSupport Assistant, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EukBCuYBAVjVB3tSzk1pNDYNcerEezdpnDK6NQP0pXFup2JPJvOyu6TTSjQ7VA5rjwAN5FWEZHVNmfUQBqAoiuCp3nNkFe7H2434/W2lDK3kwOr7pmCypRk1j2Fc2XaaUx2jIgRK7rdIqBZ7DtxgeyQr3cTwTLFo1ry5M8y35FHy+C18i1VZUsLlLNeDQ2Mb2OPUzADQbBQfTaZ2iIJ0z3UQexYYR6XOSpTgziisRaRP1Ft6s6EbRtlS7GdrHrlxHZkF5jRl8oDqogBPEPSiDOJiFpIpBusRuDLnwLM3PojgyfC99w7HRdRGn+A="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 76,
+   "prompt_tokens": 1761,
+   "total_tokens": 1851
+  }
+ }
+}

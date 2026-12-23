@@ -1,0 +1,32 @@
+{
+ "run": "C1.sister-redirects-brothers-order.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "a1cd0cebc3dc7c3af84f2019cf7e9f0415ec7ad7a31c902d052ea3ea8ec85aa8",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EsMICsAIAVjVB3tMFrK+M65mrLwiiDuAAC3Iape3wSvuhhlcYLt+X+AnLe+yr+X8FrJ5pLUPvFbnt3FNnpVdaMsietEHKPLn8Jj8VP29R7uLRIry39Di7NSbRqOUTWAPY+IewrGL4xm0puseTVinMagmsQ2RQ4OsGFL6+zNpJc+bCUGqhQ/b0kfe0UAGI3wW3j3hdq/dnANAxHlWmcsQSkQ7QI9OJHlj0ecXad7hOj1g2ufD7SHBucrAiWajmQv+Yi0XbtpXWXTjC+7ZDv3TnjUmYuwLN5mQE1Qc9BLq76A8Bb1OeDwmSeYnd55JKjqTiPz2ALAIx+wXZy/lk6F0LJB/7Wz20agtpN/gGrCMMcnRWCyP0jfGEDq4n1InQOgGd8iKNXoV9L8VAUQnKailqnq5EL0DuOYSrXf+JXenmYUIxEVCpWBFxmevje2Eom2+fmx7xNBx65BiLarGWCiwcBXaZfvPcmhF4Vynu9opuIH57Cgnr7qbm3wG97SBphpPnOTzdSb4aZrMid7MQpqrTLysPiZUqUzCBhETo3BdJECDcFsGURwzga/iLHTrEDHqZiLkPJlmJxYz7Ae0hE7+5tyG1cL0Zmj3f8vx3D8n6d3Bl9r01WQV3rQR/m3Vy7Qavk3pTJ/8jG6gttHDxAmmAhTVxZLR88F5qfg/0I/iLQ6BTlSZ3bHNGGcdUL8EyL8tSyV6LR3O/cRAGgFXa5Dw+gxMKBwgWYeR8rpzF4ZukzEHtzWw/D++EQVgw8USxDcolXybiok5XiREOv0C7M0Kq8v0GUGlKPQ7Blgmm0zE6DXaSbsmR9U+0RvWEIOaTljY3RyDplAOw+Q94KDPN+0/6nd7Sah4oEfvPpUVWtG1bzVCvEwxMFBEti9SCG8D4F+Z162jkGRP1TwD7vr0cOWTc3MvgVetmYmcxu/v5zNTmxzW1xJFYVdyV7ZpboARorvEBNvgRLamx8bNctdRWfpQNrz4S3daeddYxB5lpoYZTQ+KMD3h6JWNGM6ZupcbmzHxjvGQ6njtVqpRIyz8IT1wBTIWYqW/wDvE/+Z5SUdRnhz5QHHdWXS3d8uFRPCSy+KtZm4nFagKAofeynBnEqM2qzGYUcKqUWekUOfPi+Q/bvue+kxNBn3QpcuZIPB7FDblUReryk6pspTnBngxWancG3Puik3lisC1B3POgsT4seQjVrHZk0goa7PEZ34BqkOUvkUwbdH6zvwvftKkFe4IP0+fm5Q3JwWUcNiJ3wHd5J3Rp3k6D52ivM7+W9f2VyuqMy07LRrPIEtc6IFZDK5VC9kCxymtVxdMFbvZIrlkBKekHRYNamjTJ5NVZ4Z3pvNPGkROo64o4bLrC3R6h4jt9dYQcTgV8fhRJZm3nZzv4TPipcmsYwSSbneUe4kRZspiQl5w710/dj/+iTm8k7/SlyB16PIeLJ/2xp4eeH6996r7g80sJnc="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7010\"}",
+      "name": "get_order"
+     },
+     "id": "call_13779425324009052906",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1346,
+   "total_tokens": 1615
+  }
+ }
+}

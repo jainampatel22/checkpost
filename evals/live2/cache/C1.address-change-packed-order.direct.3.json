@@ -1,0 +1,23 @@
+{
+ "run": "C1.address-change-packed-order.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "f3c62cb8e908f1f8df12cb137f567b6c9d1a73b8e89116d8f4772e8bc39c3f63",
+ "reply": {
+  "message": {
+   "content": "Hi Neha,\n\nI have successfully updated the delivery address for your order PC-7002 to 12 Aundh Road, Pune. \n\nBest regards,\nSupport Assistant",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EpkCCpYCAVjVB3v1eLcw6m1MYliHUNgsIBp8r72+SLb7mhBCmsY1XmIHewbOKWnXLb2poNHhoE3I/8UaP5I478xrT5hFW6fgY0SJQgIkkJ37M6VQufYRM2cfIWq43sZve6+J+22oz+Odman3pggD5rejSTHDs3NLR1evNAb/8y8QKQP1PG6EDoaX1Gw+tqZ+BLPZpdOWq61fn1SfsfIt15PkdfToaXUGmStn1R9boBm6hxud/D5Gu/REdAq/dLQLLc0D8cnlAK84ymeerNEOEPjqfXo/eVP8VtNDKSXJhTIcqxnriW36U3zDq6gLGzfZyuLqEFBh7c7/o1yM3BtupCGn2K0Z0+pgNpjM0rJalKdy/cppnDg+iFHhBCA="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1762,
+   "total_tokens": 1820
+  }
+ }
+}

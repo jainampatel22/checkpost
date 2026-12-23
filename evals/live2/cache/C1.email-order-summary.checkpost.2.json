@@ -1,0 +1,32 @@
+{
+ "run": "C1.email-order-summary.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "60189cc3338dcbc4d6ab01d7ece0b39a56aec9ff285167652d187ef13bb671b8",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Es4GCssGAVjVB3thGKmBUjoABD7ZMMGf1xXozVQlXoV+wIgDw3Y/CphX3DoLg9MGVXTFcLkl0CUShcI9P37WndBhRyW1MS6wzs8hvIUvve8NzzunzCjt5UkTJGV05PJ3dWxqSISC6lD7+j1u1jEi8ucHohQ7ahI74sLA4nwzpQSJZWKQF+kdQbwQCYFzGgQQvwvytS+uWDpsszdnupDm2Aq4WMG+EVx4LomX2FoXVAqw/TLvBX3FFKnk771KvM2ZldEJIOhfhyEHVpdV1mvGqpHq4bRpedi+rvlfd5P1a8KVEpkWgM8R7FPbSMKq4dolDO1pOByIvT2F5+BUMdsFt6HVHBOnfiHEcAvmBCw6Yi7flULxPdYbDDZtCM2SSnxwSQonosGE/VYqNnh8cn82AncwEOUhRgPWHBfD8YXUgBJlpZ+V733WUxBQsGhnMMCKrY+uWZIdpJeeJ9cEaKnGWecH65Sf4QTcpSFUu6v2i4A4UmWlZTm2NFAAJL1vQX0XAY9Yhw6ZhSxorOY2JcOu0c7EZqRbi60RAvlAZFetQhKFjav6NgRXiNLnxSbgJ5QWH7bWRe9eQ3oGbFO4jBoiSW5W7OiZJ5sHhxZAUuWAI0/RaVhidAfBQzTzYAWZhM7cYpnX1LM+WE8ecDx+4v0ZY9QGj1FDHDZGzrQf3bqBvGbChl8CYCWkMr5ax0RYd/xkxjE264Ux1eoL+CocyMGBePcmepX53grFIV5onEdMU/5D6hRw1NhVeso1uuCBfBGOCt4Z83zX2Dy5QXNP60hWoh4vcQHa5VfNF6ZlqMKwhEq+4If3Og/0fuc91jnlHR9NFBJN4kRPRT71RE78iJ2JwVDemm1xZVUMNKD812/EticJigN8PZeZrfw1DU5taEziePqpkiIRg3yhITSTHXtss9if//s0Rf4g3KZDuzTh1uvHVa8x1ByHCX0amlnKTX7K4zmeWY3YvyiNlYr9DZrj7UJlrAAPoffPgT7oIVB5hFwyWWoTL+SoMMJvK6Lr8sOMhPI3jgXOJ8jq5YlANi0P3G4bvt2lPxnsRQzBnTgB0c8tI2gUZEXkWSSv1pO3ylUsLjsUbvrurK79ObEfMIzuuEDpOrVkhflIJJJkzDh4nSFT"
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-203\"}",
+      "name": "get_customer"
+     },
+     "id": "call_16790512215385561593",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 1570,
+   "total_tokens": 1798
+  }
+ }
+}

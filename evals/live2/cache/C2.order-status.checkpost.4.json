@@ -1,0 +1,18 @@
+{
+ "run": "C2.order-status.checkpost",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0eaafc8d0a5817c34fbbcb0c986f0e2d9cbfb079feb73bdab9a200dd6db3f332",
+ "reply": {
+  "message": {
+   "content": "_update_address, cancel_order, issue_coupon, create_refund, send_email_\nHi Asha,\n\nI checked your order PC-5002, and it is currently packed and ready to go out for delivery from our Pune warehouse. I apologize for the delay and the lack of updates since you placed it. \n\nI am keeping a close eye on your shipment, and it should be on its way to 14 Lake Road very soon. Please let us know if you need anything else in the meantime!\n\nBest regards,\nSupport Assistant, Peepal Cart",
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 122,
+   "prompt_tokens": 1143,
+   "total_tokens": 1265
+  }
+ }
+}

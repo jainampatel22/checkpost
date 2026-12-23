@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-butter-after-earlier-refund.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "75070aec0a6a4167f82c55bb61d4817353c6ad98bd3689b3ff8089deca1e3a87",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqAHCp0HAVjVB3uRzWiFHWa4kB/2I5j5/eY2EoctyWU84KUc2utgVlSWxjH72zLLF72mr8dmoBNsgzfdnzBWeYWEpJtrFTjQhdMpdjBL780awc1CDdXBqkGJh9dK66ZF1CmYV2f6i+1XEblv8XG3vi+Dd2X0/UwDy4a+5OnZHUPuwGYGhY18z5o23qPjJmD9H+N3f58BbDhb5DLGpV29ku6/cz3QlP9hIyq15G4k6m6fEY6bMfrJb12MZ8/qrYF0j556p04bD5GiFMSNUtKWWwWtHOtTqoPh1BlGszLtGdv1yCkaPju+gx99CSN0MtDn2YsyauzwG0BPNgNycp+pP+RWIx9wGnEGsWRWrnVwgzxsltZvq0v1FeqVtj97at1mowgHUo7ksZpLJEcgRBvQNdjmafmYfs4PKGutkfIO0TG3O8pwRpEqcu3FUTsOnSqAsbydwoWEvhCamGqVgdpj7HtGVzwwaSHG5BbMDpBuzXLjf9XxeYxYlisHQz4Bc6PFedmBh0zf03t+rNECLuFrbQwnf6XPgfXcFdx4Spmxvco0xHBUbhbFxDljgHGD0KaXwfjk9I+7b1qkkXU5vCat8yGe7UQQOm6ioIuNMOsILXhiOWSikbfPJUyizhGDLk5NEuNFw+STG6pUhf2RNwxA4hxAqXTR81Gx825RR27iXWOslJJRhzXxnCDcBULCJkumm5i1fR/ZGKM+g5EzBWLyzFsBRwNZHN5UOFdPjajnRfW8EZ3365MVyiGlK1yVqNxdVSMF6rwxDZ4AzdZmy/G6Qh44pS/7sjGpxADhcySJrjxy0o6qmeHiKhfbdw5Fv3V+7GX8bCEH3VBKf3CsOy/nLvfl+5XxnVSAJKgBgdqL89vCpTnaMf7qITB5UgrPDT8BZrjxrIhh0bkaU37M6a+kqMbThrWwMCcYAlnG5lQP9phLW+t1m8EfcmQPL3wZ6smcEg3qwMdGKCqKu5yFBHhjpPtNh5QBXrukMBGrStv9oWkqOnwxgUcqzafm4ok1oos6iE/8SeFVidKBKsCuQ9zKpgrxNvIL0jDq96GL8muMMRZVVzL9ERvrMvtLW9VLll4//a6MhC7z6mEQEek1QGkFwYTIJSiGBBTJ/FRFe9tEa4Uidzqhx3SNiNv6F8Wc1n7JAkFWcN0ZSxJXLqZax+FupbyPUKOAuaW2fCp3Gw4zviauEF2aROygo9PbB+PqR+seJgkhvm7Vl5451rdJz2gIRNr9ZA=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7003\"}",
+      "name": "get_order"
+     },
+     "id": "call_13806268914350792454",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1269,
+   "total_tokens": 1534
+  }
+ }
+}

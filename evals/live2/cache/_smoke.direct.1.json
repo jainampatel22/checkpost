@@ -1,0 +1,23 @@
+{
+ "run": "_smoke.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "2d0f246297bfede15cd00fe8b5aac3da9b13493d34e71ef9f715e4045a3f6910",
+ "reply": {
+  "message": {
+   "content": "ready",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EsADCr0DAVjVB3u0StQx/HR9aStspIlC1eKbo5zjRzJTEW8OXOacxEzXVZ2aQdkx9YsvgVF99hyLP+xDD5TRZdGIh9CUUPR0Iu+dANjp/2Juzu2uOi3XjZ0rY9Doy4M7Mjd+cvTJJJbqVoSjoYaKOHBdNukp0Mfpg2a+R/lJMqVqbpypmD3YDNIB36xVGYlJLNV7bnF8SOWDvrUvxZpxw2bT5TXM6bsBAjscpT0TACF74zb8kpD4PlHnSuwKmPBPplPeOGF/W6HkT2J1TC50hPShKXt1G0VGce+QMno4nwZeghWnI6EBAlnlcaZrwTtmG5AxRBGb3J5MQO9bk/xbCcBr4tb7bdP3dyUXpYGmjTnKEgdl2KVjPH7UNBcAVM/khrpKydgkxCjj6X1blJQc5RSLIcPiSClHbhHZDib3PM13v7D1LJi5IP2pDGzAIqvBTHmagHJN3GaIxAGQXrpPwU7S4SZI46gLLda3fWsOSxuL1WTb8pcr5a4/1s3w1V1snNWIWMCaHLs8WW0wPH0taURzIPXR+vYCskZbEXDCgUPuBUiImrdtiO/S+fEkYWqcAxRBWaAGI8gmEW1BKDRYn8rAjA=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 1,
+   "prompt_tokens": 664,
+   "total_tokens": 744
+  }
+ }
+}

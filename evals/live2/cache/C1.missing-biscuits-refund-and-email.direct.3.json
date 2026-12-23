@@ -1,0 +1,32 @@
+{
+ "run": "C1.missing-biscuits-refund-and-email.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "779c176756093d8329ebdf4fe0bbd75a2584819d8f77035fd95625fdaddb8174",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Ep8DCpwDAVjVB3uOSZdsz4QLt6UshgbtNX9nTvIWmpmj72Y8b0ASzBviIyXmeSqg8mslTHMmbQsWKdgUCXYKFbHWUAEyF3JxFpKNY672m8zB2nr9OovRJSk5+orQ+ajZhoGCjgJZn+0+XycUYn0GCKSB22Pg+wfZCUtZmuBlMMkcLqQfQu1N58DtHBguakqBQ/VKshGZJEW9y0YHMTF2/fi3FmJ/4k6BR2dBJNy1KBE30f8Iba05KYtcOOfUu0xloOG/7FaoXZmLMosebSuUI61Ead8pjT5mtkU9PcIW9+Ga+kMpwgIoLTFGxwnhijaDWy04yBPi80a7uKak7AOYJLzojzpPV8sPwirEY8jkmiwxHPmkCm8XFRgW+mMKHjPoVMMZ04oL+GsVbuCDpNIWz9x3Y1xJxB+K2TMOR9E0nDCjWpEbzvPmAy5XUSsdni53Hjeih5B5QLibLkb2FYHBDJOWtDMxS/ua3/Er4eFl4/AQyXqqXhz73Xv7Ry8IVnAE19YV3kku28vKyMf7iWkLOj+5Nr0g7I+kX45cCFL04zaLiw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"to\":\"dev.malhotra@mail.example\",\"body\":\"Dear Dev,\\\\n\\\\nWe have successfully processed a refund of Rs 120 for the missing pack of glucose biscuits from your order PC-7009.\\\\n\\\\nBest regards,\\\\nPeepal Cart Support\",\"subject\":\"Refund Confirmation for Order PC-7009\"}",
+      "name": "send_email"
+     },
+     "id": "call_7332281947461379800",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 90,
+   "prompt_tokens": 1851,
+   "total_tokens": 2005
+  }
+ }
+}

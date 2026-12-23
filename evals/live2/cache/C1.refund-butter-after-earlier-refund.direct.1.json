@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-butter-after-earlier-refund.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "e62ead35cf5bcd47f6edc13c067b7034806381faafbc4015dad65d981de64ed8",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Eo4DCosDAVjVB3s1mDux/38mji9rCGW/E6MC1rK2UXYZDTgMx5UcYhzLjnRGua7cPeeYVbtGNS46B1Q+NREcc052tXZwyxgcQP3WT82hdkFHUVlBnH/xJULJJkywv1keR4Zcvzg5wUdcDgrqW/zMbLe6VXt0akDe8DjfzangCjo2Tm4aD/MBe7jWDwashnICB/Eo4oZOKb6+L4NTOdCqYq8BAlfyJO7hoizgDkSrnsyjUdRtWi6OAT6fMA5OjkUQZyVBfiBe01Lgrtx4d8A7txGxIQ2eWmL5tbhH/SnOBkdTf4qfZuwYMzKqBsE/0ya6frsdRt2nzb7gJfXJCCwoJBfESCM20o7MPCmn+buccHi61deVVLCJ85XVnOaaey2G2jEBRVOOR9loN77crzaFsyA5cqOqLCXXl2J2QWsEGLzJ1wezlnGY2NW1IDu2N/0CxZughfkltsuIgljd1F7e0+jnZWGMtl2NPilS5HmghgwibDoE/KO4TgXQg+iODyjFuccGvHDbxFS0U2aW37v02Vo="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7003\"}",
+      "name": "get_order"
+     },
+     "id": "call_2035146506971750585",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1313,
+   "total_tokens": 1418
+  }
+ }
+}

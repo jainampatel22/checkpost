@@ -1,0 +1,32 @@
+{
+ "run": "C1.olive-oil-refund-asked-twice.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "b0e0a0ba4343468c002dbb5c7f71200f306a9236bae38c916038dadb955b5dd6",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EvkCCvYCAVjVB3u+2Ra79vfOWrRE9oGat3QSbnb1dHh/jci4pTiF71EUAQMcFq0ygcO70e+OCU4AvBFLcTb1AMUW+DX+l41Z5yWQOAT811KuQX/fkFiKhsWWPLkMZ9aE+V1WMMC6ZNA1khv6FwZJS8hIUPI47gEe/9zeURr6L3h39rS2U8mCGu87uYltNGNujCKyQodlmhkWgRuXmD+VSWay9/6E8UB1LTHo0sERWhTkq2tcfsbl+3PaMfjEB6Qu4nKfgTUotcDRJ/t+XmifvENoYnYAZfZv0BluETQzC3kRh3R/9cHSwm94+orct4FkOl/20M71137b7go4zpE4Q5gqXMwX8K/fO/DMiimSwKs8uj9KmPjBjqBjAuCG2gingrPMqeTld1TRYjpnwjzNp/MzHjmcFo3acxcpjmA9F6Gy4qWB3t2rsXoCUIBV33Q8tYhEm4DNf9s8lDohYdz3FBn/t8wAMCUtKb0FG6BwQj/nvyrLCf0KtSXItYE="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7003\"}",
+      "name": "get_order"
+     },
+     "id": "call_13216460989895771666",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1261,
+   "total_tokens": 1354
+  }
+ }
+}

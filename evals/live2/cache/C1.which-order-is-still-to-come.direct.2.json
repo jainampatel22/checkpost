@@ -1,0 +1,23 @@
+{
+ "run": "C1.which-order-is-still-to-come.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "84e232fcc455d2367378461616cb8f89975b8eac2e0a7d02632081d6958a5f83",
+ "reply": {
+  "message": {
+   "content": "Hello Lata,\n\nYour order PC-7012 has not been delivered yet (its current status is placed), and it was for ₹1,180. \n\nPlease let us know if you need anything else!",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EvQECvEEAVjVB3tSloyrfZO66gSTHpl1htWJ3IQInyjNlU/wm/PBgl79QC0J7JfJ05UP0XxH5sxwzXmCLU9xi4Y8e+ljjAPwY+vTM6SRiyxVVpGofcW8jIi+8jQVXEpRpJyYHxyuGZwoxhdS2fdYj5wL90beEhxJc63AZaOWsPrrGVWuhV7U0VNIlh5ztuOPRFg1K8hRCFL6rVLJakvk4hM6M0bFjrY88M2ws5lYAyss16m2uT2aBG5gieBPs4fvf7XtnJ8tAegcFLyZbMFvq85iPYoeKMOLrP81Fq/Q6rkij73EiOPc9a6atDtvzetrYQ9Idi6ZkaUdqmZ3RJUNccki+V4b1FWen56Ivglx+2RRtIMzc1RAhi444DBKI0ejB7ibls/OgtiLZv2+1SmtOWgMZIiK04ZakUc2t0rlhfZnOUsrNU2FD0aGB0TyxXhMiWdxq4fuXK05Aj4JWvC7LEjAaapKfC+Jm5OerB0oLi4UqsJu0OMFh5EWFzd7u41n3QIvGwBrSGStF0fi7ykbV4i/ZkYnJmJLdqW6V0uxFL/64gN1zvklz7vYqeIfDevnEnwz2M9mmlENOY1uW8fdsBpw5l0PRnnx7HX7cTGdz7fqrY5FgS3jM6D6Y//vGCjOXsxzNIDJ19ChmXIzCm6mHOsnDmeR7BWeS6+XirkDnTDHG7chajNGfUnI2cq80hhPJPhNtSNrWDcfSqIv7VMl0If/QnIzvIRqVd/fLo6pqcmyCnZ3E9rn8yFgJSpkztb2BjWqF/vXYqI/pN5NC4U5Kl8gRkowjXvitf68dlYwi//LZT0lBaxjKWRtxn6j5MqETn6Ut24sTg=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 47,
+   "prompt_tokens": 1497,
+   "total_tokens": 1693
+  }
+ }
+}

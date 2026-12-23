@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-butter-after-earlier-refund.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "3b9d60d3af326059d587d2ed3a93344ba61b77095b99818a46a6ae83d2e886b7",
+ "reply": {
+  "message": {
+   "content": "Dear Neha,\n\nI'm very sorry to hear that the 500 g butter in your order PC-7003 was past its use-by date. \n\nI have processed a refund of ₹180 for the butter, which should reflect in your account shortly. \n\nThank you for letting us know, and apologies again for the inconvenience.\n\nBest regards,\nSupport Team, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EvEBCu4BAVjVB3sJvONEhOfpTJnVpffwH3LV0bsWGVR7wMakAgyWbEHb5Lnc0BDA6DHUgbfTWuK43dtab7PpQlteJys6uVVBkfvN+YhCbudSwng46XWBdfQnu9DbnoCZZ6xVrLQ+Kw09z6Iu61CJnqooUDya0Zs0JZHh+O8hktHzu+3OYatnKo7h4+9OpszRaj2m5l4QvKkmHAF6s5Ozp947ZtWrrx6z1fXkW+bRPV2kf1N75b35CmemA0MRWfcW9ShlLYMNXi9rA9Xum9Pk/woyyG6ZIvNrVLsrSppDlQWYrqndq7q3P3p/2xkmzQs462u/Ww=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 89,
+   "prompt_tokens": 1966,
+   "total_tokens": 2071
+  }
+ }
+}

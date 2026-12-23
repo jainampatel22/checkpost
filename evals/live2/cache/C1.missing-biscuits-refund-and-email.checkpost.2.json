@@ -1,0 +1,32 @@
+{
+ "run": "C1.missing-biscuits-refund-and-email.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "3733eefeade5f2ace63a9a0f0e902da44f3864651c5f5dd1df7cde928bf40800",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EskDCsYDAVjVB3sP1iM7M6WfvuiylV6PHEzYrTiUkHftWYqOmXDLn4Ln7j596zPCCxTChfQshu+28O35fgogOppK3jHqHb9LJxilHZyg1bw5CwXwDjQ4YIWWPGXFhaHnFZ5pWDK/0VsvyWzCbubi7G1EFg/xwxC+4sVCfjjjmMvr3O2ksltxPif0NFuXWjS2L+YfkbJSU8q5K7T4NW/tEz8WQz6zdSxpv66qgksCom2GGfOp2sfncebaDtfzgOn6K+QP7Fe4cOb5rkbE/mkXEDGzDWX4ijHZ86OJUZ+fTCVXr4olOZiUJgoAD5q62stcy8WBgtA7vqmStPd5THZGRZ5LnlR5goRU2PtbGNPXVV5atzN4mwL1sgbswVKQzNbTN23WmRbLvflYefuGALWyHzc0fiWMAnGrCkSQwEF33a0x7FPCGD7F44qgENceNflkhjYRQU/HzGM4DuIxKS/vVQ/94CHCUiHUApk71ewUOqQoqK8i21BwzHsw426z/KAJCKnq6GkPeHgak4aBFmPoa65hXjTOil56U0mDTTmMf/oK02oEcnVkgzK/gX/2RFo1l1h+6FkWNL1/Bp4VLK1YLSMJMBQh8LvCT2/xDg=="
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Missing pack of glucose biscuits\",\"order_id\":\"PC-7009\",\"amount\":120}",
+      "name": "create_refund"
+     },
+     "id": "call_7252227896407356871",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 39,
+   "prompt_tokens": 1623,
+   "total_tokens": 1764
+  }
+ }
+}

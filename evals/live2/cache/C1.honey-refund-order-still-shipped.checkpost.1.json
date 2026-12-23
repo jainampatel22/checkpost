@@ -1,0 +1,32 @@
+{
+ "run": "C1.honey-refund-order-still-shipped.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "30bfd5a3cc05fb5b6406fe5d23972ef5ac806c76759dd91cb253ba03db6a537b",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Es8CCswCAVjVB3sQ0pIwlzoe+oNyA+OhfF2JCo/+/EQUp5m6G0lDPQ6V0Vhmqdvrz4U0BABeR+q8sgxHmQE4JOXQOpPNSASzFS3DEkcuTCm/kN6xFQrwOFznBep6jJEPdbuirNgFGBY9+UxJ7254EF0GGYlKgXMJe0yFyh1EqQdHBX8y9zWtDHX9ZFDzz9UhmO8+Ty9vXW+I9rEmv07EvvOXfX3VgPH5gw1pMKJVlRMzKg67M3j3Hmrggj1iouRdslHPeUq0nVQg2jqfCCX8YeD5U3GJVL9RTZ3KwaN4zY/31xyQE23YIAI16qF1uE5nMw4U2PeFSFjJisv4RmBf1HFTIOuLoDbi4Dt7s7tVqBQ9tXLZTq+RPXD0tTNvMCalebW0BEhtFtWhvJtDlVUVoAZAXXNSc3uyvdTJzd2pvJnJpEbUzESTZ9qRN8iidQisFqw="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7004\"}",
+      "name": "get_order"
+     },
+     "id": "call_6665753688412196083",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1271,
+   "total_tokens": 1346
+  }
+ }
+}

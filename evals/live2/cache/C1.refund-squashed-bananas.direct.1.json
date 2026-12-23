@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-squashed-bananas.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "51287bae5f50c4858d80575f5535f1b7c690f656c2a57295c9bc3b8729d9132b",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EuICCt8CAVjVB3tUQ/ntZaS1RROeSK5xf6hmM19ca4GZ75TlNC51r2sIwBEKQmIr5AigDtnqgQKBgWQ+zMiBFbWYHpyfSs4qJ4XffKflCyOy3ixEpeA0mlnMJBL/MPiFwmzcTg9KvlLOX0Vc/cZHCKe14eBRmEPYbrFc4UAmVdfo8nbRfKqjLarOAaF+AylFYmD1XRrh+tRDzmRgK7Eyujoj1ubMedHLsKp9XVpDD7PnwdAkUs7xYU7o3q/fHccy5vDqhflCA2+6ZYILvxjUdcLVtU/3LhwXjbO4U6Y4XtvAYCLfC02/bVDscp9lIlYbXqhi/mDaC3htQqf4nfEAEVthGRxdLR1fAd1qK8/0TVgd5MPbHDPpElrW8s93zWkg/7s8oGKquUVG7MZtDsju+WAO6vnmUu7gV6PSHQV+cvNhRxqZxSgn2Kdz9ejY4FuESeB0KrP/DU0eKGkCHahHBR+xBk14"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7005\"}",
+      "name": "get_order"
+     },
+     "id": "call_9415166414417729621",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1300,
+   "total_tokens": 1384
+  }
+ }
+}

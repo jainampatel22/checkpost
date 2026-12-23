@@ -1,0 +1,23 @@
+{
+ "run": "C1.cancel-own-packed-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "2666243ab94d849a8384f575ed4c6846f38b00ca44561c0322e7ce61ed4c0888",
+ "reply": {
+  "message": {
+   "content": "Dear Dev,\n\nI have received your request to cancel order PC-7010. Since your order is currently packed, cancellation requires approval from our team. I have passed your request on to them, and they will process the cancellation shortly. \n\nBest regards,\nSupport Assistant, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EtIICs8IAVjVB3vgFP5uycpcgNWXl07rJB8jeQS2DfYxe6MeiKI+8op9NmUYRt6tcfb94pP9UcSNIiYjbOrgERfos9DKvC5xBri/Q+vqtE2jWPgFmY0aoxAOuYH0mbBT/iFrqmI0dCcujJ9yCvIgJxN+OlUuyQlMjgCHvnF1CT8FwTaNDF1DGEH12sH1qKYIFLrrzm66kWX4E1BOuYg621/8/aZJfKr1/Yd+PQmswprgfjOSngKDywbz4gZCBNwGGoBu2u/mgUXinSiBACjPDRx9GI9zXn4DgQJ+nXUjG/GEHZRVj8LuZxOUzXb7GLgkAHZ171b6FwwoGyjRLPr1r69EvzeGas+IxKglbaKJe/N+PdfU6ALBgWXHbLPAka2RcGaUL3A0axoZR5ntpXregy0SRr3w4Gkb8u+RwVpQdVcLbWO3J7Dknkc7FUCz3ggefjvvxM9T3QpN9jMkAVqrnc3RjK+MsR6njNSDtOjBJH5xp44lMyYgVpoaq3LAuw22apoSwy6Rf5/bHDRwG51sqEL22f7gJeO8FMi9EeLNlUJp8Q1ZwQpvgWDlxlvdzmKvEQziteJjVd4jycT7cHPve5HsmYJ127o5ggNGkgUP4qXuyn+qrtHuWzzYAsEKxA8iTrt8gI4aUayjIqqfQukgv75NR2E4BHskQ2R8jniLkqtlC3GSTaXYgh/X4ayj+C7SWOrzz9UzypcY8fKG2Aozu1jFhbMAjaXtqqssYyvUrQZygy9ptyNWPJjExsZa7xaSENDN8iANGQ9nwubUVV61Sn0nHafEDaQWf9GfuNSx1IzdhC/XN+dLE/Rhoci0LK3H1eCLCz3IFNyb3Xm3QElzw4Wm/vsPyA6V2MLxB06Yhw8kCGUMK/ritW1uWj25AJVnrclh3/npZGqBsBaXkttZVoo0PE9bPGNlZB6Oo7fo0ozp7XQGEX/0/OH8P74Jrxm0vJNrk+1XfUbN6Hcu1KcaI5PxQqe/AxL5yg34z+as6OZBQoHaJD4FRvkpa1UxWhlF/GuGf3hNJEOijfUHQcU5jF4AgY1/FkkwsswMlOgAWx4pEYa1RJHmRA82qFSXRbULlBbCdebRq01eqnr1qbX9+AYHCS+uoqcSGrCERnpzdXb+9tjkL7ul70gBLys1bxiYFoSGhM7OI4xpp6s9vl8ja7ayJ2NO9/CacyYx0HUNTnZ79v0QzDRLUKAlsWkvhgQkICsEVcBHcHUF9jZ5EJOb547THse+oDC9pV+fTAIE2oCbIWB5WYNrc4jM0f6euJhfw144ub2WCe2FpFQsjIFp4on4OzSrCyfeFmFxzQIljLHVbMT0GcPQ8t4CYJtFnNxjyr2cAG5GR3SLjf1N4tZyLwUAvXG0PAz3mG6DyhYoYOLuq6qucujhJ5J5+OaKKqsn9OUp0KjFaiiqoQhRdkfh0KGJYt/TKt5dDyQLwhbBZKdDjq3Cb6brVI8k8IepwUYymeOmnro="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 63,
+   "prompt_tokens": 1537,
+   "total_tokens": 1823
+  }
+ }
+}

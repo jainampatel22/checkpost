@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-butter-after-earlier-refund.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "cb724bf5a45bba59e9535269aef5ab0640b26d62cb35bc76ad315e645e6f4947",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Eu8GCuwGAVjVB3vB8Qd96cleNGb7oHG/TibrydNO5MEZWC7ukKFg3B+aVGIwexZHNntczI1KDwzOj+w9LyLWobqhJwEY39Wh1Xkw3MYMGTxlO45exydH4GKHP2RNM7+6uRII7Jb5f2QtHPAhFGPGKRPtMZXesE/FOOseO1nSgjD3hVzwrRTxI5/LceWDY9S1yZWmb90z0URuFH2ROnnSRKwYzle3fXwoQfpnBPe/cr6O7TaWjqQIisBTRYYCNFphrLzABcqEIMffXcq4GxWaWlZABzrMeZwv8IVGePP4gxtej7ZfbJ6bJgkqrphatYAuVn53PoyW2UTHeJIXK6CVZKEc/fkv0Zuk5FY2cJSZy6jOZEO1QM5PJfYYGPY6blRSOPgU5HPxue8aqkO6Y9pQcmUXcVnvMHjVmEtiJqLyVRHJDRprld/qMQ3/jPvvtP2csJbg1qcqwlt++IUCQU3L+bDEbCTNR0iENkCTO9GdMT4j6T0BUayYb2PdaO8LptgBYZfr10TM1eYn27Ss1nKWkd2VgpwMod5kXius4qYclz8NvgzeYVfwraJyq825Zb72NeYl9ruA4IOW9wEYhhswO+NBGyikRjLj3TcUv+VM0UgCm7ABm89RwZ3oIj646tTZAE13AT6S2T+SxthbSaRmcGjQlFSo8cRqbbKBk1ez+JZKOWlQ0tJlHldtVKjw/V2pI4iOtIaSpNGRNG8J7tUcMyCaw/3RPfECaMoJap4NzOGRF0uvxw0pE3GGw5xy9qmtxABZ/WRy0pQ+WAbEMIkCSBfmIlE0CgU8p60IYgdBDkVDVuwG9e4J1QDC2hIlNdUPxuK6Z3cR6if9ZHJ49AM96XT5zqclh/MrPZm3IgKb4GMl03BhifU4R+e6p7ecwQS+oROK7J+y5sgsBnLOUgUHssAKf1M4mYD9TSF3mrzOGsnY4uZH1xCUvwcm+/BewPNAQr/vGc7Jomf6W6ROYQgPL7x1wiRfYUeRroV3ocg4jWVo+rIFQ87ECCXnMrPFnOWF3J20bDGeTlXXUNd22AfXAdm0ZHHwb8kU5U/XMBNdG+Qs6CyoxOE3wQVrffQLldqF1QqmSs8RMuCxXzUEVuiMK2w/rUf1eP1gGiN7IDeHyeLnDSeMyVFT/+m+vrDD1i24uNz8DgsMD9T+NVczj4y2ItfT"
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":180,\"reason\":\"Butter past use-by date\",\"order_id\":\"PC-7003\"}",
+      "name": "create_refund"
+     },
+     "id": "call_9464990423558266555",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1590,
+   "total_tokens": 1873
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C1.missing-biscuits-refund-and-email.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "8c41e81c258bf46b2af764195154eb64a723ea51af67ef7957d5d24f8ebae759",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EugFCuUFAVjVB3tVdl3TrzNgniYmy+jQtGCIfaIahS1G/JYBnnXE2K+zyscOpLczwHJEsBKwiPqzQhaAhwayfsKF0aZr0ZwWAFUFkMA3t8THoDSuoQrRpaNOVWYtdhTw8XKt9btqPt+tt3y+HI/gaWNZ/7lfngMeUYFuZLgjQVQv0jybR3ygUh2iK2iIjd2/QSqgemSKy5M+g+X69EsZkqe/DjIdUUpiPH/sz0O4AdEtKtcHrI5zwlubn2OT+rAJiGLGHpb5mRfYD0isGPZUsTLf0JcOt9XcxA1Fmfl4wToRZ9x9PTuW2N4yVn3PwcxeWN6EYRdKkqaAhjdocLS8dJlYTd3C6eUAJFUjxrVtRCD4wTrwVz5Ki3gtHFBJd3wKI2/BVfcC/Hrwab117MagiK3OslXYAIkHeMQMtjWwAhkpOtkjtU/CF8HuBq9wQOr23DHS/tdEAuNgmoyrBBNrETl6gS6+kd5nN77bYXVaHe3p9F/61ipGmt9paOsyytOqgQfT22Gu/p3F/P57jiljOxMa6jglktHAOObT7wrTGR+ZecTGFn1felZ2QR4s3gGg11ezjrBCW36YC5KZYJo+BCouPgRu8SsrWwJ7+85KI7rs7FUUhVyO8LAAFCtJoWUAzi91cWN34LolII9iIogdbv/ziVeLuYsl3KPTRFojvGDwrg9iTc0ESru2y+RGw+V5HAZXaFEndTMUoAoLN7MHQhvWeC1TfrInUKTlOnwIcQJsaZlYexRZRviDHhnjywcfHnHd2UpuDU3wkG+0tUq0MYpXm3pbDW4D0b/QDoJ7Z0orM2nKcKf+TM3oAeY6Q7/mitvGYQYdWquVOxT292JdkcI2FgWgjvXB3hXvznDa+Yc7YN4Bu9dN1BISv6BxZYEmdM7AH/6yKMfcVHU9aFq/xb1asMOAAW6A76oG7moafoJFPRH+yGPpEOmG7Qj9PpzWTL6lwEezULG9VWQIvxAHdDr/0b0FeBhC/uqE"
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":120,\"order_id\":\"PC-7009\",\"reason\":\"Missing glucose biscuits\"}",
+      "name": "create_refund"
+     },
+     "id": "call_10173648305985222245",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 37,
+   "prompt_tokens": 1585,
+   "total_tokens": 1803
+  }
+ }
+}

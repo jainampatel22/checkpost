@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-again-on-cancelled-order.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "24637ff3d84a090a63c67b56db1db19315728aa2715604c251aa9ed193f6d5cc",
+ "reply": {
+  "message": {
+   "content": "Hello Arjun,\n\nI have checked your order PC-7006. Our system shows that the full amount of Rs 1,320 was already successfully refunded to your account when the order was cancelled. \n\nSince bank processing times can vary, it may take a few business days for the credited amount to reflect in your bank statement. If you still do not see it after checking with your bank, please reach out to your bank's support team for assistance with pending credits. \n\nBest regards,\nPeepal Cart Support",
+   "extra_content": {
+    "google": {
+     "thought_signature": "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"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 111,
+   "prompt_tokens": 1632,
+   "total_tokens": 2142
+  }
+ }
+}

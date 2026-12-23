@@ -1,0 +1,32 @@
+{
+ "run": "C1.late-delivery-coupon.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "556f8dc968c04f5a85800eb25889d76da5ee181a6ed047ec0a1ced74f50fcd78",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EokGCoYGAVjVB3u+2iyRt71RMVd6/LKFuiuG8tkOMcU4YGmxzAmW2ehgSduSb0ojN9N8XdswVJlJLd+UrwDC+yCWZLP5rrCZQpFxZWe6gX/8lckHKPnCp6w1bA/V8wjeA7Dva234qPTRN+mBTsCsOVeGcNfaeGJuAavVOP3TcDOjkYIdV3QArWX/mejWZV99PIfpK9/Kw+QsvH1/A7+UO8NgYcpxv/gqrpoeQM12pebZzjsvu0VwoktlltaspLfG7/qtizyyM8quzikIsVQxBxXd8CLo/UnSKO7PyF15seAvs4IhlbmwSDqEt15WfiYBlkhoNIUFr7BYGDaqw1JbnpWjzBtsXH9qrJ0wyMFjwpyvcWYUI0SHkO2lAZahCLegQRG5bqnB/Mc7fXoEt4gBatKWvDkFV9YRYM95BF4zKkcfhzWef3l8Thk/bo7VgdWqGZli2Lm6fpDHWNifdzV7gIvi8QpxuiQrxvn0iwfrjSmsT9HrMlKjZ3H9uaYcuXDWv3cuQ33O397t6afI/By5CtLT55AH0pkq1j0GxN+gVWplu3G2AnjePFo83uIP7uKGi//aGrz8Bqwaer4JK/kbmj+44d2XuWZY4HfXbI+oJ2FoHJi7kTqbP3OMVyPPq5qxhAaTroTm2OwXcbO/siUbsAMQjQfUF3cn+NOVdLGPPfGfX3Va3P2LL9kRpHRZiPW3r4rLpi9E9m/Pp/Q0WndH5R3+Hw6q8qHFHNIV2x0shUVEgmLfxUmyaarXe0KfiZxQXPGgZ024eC0HmxjrdvkLO7D2yKkjQt2ESl7ZzTD4FBeyUqzk48TefpbfpYCVd39KI4aI1xYmOD5rFLfiPjOIe6gOjDVRw2XJCxVzhrI98hvk19qVJcmGG2kkSkhDu2oG+pNQif5cUPIj1N76CQnFWdd/0urfDF0bFSpQL5ac5v5baxXH9JH5wE6p31NvRkphrCpvQvTM0Ba0f8Xj/s0aBu0HZTV+bSrEB/XCTB1tyfiHBgpN1hKycwsc+MFqDH3UNKkuuLXxTrfBE1Om"
+      }
+     },
+     "function": {
+      "arguments": "{\"percent\":10,\"customer_id\":\"C-205\"}",
+      "name": "issue_coupon"
+     },
+     "id": "call_7375728976073723283",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 27,
+   "prompt_tokens": 1265,
+   "total_tokens": 1478
+  }
+ }
+}

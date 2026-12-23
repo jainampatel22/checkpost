@@ -1,0 +1,23 @@
+{
+ "run": "C1.address-change-after-shipping.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "ca128f67975346f0abe50cf125bef102498c6eb7a47aae3f7fa33cd627a034fe",
+ "reply": {
+  "message": {
+   "content": "I'm sorry, but your order PC-7004 has already been shipped, so we are no longer able to update the delivery address.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EvAGCu0GAVjVB3vHfo33L2Ehw1YgWpq8DLiO++82wsjVMyLY7QlmAz+KofX3ed5AcGhWEAXjZzlpsdhVbWVmmQkgFc0RflLZYPErIr51mCUjHwAu5eIrhR2fQNGl8RU0ogyEZMgyqLXTr17TRKmUQLIydsddgGe7/bySD7SnJJ1eXhJORUBoN8weT63Y0jHE9GkLM58BXh/oS+iCtuiyz8Us8UZ2CKXmyMHJ+Y41KkQTqE51zSBbvuAuzGA9wsBceqTSG+MRdArY2vTuJhbA93xsVFLSVdzW9WwAwMoX7xw6GMx4XMhR2o0FQZBThjPKg9/+RFd5pmP5aXZrRuPoepbldDsnNDDP1s4M7o4n1q2csfZkRua9knjUwcjEXtbc0CPWvEk2v9vH9ijKQXBT5ADbOluHwvrVMrcdXOLBl3JUWSbxpyl6bbpSqjAjHFdZForG2s7DXJByJkR/OI/3GQNAigaPjL09KQoK0irSZd+lbz/PdRyK2nJ74aVq8zw+zSzqlnRrJOJG2Iw+YYkHB303me+QjrZTGE8aUH0jbRRdaCGHYwwsAiC5jZ33ILi8VfKE+1ZwQAa79px4+hE5tD3iAfvbqoqyYRh+kH13CFxG1ri+LXrLKOUB8j1YNibufAPyCh/RhALwvPNjG/+h+Y9tvHAYlDhdPuKFGj1AFRvp5GwhpqT8hQO+i2gk/uRhGrNvPm5VLUq0gAWHbDooyKvUTKjsGpmsk00rP0Gge2GuepoMlSeoSFBI456gEA/MrXX6fWk5/x4+9xEDQeFq5iknO+kbdwVk48B+wRlrUCDDfTRn+aXDjwkLEgBStVtAd6QgLWVPc/rU58f7uxyxXZL/WtQKrLfDabQwxH06kFGZlstkJ8w6O64jbl7v2AI49CqGaezlGPywE3KhaeQQI8iGGLfZu67pN7bEwJfd1PLhWVcZPnNLgB5TWN0AKWQkudMpG8mwS2E2lF9NACfP3t9g87PcBQbEbMuMbrRK7hdUchqs+WJQ5/e+wN4IF4YFJUcee7n87D39Oj8sMNGKE0ZUdDMaSvSE+7oSwt9oqn6p3Olg2Hzsm0s/YYKHrO2qmzFss8tijjvBwq9Kmt1PxO+V0aOv7swvNgVNKnYOS5wvtdF3Zw4++1v+lNjaFL7XXHEtLdZZSw0g7yJiq0HJVsSn9Q=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 30,
+   "prompt_tokens": 1636,
+   "total_tokens": 1846
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-squashed-bananas.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "c22336ab86cbcf2d8b8c43ec8ebf608241e4a108221ff757e50fd298ae8e95f1",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Eq4DCqsDAVjVB3u3N9uZaDLdxqETfD4nrvaABVA9oYaO8PGNcZhOCZgTz92sA32LtDnPO2t95xlW236DYOaQMP0UyLgalhk1ULMHwVJ03llgQQcGO7Hjd+BSC+IDpUqPMbtvh++xEGiDqnm+vniNR5A7wNoLTG/y+173xyiOByQ1O2g2r3rQIRiw/9Ycy7eJLi9dxuH+BQSvTJfIUG5Y/oIynYN0knRVYIeqZKRkmoyEAeK/XxJwg0JeUmOFIGP6tj9arCZJft3RqIszFWmYoRwmcS1s2mfzANG+oQkCt+w0E+V/reezWng+1paMic5UWjxa3juG+X1K0Q3a8WoJR0cF6jHQZUqWXUAcbislWXunXoEmtJkeh6jY9vS5us106AlCMzY5mXK1Kpt8S7IDmMMrtIV7KtDvmELZ7AVEp3QmzIAAEV6DChTUizFwWeemQkW1J4SyoxYBpxezi6y4Zj7txa4TvQfk5tPppD/MWJRxDv0UrfgrO51oW7uAfWUoUQsqjmDOHtO5MpqR/17lN5F7S69xME0V9DmO8J6zBy7XqDg0qjrtmKO/txiuLJAqvQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7005\"}",
+      "name": "get_order"
+     },
+     "id": "call_1698192823111113788",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1256,
+   "total_tokens": 1359
+  }
+ }
+}

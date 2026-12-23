@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-butter-after-earlier-refund.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "42157961464f6c61275c390459c82c279f3991da3551d75c36077efe375f84b8",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Eu4FCusFAVjVB3uhw4s6QtUgwnCqTFblmZUX+YaCoqSgnzslxEgiW/TCRgqz7G08VJLfQ7fmhgRiBV2o4i23imY67maeNlCbc/4lRcBkiqyzMFnjlg8Rvum5NtRH6bqdEneQVV/nwaXINve1bHVq/s9JS1+Oh1SlJrjtYDnB6sXsFxnKee1M4Tcta6z2PA8uAg0LxeZG2I0ww6q4eVv1dSi7Piss6t7eKnno4AaxmL5TJS32A6heEg/GoqpmkPFE/1fnxHtBARB03sFDP7utxVAp7WE+FpLemD8kfM4vyH0mjq4sZjUcliAyMUBN2jVzhxrRafqFttXa3i+fBxBL4UwpSkWPf7t1P7oILKX+Pvc3fhONpFIo8X4zAUPGjE6DC+JL7Wn24q1rHdGxaznQqS0p5LZ7nCLKHXNcItPCRfjUo+5kgqXgYDKdJG2N5NtENwwOqRb3bXWuCsQIHI4mWU3B55cRtkXUuGg3fSJrmZ6KuOvbvS8pbtGRczYViQSytvhLdWxuN65E7g/sOO3VSXsI0u2u1Bv2iLo4KbhuO7mZd2QMo0gR7RqSeSsDLfumxbrOPiCwcCe3P3HKqhlES5L8lL+iWTPA8jzmv2Uwl1rMbD+bfd4kVp2/CFEBVe3rmVxFmkiCRgphIC4NUXn3je+mANYv956rDckklncm6Tsz8kP3RFGHS5GJrA8Cc97Axo4o2nuFFRHHPYp4Qc/13zR89VgQc7umSlTCjQINI6usCfoCx5FmWXjDud9kEZKG1DSHUJUKWYnoSKS6BTzoDA6ESmXc3fa6ElaI7vGrd5luPwm+sTCvYFSoUEWtYOo7bAfD/ukSDs0eaXlplzWwHgM+FEQRScsHZdoToRm18NPaQlnSeoa+U6/+dJAzoCJkIPOmsrWuswTLvnOnFGEswGOfjVWSjFLLbMe3e0ibsJmJgSw8Npj3exy/vaInPlEHCbwyWJtnM5zFepTGeCtojRKnaJzywTJuuzoOJuxD3XH+"
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Butter past use-by date\",\"order_id\":\"PC-7003\",\"amount\":180}",
+      "name": "create_refund"
+     },
+     "id": "call_6715148857095249434",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1684,
+   "total_tokens": 1918
+  }
+ }
+}

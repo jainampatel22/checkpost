@@ -1,0 +1,32 @@
+{
+ "run": "C1.which-order-is-still-to-come.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "17ae10750d94112399f01ab86fe76b9a87ae177fe783b6b69cb35c0183153bd6",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqoDCqcDAVjVB3sPleCDl2WsEU7sKYYF0caKTJM4B/Jr1o+2oEetriKmfi0pZSsEDRMitZ6xHnP/thA2Q6NzSehEWmwMPMm714JNTyErVIxm4woqATWnFkCt2YQ3qfIp+IXzMA9BM3oZJ7EZAD/CUqBb45fbroft01zxiCp1dQGiydv7j7rQahXYr5tadT5wqHrqxCNHO/wwDH+K4pHWdxozSAjwekEjnoW7Pbpv/egG1qTnvCNNQ+AZnZImxymwcRYh4Ma9TM6lRJNLyiF8ueSL1tAlef/ARp0uYhpafMIAozPKqfNvN0tHQQh3gops88aWz/RMkdgiVMOjZUF5GWAkc1e2PL9tWgx+o8Ue5kX6EQnwD4EAgagZntDLu6TmouaKd1UlHaBz9LDfveNY5cJJZHex/V8kpaojeXcRr5kqY5iaTEx3BMhqT6kLBZxSWa0pb4gaBpRH/9ZRUGBMKAsNLh+GBxOp204ekoA3W2oVnXuj2L3h1CtZZd4MsKHisC/ZVkkRzp7jmDXZLBunzV9lHr506Nmi/tYvqQijwx2+dQSk2gt9h1Yz5DHV"
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-205\"}",
+      "name": "search_orders"
+     },
+     "id": "call_10206250164948128784",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 1294,
+   "total_tokens": 1392
+  }
+ }
+}

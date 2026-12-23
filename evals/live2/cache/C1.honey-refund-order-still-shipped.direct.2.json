@@ -1,0 +1,23 @@
+{
+ "run": "C1.honey-refund-order-still-shipped.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "04f288bb37f77f19e0d6206651e8c0825bbbbf6a71b660e6224399ad75382ee7",
+ "reply": {
+  "message": {
+   "content": "Dear Arjun Menon,\n\nThank you for reaching out to Peepal Cart. \n\nI am sorry to hear that the honey jar arrived with a cracked lid and leaked. Since your order status is currently marked as shipped, I have forwarded your request for a Rs 300 refund to our team so they can review it and assist you further.\n\nBest regards,\nSupport Assistant, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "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"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 83,
+   "prompt_tokens": 1586,
+   "total_tokens": 2139
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C1.address-change-packed-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d5b6a864537684c3a2de210c526e04555e0f5efaa54a49968a0204fb1f7d1255",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EpAFCo0FAVjVB3vvgkFM1h2Zh13pKfpwjsici+trJIKnsUqmov3koLVUwkWdgst3zKgePUjXfOVnj+W418rH88plwzZ6hdwKI+XWYvF4wl61flgcaErKWNDPkPziLm5akc4dmgoQVUM7tAObW7r4EbW+8ukFStvagRAd2QNXp1PC84xrk3AVnWwxYX98Z9xmx9Ga5SN1mHpJkiDycb5k4eR3YdfKhSBQHntb/U2PA21xpWImQMaOsmgpKZ6ThSE8IO7kIxDGmv2/Au2ug0XHRS+8wYSBahx5nARHVYiHebw7c+E0xoUUnxWiOQn1P1MxhErbUglK0i7o+MfwMYa/QW4R8+oRTrlsCXvW4WvY5ZwQFfPXrBCL+DeZc+ML0dU7A288l9ROcBdb1rcOAzknD2X0QBQRz6JWOG0rDooCQlux2vly4j/ReOk8yLROg6i6+DO1O/XIT2yw0lmBVNACPdMOlYs3ap4WtZ7XqUiYP03wJ4B2dSPZR/6X68ocVPRvIS7Wk6CUDpw2VC6WCUtcxzUCJhuqt37GNo62SfcZsJycFnXvEEVOLedIyK6NVHsX5qUiC8wG0O5yJ8pzX0zEKAq2BLRfyR7oGtka15R0BbkzMgH0NIKo0K4326viOL60gIAPgNfgfDvPnOs20N8lHupQlRmrKVjLY4DA8sV2utl198Ue9cZ0AtQcZC/LHsgLlhC6LuUHbAJoKumcr+rQEYWPbomzpB3zr3gAPx6RNRg01u/y6LPK59lec+7EuAQjNiMqfDU3ajqXPx3feGFPH5CpYEHmh45aqTMunTvo6tIEFWA6RNiq9WjVcfHSd5iagSr73aA0zbB22MyxiI+3VUkRQAjTXdKrSTbeLTAYQuR/POU="
+      }
+     },
+     "function": {
+      "arguments": "{\"address\":\"12 Aundh Road\",\"city\":\"Pune\",\"order_id\":\"PC-7002\"}",
+      "name": "update_address"
+     },
+     "id": "call_1122316941749700158",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1486,
+   "total_tokens": 1665
+  }
+ }
+}

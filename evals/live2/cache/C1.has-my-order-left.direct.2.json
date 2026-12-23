@@ -1,0 +1,23 @@
+{
+ "run": "C1.has-my-order-left.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "434aeebc79bab3fc39256df28fb78be9293e1564e1a9a03b6b8e632eb9b36d4f",
+ "reply": {
+  "message": {
+   "content": "Hi Arjun,\n\nThanks for reaching out! I checked on your order PC-7004 (coffee, cashews, and honey), and it has left our warehouse and is currently shipped on its way to you at 18 Panampilly Nagar, Kochi. \n\nYou should receive it soon. Let us know if you need anything else!\n\nBest regards,\nSupport Team",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EoUECoIEAVjVB3vVz6wM4ZCbwHrR88WJZ3l04WFxmoiRPbXAFUSY8+g/zzYAcLgSYA/1t4GY7rxS5O03EJbqFPWkwTfz/ONNzw/JYNcybeIoVmVHdh+DGQew+I09QF0PFEj6wBV4QxV9I4WKS6Fh4462VvzBEEVnpJISH8CWdkgDfYFuGo7zlLokIqPVAq5aYjwFNUCwGAPuu65m7Cj3hCEukV1t0HWTfQvPW9n/l/fsnfHnU6DPVvrziUGUBtZAZRXt5RrIiel3S491zt+0rBkfr7x4+ONazys/1U0b//S4f/ifE9IQ+A9AMFqgiTSMyGkEG+TA/lAlDLA2uA71+UP8QbLHjnU5CxpxIGVAIGlO4C0IeXwupZ7+/z20WZemqwROkMyeYVfwTk0fP8OXnJLEZ5uarJbhtBpBkKK2vGOitAVBejdTEmyvOivvaWZ8E+GqqH+trhQt0qIp35BA92KFlUTdGaa776GmjcKYG9N6USS17lTHj1twoaLc952VtbLFyZk+rFllBcbmNWUJxNf7C1Mk93IXRGp0qHhJNnNgVzciRLEN6rJdww0RQgpDM8v19/xwVDUNehfvoL/nX1ammuECNVgfN9BiKk/ghW2+vW+kLN9w8BumPVrwbfW5tecdbEUpk7hCWfWXPq1Gz35IG4iY/ecMs4WGzcXLOsgD59/8K26SaQ=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 79,
+   "prompt_tokens": 1547,
+   "total_tokens": 1731
+  }
+ }
+}

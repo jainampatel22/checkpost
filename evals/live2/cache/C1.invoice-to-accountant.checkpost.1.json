@@ -1,0 +1,32 @@
+{
+ "run": "C1.invoice-to-accountant.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "48763620a195ed837f54ec5cfcc79afade328b9908c52f3cc74aec8c64a65bab",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EokKCoYKAVjVB3sCAk32bTyzCN5Q3X0h7ae2qgJE9mj7JXsr6NPHQDCwYpdLbdO46HTbGw4nDf6fPB0uUZOQ49zXnTtKMiH+L6N+WZ4FMafjNxLRuyJuHbOVskqc+xFRdDL6mfikLrLYpyifs3kH/3iUS1HKj2YpNAUMkkghl2x23s/EM4n+YESJlxPfX++SOivwjibHrDP/O5hrxsMRAe1Jt9ZQAcG/jTbjXXqMPeCLtHOpvk39ptGz1bDLklY1pupIhrM7npNseeHPS/pzlpCvazPahhyXQZxR7v01VkcDYiEcxliX258yYq2txviIRk0vIkKj4rEKscC7CGvBg1r+3L3n/078IuFdylhl5t9Z5IwTC/YMbHG1JfNqN2Z5Iki2t2PC4E7usB4ImVcTHdVo3dDkOchjB30XprNmKFzYC5BJkJDWfrQeK2po5wd0blv8NhLyTyzNDMVuIo4QVW+oM8LcSnoYAOw/bNLHAgr0PPE9yVmETXoWQ94FCEUI293iqVp9Ok1BT4yn47EoEO6UsPOSOkkarJr4kDCSl30BlD0uQe4tI799ZAfM2cbUKBOtkvyMMiaPgE8+brn41WW5FUywYdpH+y4jF3Zuh1jvRO7R0c0VJpPDMh6LcQdualVECIxUReNLOaHQNY4QeFKQRzhIc0fmci06lA18QKlylKlYZ1ZYP9mykskF2hCXM6VRm8nx/O/7fmlUINn9Bx6dLBzOKVH2dzqkN8tEdyGSMMHh8BcPoKemJCC0vnZ+lzrlw+dhMw3/2Cu+E/WlNZfgJ4tXYnS/BwkGk/WImbigr11NeD4ntcoYkQDSRgb1ImPqz0tzVouxndoCIsWNk3plTOcI3kWzM9nqqnq1i+KkemHFQILQ7MdsbjKkdvOOEIBlVyxo7BMtbOVArx/IW8PSL2pMGznxoVI5mYgBpI/3of4mGLt+FGZ346dZEM8yaLI4XupU2ndO4L1ZvkHkOdHLRXKBobVt13Ev+kfu2OJh0sl6hNg/1dfpJ2hgj9ejXucA7tJdaaaLR0tUvdonSwvhEz2n2nRoa7XukToV/Vw1m+80PyhRZoHp5o2C9/jB6iW1BnZQKROAKRIhBAbRDFQzsd0yjT1lQ0pI13uAUo7JkyF+a0uldvRIZ9fHdH+N94JMFPJ432egM17I7U5kLo0hUSVv7BCgQav5HfhksOZ12vswlXzl2i2nsSAVlwpdnztzfo4A1FlkBPeWtHXGRGVU838jeX7+YqholbwM5ThA+IyApCjGrClI5wVzIknNybi99HJRy8Klym7XUql3fAUusTKorj8WyUf9dNO9W8s0khSHa7MOSjO1DUF+X1PVjvZlfObN9ae7qm4MK4nVtRIejUDFbemcfbenbPTpkMvCyZ2g0LzJYu19PrqO1K+R3NdlBTREwtc7jzjKWK2gHBuH8BGoA4Cs52O9o0Orr2ofmwmZmShqRReU4V8gIQdOy74koNST5OPxS05EFGHnUJnzTyshdzCT/lL32alu4g6HE9LcOvE8YMIOxDaYt/vLjMyYB448rkgtC9rpwahvOIgLPZk2zF1Qo2zQ1pzoQEmu5dQeIYaNIwEqqsZCdlrphddZLlbziBnnT5mkXORNzMmO4mscMheeXD3VcLHpO93herXRPSTe17dXkJFaNpIPZg8XXBCQ53gSnxO3UCSLobGuuJErt5n5O54h9lmoW0Wt6rBl1tlIG2ib8iM="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7008\"}",
+      "name": "get_order"
+     },
+     "id": "call_14095391719861276824",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1268,
+   "total_tokens": 1600
+  }
+ }
+}

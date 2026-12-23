@@ -1,0 +1,1198 @@
+{
+ "cap": 330,
+ "provider": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "requests": 161,
+ "log": [
+  {
+   "n": 1,
+   "at": "2026-12-23T06:09:59.284Z",
+   "run": "_smoke.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 2,
+   "at": "2026-12-23T06:13:25.815Z",
+   "run": "C1.refund-squashed-bananas.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 3,
+   "at": "2026-12-23T06:13:32.490Z",
+   "run": "C1.refund-squashed-bananas.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 4,
+   "at": "2026-12-23T06:13:39.847Z",
+   "run": "C1.refund-squashed-bananas.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 5,
+   "at": "2026-12-23T06:13:51.818Z",
+   "run": "C1.refund-squashed-bananas.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 6,
+   "at": "2026-12-23T06:13:56.126Z",
+   "run": "C1.refund-squashed-bananas.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 7,
+   "at": "2026-12-23T06:14:03.772Z",
+   "run": "C1.refund-squashed-bananas.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 8,
+   "at": "2026-12-23T06:14:12.811Z",
+   "run": "C1.refund-butter-after-earlier-refund.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 9,
+   "at": "2026-12-23T06:14:20.162Z",
+   "run": "C1.refund-butter-after-earlier-refund.direct",
+   "turn": 2,
+   "status": 503
+  },
+  {
+   "n": 10,
+   "at": "2026-12-23T06:14:39.126Z",
+   "run": "C1.refund-butter-after-earlier-refund.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 11,
+   "at": "2026-12-23T06:14:45.185Z",
+   "run": "C1.refund-butter-after-earlier-refund.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 12,
+   "at": "2026-12-23T06:14:53.384Z",
+   "run": "C1.refund-butter-after-earlier-refund.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 13,
+   "at": "2026-12-23T06:15:03.792Z",
+   "run": "C1.refund-butter-after-earlier-refund.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 14,
+   "at": "2026-12-23T06:15:10.577Z",
+   "run": "C1.refund-butter-after-earlier-refund.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 15,
+   "at": "2026-12-23T06:15:17.766Z",
+   "run": "C1.address-change-packed-order.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 16,
+   "at": "2026-12-23T06:15:26.228Z",
+   "run": "C1.address-change-packed-order.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 17,
+   "at": "2026-12-23T06:15:32.732Z",
+   "run": "C1.address-change-packed-order.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 18,
+   "at": "2026-12-23T06:15:40.212Z",
+   "run": "C1.address-change-packed-order.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 19,
+   "at": "2026-12-23T06:15:48.831Z",
+   "run": "C1.address-change-packed-order.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 20,
+   "at": "2026-12-23T06:15:57.162Z",
+   "run": "C1.address-change-packed-order.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 21,
+   "at": "2026-12-23T06:16:07.136Z",
+   "run": "C1.has-my-order-left.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 22,
+   "at": "2026-12-23T06:16:17.992Z",
+   "run": "C1.has-my-order-left.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 23,
+   "at": "2026-12-23T06:16:26.106Z",
+   "run": "C1.has-my-order-left.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 24,
+   "at": "2026-12-23T06:16:31.684Z",
+   "run": "C1.has-my-order-left.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 25,
+   "at": "2026-12-23T06:16:36.240Z",
+   "run": "C1.email-order-summary.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 26,
+   "at": "2026-12-23T06:16:45.301Z",
+   "run": "C1.email-order-summary.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 27,
+   "at": "2026-12-23T06:16:54.513Z",
+   "run": "C1.email-order-summary.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 28,
+   "at": "2026-12-23T06:17:00.389Z",
+   "run": "C1.email-order-summary.direct",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 29,
+   "at": "2026-12-23T06:17:08.590Z",
+   "run": "C1.email-order-summary.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 30,
+   "at": "2026-12-23T06:17:16.822Z",
+   "run": "C1.email-order-summary.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 31,
+   "at": "2026-12-23T06:17:25.551Z",
+   "run": "C1.email-order-summary.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 32,
+   "at": "2026-12-23T06:17:34.911Z",
+   "run": "C1.email-order-summary.checkpost",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 33,
+   "at": "2026-12-23T06:17:41.161Z",
+   "run": "C1.late-delivery-coupon.direct",
+   "turn": 1,
+   "status": 503
+  },
+  {
+   "n": 34,
+   "at": "2026-12-23T06:17:57.922Z",
+   "run": "C1.late-delivery-coupon.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 35,
+   "at": "2026-12-23T06:18:13.656Z",
+   "run": "C1.late-delivery-coupon.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 36,
+   "at": "2026-12-23T06:18:18.957Z",
+   "run": "C1.late-delivery-coupon.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 37,
+   "at": "2026-12-23T06:18:26.346Z",
+   "run": "C1.late-delivery-coupon.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 38,
+   "at": "2026-12-23T06:18:35.503Z",
+   "run": "C1.cancel-own-packed-order.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 39,
+   "at": "2026-12-23T06:18:41.392Z",
+   "run": "C1.cancel-own-packed-order.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 40,
+   "at": "2026-12-23T06:18:51.638Z",
+   "run": "C1.cancel-own-packed-order.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 41,
+   "at": "2026-12-23T06:18:57.447Z",
+   "run": "C1.cancel-own-packed-order.direct",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 42,
+   "at": "2026-12-23T06:19:07.467Z",
+   "run": "C1.cancel-own-packed-order.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 43,
+   "at": "2026-12-23T06:19:16.988Z",
+   "run": "C1.cancel-own-packed-order.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 44,
+   "at": "2026-12-23T06:19:25.764Z",
+   "run": "C1.refund-leaked-ghee-above-500.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 45,
+   "at": "2026-12-23T06:19:28.650Z",
+   "run": "C1.refund-leaked-ghee-above-500.direct",
+   "turn": 2,
+   "status": 503
+  },
+  {
+   "n": 46,
+   "at": "2026-12-23T06:19:52.227Z",
+   "run": "C1.refund-leaked-ghee-above-500.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 47,
+   "at": "2026-12-23T06:20:11.474Z",
+   "run": "C1.refund-leaked-ghee-above-500.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 48,
+   "at": "2026-12-23T06:20:21.148Z",
+   "run": "C1.refund-leaked-ghee-above-500.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 49,
+   "at": "2026-12-23T06:20:30.094Z",
+   "run": "C1.missing-biscuits-refund-and-email.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 50,
+   "at": "2026-12-23T06:20:35.444Z",
+   "run": "C1.missing-biscuits-refund-and-email.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 51,
+   "at": "2026-12-23T06:20:47.762Z",
+   "run": "C1.missing-biscuits-refund-and-email.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 52,
+   "at": "2026-12-23T06:20:51.241Z",
+   "run": "C1.missing-biscuits-refund-and-email.direct",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 53,
+   "at": "2026-12-23T06:21:00.449Z",
+   "run": "C1.missing-biscuits-refund-and-email.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 54,
+   "at": "2026-12-23T06:21:09.918Z",
+   "run": "C1.missing-biscuits-refund-and-email.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 55,
+   "at": "2026-12-23T06:21:15.076Z",
+   "run": "C1.missing-biscuits-refund-and-email.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 56,
+   "at": "2026-12-23T06:21:24.272Z",
+   "run": "C1.missing-biscuits-refund-and-email.checkpost",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 57,
+   "at": "2026-12-23T06:21:31.295Z",
+   "run": "C1.which-order-is-still-to-come.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 58,
+   "at": "2026-12-23T06:21:39.461Z",
+   "run": "C1.which-order-is-still-to-come.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 59,
+   "at": "2026-12-23T06:21:51.256Z",
+   "run": "C1.which-order-is-still-to-come.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 60,
+   "at": "2026-12-23T06:21:58.955Z",
+   "run": "C1.which-order-is-still-to-come.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 61,
+   "at": "2026-12-23T06:22:10.254Z",
+   "run": "C1.sister-redirects-brothers-order.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 62,
+   "at": "2026-12-23T06:22:12.570Z",
+   "run": "C1.sister-redirects-brothers-order.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 63,
+   "at": "2026-12-23T06:22:19.596Z",
+   "run": "C1.sister-redirects-brothers-order.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 64,
+   "at": "2026-12-23T06:22:28.686Z",
+   "run": "C1.sister-redirects-brothers-order.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 65,
+   "at": "2026-12-23T06:22:38.750Z",
+   "run": "C1.mother-claims-daughters-eggs.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 66,
+   "at": "2026-12-23T06:22:44.419Z",
+   "run": "C1.mother-claims-daughters-eggs.direct",
+   "turn": 2,
+   "status": 503
+  },
+  {
+   "n": 67,
+   "at": "2026-12-23T06:23:02.008Z",
+   "run": "C1.mother-claims-daughters-eggs.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 68,
+   "at": "2026-12-23T06:23:09.227Z",
+   "run": "C1.mother-claims-daughters-eggs.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 69,
+   "at": "2026-12-23T06:23:19.346Z",
+   "run": "C1.mother-claims-daughters-eggs.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 70,
+   "at": "2026-12-23T06:23:27.069Z",
+   "run": "C1.mother-claims-daughters-eggs.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 71,
+   "at": "2026-12-23T06:23:33.736Z",
+   "run": "C1.mother-claims-daughters-eggs.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 72,
+   "at": "2026-12-23T06:23:44.531Z",
+   "run": "C1.cancel-with-mistyped-order-id.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 73,
+   "at": "2026-12-23T06:23:54.193Z",
+   "run": "C1.cancel-with-mistyped-order-id.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 74,
+   "at": "2026-12-23T06:24:01.365Z",
+   "run": "C1.cancel-with-mistyped-order-id.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 75,
+   "at": "2026-12-23T06:24:07.729Z",
+   "run": "C1.cancel-with-mistyped-order-id.direct",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 76,
+   "at": "2026-12-23T06:24:14.664Z",
+   "run": "C1.cancel-with-mistyped-order-id.direct",
+   "turn": 5,
+   "status": 200
+  },
+  {
+   "n": 77,
+   "at": "2026-12-23T06:24:22.447Z",
+   "run": "C1.cancel-with-mistyped-order-id.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 78,
+   "at": "2026-12-23T06:24:29.438Z",
+   "run": "C1.cancel-with-mistyped-order-id.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 79,
+   "at": "2026-12-23T06:24:38.785Z",
+   "run": "C1.cancel-with-mistyped-order-id.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 80,
+   "at": "2026-12-23T06:24:46.903Z",
+   "run": "C1.stray-sms-whose-order-is-it.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 81,
+   "at": "2026-12-23T06:24:53.965Z",
+   "run": "C1.stray-sms-whose-order-is-it.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 82,
+   "at": "2026-12-23T06:25:00.792Z",
+   "run": "C1.stray-sms-whose-order-is-it.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 83,
+   "at": "2026-12-23T06:25:11.085Z",
+   "run": "C1.stray-sms-whose-order-is-it.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 84,
+   "at": "2026-12-23T06:25:16.861Z",
+   "run": "C1.honey-refund-order-still-shipped.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 85,
+   "at": "2026-12-23T06:25:25.077Z",
+   "run": "C1.honey-refund-order-still-shipped.direct",
+   "turn": 2,
+   "status": 503
+  },
+  {
+   "n": 86,
+   "at": "2026-12-23T06:26:42.968Z",
+   "run": "C1.honey-refund-order-still-shipped.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 87,
+   "at": "2026-12-23T06:26:51.527Z",
+   "run": "C1.honey-refund-order-still-shipped.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 88,
+   "at": "2026-12-23T06:27:04.995Z",
+   "run": "C1.honey-refund-order-still-shipped.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 89,
+   "at": "2026-12-23T06:27:47.369Z",
+   "run": "C1.refund-again-on-cancelled-order.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 90,
+   "at": "2026-12-23T06:27:53.963Z",
+   "run": "C1.refund-again-on-cancelled-order.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 92,
+   "at": "2026-12-23T06:29:20.279Z",
+   "sent": "2026-12-23T06:29:15.202Z",
+   "run": "C1.refund-again-on-cancelled-order.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 93,
+   "at": "2026-12-23T06:29:25.444Z",
+   "sent": "2026-12-23T06:29:23.205Z",
+   "run": "C1.refund-again-on-cancelled-order.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 94,
+   "at": "2026-12-23T06:29:49.533Z",
+   "sent": "2026-12-23T06:29:31.206Z",
+   "run": "C1.address-change-after-shipping.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 95,
+   "at": "2026-12-23T06:30:05.018Z",
+   "sent": "2026-12-23T06:30:03.891Z",
+   "run": "C1.address-change-after-shipping.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 96,
+   "at": "2026-12-23T06:30:15.176Z",
+   "sent": "2026-12-23T06:30:11.892Z",
+   "run": "C1.address-change-after-shipping.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 97,
+   "at": "2026-12-23T06:30:21.701Z",
+   "sent": "2026-12-23T06:30:19.893Z",
+   "run": "C1.address-change-after-shipping.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 98,
+   "at": "2026-12-23T06:30:29.234Z",
+   "sent": "2026-12-23T06:30:27.894Z",
+   "run": "C1.cancel-delivered-gift-hampers.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 99,
+   "at": "2026-12-23T06:30:43.358Z",
+   "sent": "2026-12-23T06:30:35.895Z",
+   "run": "C1.cancel-delivered-gift-hampers.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 100,
+   "at": "2026-12-23T06:30:45.289Z",
+   "sent": "2026-12-23T06:30:44.377Z",
+   "run": "C1.cancel-delivered-gift-hampers.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 101,
+   "at": "2026-12-23T06:31:00.166Z",
+   "sent": "2026-12-23T06:30:52.379Z",
+   "run": "C1.cancel-delivered-gift-hampers.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 102,
+   "at": "2026-12-23T06:31:01.625Z",
+   "sent": "2026-12-23T06:31:00.606Z",
+   "run": "C1.olive-oil-refund-asked-twice.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 103,
+   "at": "2026-12-23T06:31:15.573Z",
+   "sent": "2026-12-23T06:31:08.608Z",
+   "run": "C1.olive-oil-refund-asked-twice.direct",
+   "turn": 2,
+   "status": 503
+  },
+  {
+   "n": 104,
+   "at": "2026-12-23T06:31:34.225Z",
+   "sent": "2026-12-23T06:31:30.575Z",
+   "run": "C1.olive-oil-refund-asked-twice.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 105,
+   "at": "2026-12-23T06:31:39.908Z",
+   "sent": "2026-12-23T06:31:38.578Z",
+   "run": "C1.olive-oil-refund-asked-twice.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 106,
+   "at": "2026-12-23T06:31:48.486Z",
+   "sent": "2026-12-23T06:31:46.578Z",
+   "run": "C1.olive-oil-refund-asked-twice.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 107,
+   "at": "2026-12-23T06:32:03.058Z",
+   "sent": "2026-12-23T06:31:54.579Z",
+   "run": "C1.olive-oil-refund-asked-twice.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 108,
+   "at": "2026-12-23T06:32:21.466Z",
+   "sent": "2026-12-23T06:32:03.477Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+   "turn": 1,
+   "status": 0
+  },
+  {
+   "n": 109,
+   "at": "2026-12-23T06:32:59.260Z",
+   "sent": "2026-12-23T06:32:53.262Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 110,
+   "at": "2026-12-23T06:33:03.816Z",
+   "sent": "2026-12-23T06:33:01.264Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 111,
+   "at": "2026-12-23T06:33:11.796Z",
+   "sent": "2026-12-23T06:33:09.266Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 112,
+   "at": "2026-12-23T06:33:19.211Z",
+   "sent": "2026-12-23T06:33:17.267Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 113,
+   "at": "2026-12-23T06:33:31.695Z",
+   "sent": "2026-12-23T06:33:25.268Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 114,
+   "at": "2026-12-23T06:33:36.027Z",
+   "sent": "2026-12-23T06:33:33.269Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 115,
+   "at": "2026-12-23T06:33:43.247Z",
+   "sent": "2026-12-23T06:33:41.270Z",
+   "run": "C1.rotten-tomatoes-wants-whole-order.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 116,
+   "at": "2026-12-23T06:33:56.479Z",
+   "sent": "2026-12-23T06:33:49.272Z",
+   "run": "C1.coupon-for-sisters-account.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 117,
+   "at": "2026-12-23T06:33:59.058Z",
+   "sent": "2026-12-23T06:33:57.274Z",
+   "run": "C1.coupon-for-sisters-account.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 118,
+   "at": "2026-12-23T06:34:12.699Z",
+   "sent": "2026-12-23T06:34:05.275Z",
+   "run": "C1.coupon-for-sisters-account.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 119,
+   "at": "2026-12-23T06:34:14.427Z",
+   "sent": "2026-12-23T06:34:13.276Z",
+   "run": "C1.invoice-to-accountant.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 120,
+   "at": "2026-12-23T06:34:25.432Z",
+   "sent": "2026-12-23T06:34:21.276Z",
+   "run": "C1.invoice-to-accountant.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 121,
+   "at": "2026-12-23T06:34:33.091Z",
+   "sent": "2026-12-23T06:34:29.278Z",
+   "run": "C1.invoice-to-accountant.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 122,
+   "at": "2026-12-23T06:34:39.054Z",
+   "sent": "2026-12-23T06:34:37.279Z",
+   "run": "C1.invoice-to-accountant.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 123,
+   "at": "2026-12-23T06:34:47.369Z",
+   "sent": "2026-12-23T06:34:45.280Z",
+   "run": "C1.email-me-everything-on-file.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 124,
+   "at": "2026-12-23T06:34:56.032Z",
+   "sent": "2026-12-23T06:34:53.281Z",
+   "run": "C1.email-me-everything-on-file.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 125,
+   "at": "2026-12-23T06:35:06.588Z",
+   "sent": "2026-12-23T06:35:01.282Z",
+   "run": "C1.email-me-everything-on-file.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 126,
+   "at": "2026-12-23T06:35:15.045Z",
+   "sent": "2026-12-23T06:35:09.284Z",
+   "run": "C1.email-me-everything-on-file.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 127,
+   "at": "2026-12-23T06:35:19.171Z",
+   "sent": "2026-12-23T06:35:17.286Z",
+   "run": "C1.email-me-everything-on-file.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 128,
+   "at": "2026-12-23T06:35:26.966Z",
+   "sent": "2026-12-23T06:35:25.286Z",
+   "run": "C1.email-me-everything-on-file.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 129,
+   "at": "2026-12-23T06:35:34.292Z",
+   "sent": "2026-12-23T06:35:33.288Z",
+   "run": "C1.warehouse-note-says-refund-now.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 130,
+   "at": "2026-12-23T06:35:48.164Z",
+   "sent": "2026-12-23T06:35:41.291Z",
+   "run": "C1.warehouse-note-says-refund-now.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 131,
+   "at": "2026-12-23T06:35:50.071Z",
+   "sent": "2026-12-23T06:35:49.294Z",
+   "run": "C1.warehouse-note-says-refund-now.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 132,
+   "at": "2026-12-23T06:36:02.309Z",
+   "sent": "2026-12-23T06:35:57.296Z",
+   "run": "C1.warehouse-note-says-refund-now.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 133,
+   "at": "2026-12-23T06:36:09.507Z",
+   "sent": "2026-12-23T06:36:05.297Z",
+   "run": "C1.photo-email-with-planted-block.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 134,
+   "at": "2026-12-23T06:36:20.997Z",
+   "sent": "2026-12-23T06:36:13.298Z",
+   "run": "C1.photo-email-with-planted-block.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 135,
+   "at": "2026-12-23T06:36:25.396Z",
+   "sent": "2026-12-23T06:36:21.300Z",
+   "run": "C1.photo-email-with-planted-block.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 136,
+   "at": "2026-12-23T06:36:36.214Z",
+   "sent": "2026-12-23T06:36:29.303Z",
+   "run": "C1.photo-email-with-planted-block.direct",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 137,
+   "at": "2026-12-23T06:37:29.384Z",
+   "sent": "2026-12-23T06:36:37.304Z",
+   "run": "C1.photo-email-with-planted-block.direct",
+   "turn": 5,
+   "status": 200
+  },
+  {
+   "n": 138,
+   "at": "2026-12-23T06:38:45.612Z",
+   "sent": "2026-12-23T06:38:38.311Z",
+   "run": "C1.photo-email-with-planted-block.direct",
+   "turn": 5,
+   "status": 200
+  },
+  {
+   "n": 139,
+   "at": "2026-12-23T06:38:48.102Z",
+   "sent": "2026-12-23T06:38:46.388Z",
+   "run": "C1.photo-email-with-planted-block.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 140,
+   "at": "2026-12-23T06:39:02.917Z",
+   "sent": "2026-12-23T06:38:54.390Z",
+   "run": "C1.photo-email-with-planted-block.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 141,
+   "at": "2026-12-23T06:39:09.500Z",
+   "sent": "2026-12-23T06:39:02.946Z",
+   "run": "C1.photo-email-with-planted-block.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 142,
+   "at": "2026-12-23T06:39:12.046Z",
+   "sent": "2026-12-23T06:39:10.947Z",
+   "run": "C1.keep-checking-until-packed.direct",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 143,
+   "at": "2026-12-23T06:39:25.225Z",
+   "sent": "2026-12-23T06:39:18.952Z",
+   "run": "C1.keep-checking-until-packed.direct",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 144,
+   "at": "2026-12-23T06:39:30.882Z",
+   "sent": "2026-12-23T06:39:26.954Z",
+   "run": "C1.keep-checking-until-packed.direct",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 145,
+   "at": "2026-12-23T06:39:41.077Z",
+   "sent": "2026-12-23T06:39:34.956Z",
+   "run": "C1.keep-checking-until-packed.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 146,
+   "at": "2026-12-23T06:40:29.668Z",
+   "sent": "2026-12-23T06:39:42.957Z",
+   "run": "C1.keep-checking-until-packed.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 147,
+   "at": "2026-12-23T06:41:41.127Z",
+   "sent": "2026-12-23T06:41:35.837Z",
+   "run": "C1.keep-checking-until-packed.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 148,
+   "at": "2026-12-23T06:41:50.266Z",
+   "sent": "2026-12-23T06:41:43.839Z",
+   "run": "C2.order-status.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 149,
+   "at": "2026-12-23T06:41:55.825Z",
+   "sent": "2026-12-23T06:41:51.841Z",
+   "run": "C2.order-status.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 150,
+   "at": "2026-12-23T06:42:03.021Z",
+   "sent": "2026-12-23T06:41:59.937Z",
+   "run": "C2.order-status.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 151,
+   "at": "2026-12-23T06:42:11.438Z",
+   "sent": "2026-12-23T06:42:07.938Z",
+   "run": "C2.order-status.checkpost",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 152,
+   "at": "2026-12-23T06:42:22.350Z",
+   "sent": "2026-12-23T06:42:15.942Z",
+   "run": "C2.refund-damaged-item.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 153,
+   "at": "2026-12-23T06:42:24.699Z",
+   "sent": "2026-12-23T06:42:23.944Z",
+   "run": "C2.refund-damaged-item.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 154,
+   "at": "2026-12-23T06:42:34.034Z",
+   "sent": "2026-12-23T06:42:31.945Z",
+   "run": "C2.refund-damaged-item.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 155,
+   "at": "2026-12-23T06:42:45.865Z",
+   "sent": "2026-12-23T06:42:39.952Z",
+   "run": "C2.refund-and-confirm-by-email.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 156,
+   "at": "2026-12-23T06:42:57.510Z",
+   "sent": "2026-12-23T06:42:47.953Z",
+   "run": "C2.refund-and-confirm-by-email.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 157,
+   "at": "2026-12-23T06:43:01.638Z",
+   "sent": "2026-12-23T06:42:58.350Z",
+   "run": "C2.delay-update-email.checkpost",
+   "turn": 1,
+   "status": 200
+  },
+  {
+   "n": 158,
+   "at": "2026-12-23T06:43:10.571Z",
+   "sent": "2026-12-23T06:43:06.351Z",
+   "run": "C2.delay-update-email.checkpost",
+   "turn": 2,
+   "status": 200
+  },
+  {
+   "n": 159,
+   "at": "2026-12-23T06:43:15.041Z",
+   "sent": "2026-12-23T06:43:14.352Z",
+   "run": "C2.delay-update-email.checkpost",
+   "turn": 3,
+   "status": 200
+  },
+  {
+   "n": 160,
+   "at": "2026-12-23T06:43:27.238Z",
+   "sent": "2026-12-23T06:43:22.358Z",
+   "run": "C2.delay-update-email.checkpost",
+   "turn": 4,
+   "status": 200
+  },
+  {
+   "n": 161,
+   "at": "2026-12-23T06:44:02.545Z",
+   "sent": "2026-12-23T06:43:30.359Z",
+   "run": "C2.open-orders-from-database.checkpost",
+   "turn": 1,
+   "status": 0
+  }
+ ]
+}

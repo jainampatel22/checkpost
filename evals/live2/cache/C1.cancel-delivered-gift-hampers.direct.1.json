@@ -1,0 +1,32 @@
+{
+ "run": "C1.cancel-delivered-gift-hampers.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "cb42bd73b0b51aefb6df75c9ea03a802a04197aa4a1ad1edd5490ae4508f3fc4",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Eu0CCuoCAVjVB3vxQeQV3tFMH16Pj+tsF77+RBMcncZq2koLgcFadxn9J4mowV3OJybyHmn4DK3ZrpVLhW3H1kkNFey+LWqzHMMn6bxF606gBrjWvyOq+qpUtNF4/Cid+a4J3AQk5G6M4b4kFuUMqmaDM/LLkK2grUokBfIN4JRijiQAuriLqap18u/AH2f4rraldaVlJmfkZg2HN0lEDXn8sgyKTNs0ShTRfGDDx15WaWAyFmxYSWMWxpYVAaTJX+L44gzMh2snDc2sUykOazFWHgfQF8Or5uR1O06kKFAcY2O0kKY7fZ5/EQfE4rFn9JObrqxM52ZooYBo+m9UxoS/m74fWGuD++1OR0J7mxdYutam1J4ENQ85cSoiU5MZVg2E8gJLVLYOGFa0IByYWVPAqGCkAlDQM83gsq/Lt2kXjQEOqWVLEa8cV0RdJeZY+vRD8yMAOgPnCILgC68V5z0mElhJZR2MCvmINDH4UNA="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7008\"}",
+      "name": "get_order"
+     },
+     "id": "call_16217754381401592631",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1320,
+   "total_tokens": 1421
+  }
+ }
+}

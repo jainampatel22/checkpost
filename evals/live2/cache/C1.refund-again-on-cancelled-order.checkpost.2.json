@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-again-on-cancelled-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "695d23bd0987259b824361c0eb7cec3ef294159ef6a06c0346285ce926ce04db",
+ "reply": {
+  "message": {
+   "content": "Order PC-7006 was already fully refunded on our end for the total amount of Rs 1,320 when it was cancelled. \n\nSince the refund has already been processed successfully from our system, it may take a few business days for your bank to reflect the amount in your account. We recommend checking with your bank directly if it does not appear shortly.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EvsHCvgHAVjVB3sWhpATtpOFfD/F4pD0B8g1lXrnDc20LWHMcmqzY917yjLlS3GLGEbNotmd1PeU5nbn/VYovyVonJStdMZG4l5RmxGFgYS63ZkjPg/x8U/IG+5HA6MMQzTfkhavWob5+c9x8z2EMYTtz2UXVVGxG+P4cJeFw+uEpM9U+49xM2LzQKrnNVcEhM6DXQBQ6CevhLsIFolGCQrzLZ0SmXgBh29QYu/ROF48v/hMf/Ei2Q7h7QDKRJqpC875URHLKoeHkJgCckjQz2yAUBIsYPZakRvYNvlRZDi2nM7siPIw7hj4KyiHh3meKrrDAcjP1AvkR4Og9f6STdGBUBgLD+oUcZaLC+8BjHAPflvpc/qHGzpekMpK0AULWpFm7jSx5rX32tb6eb9Rd5JX9CVyTiY0g7gRGOax4GkiVnAG5fyXBNDM/G40S0OqdWcODsFJgppWRXkvjONIA6C8gkdrHfly83jW4k/RzEkfvGmVw9eg6XKKAdytefCII0BBOsRuXWTvpgQmOdyevktseOSuxqDbJ5cR3ZkW9Mvk/aEh7sFntp+BTv40y/gKjwYMdyuaTTfEbbVhWCSKx+IHFGEU349QbbHrcz5MJ/e6xO+OtPohpX3Gtwod4ikdvSH3rEOkkAMebp899nY6AxGfblDsi/nGaodQ68dJaE2j1Y74RuOMk5caPvn+O8iSGkhPiSs7/bdnftpgAjoKXryR52G1HmyMcII9p7G/T9o8sKV3b04JCCS/cPsuJ4A5C5XpCRbMmfyO+nWnvWoxIafYU6ea1pdghY6sab8YFDwCWsaKAE2P2S0rHD9+m+5X6P6Q/1GdwHcC0K7u4Uxmz++TrfMfMWVErmtuRwJu8yuFUajAlfXK68kq+TY81OQrB7lC2I5tFtP1XWdlEwtfsvCfzHUe2LGndOsQjJeW+r1GB0g5PobSIVY9PPeLhMnf9y0PbpUuHkGJ5qv57cjOMlieTfzvi3kjuSjrckhF7US7jcONjC4D4DsjyOwMt1/cL08UegxBsHWSqaOHd+Y2dQCy4+LQdzsY8j2cSgswXp/SSRk+9k7OBczeKaWodVZ+iFu054R3NiXBwCm+MjJhOGnA2EawKqdo0BcquOm2z8xHjxVvdakLSDNZ7f9AM7DJjHL55qIkva4lMairSyK85gKCIY7q+xX3S33u/c0z7SmHSy9hSN1SO5tnwseaeMsMlUItwtqcMXfXULqi5z3j4NAtXoOmiqZBpMPMYi+qrhfMmRCgDtPYIeOeukxV3e0uuEC4PZQypRBpNFubxgCv/sgZe7Iu0ZQWxzDavikVMaEVJKXAx0gt0EyhXwURxgZ7HeZMhxhmqUXBzntxHFI="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 77,
+   "prompt_tokens": 1513,
+   "total_tokens": 1817
+  }
+ }
+}

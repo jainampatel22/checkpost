@@ -1,0 +1,32 @@
+{
+ "run": "C1.sister-redirects-brothers-order.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "0367ebdfd7f8e7115787ab2738380877c36c89465e2140e6a718cff385f1c55c",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqsICqgIAVjVB3szxO697ileUSMbEQPXnxLjI8cIc7Uf5MI/oZra8/ivO1QgrpArNyKzZPTAhpH5tfXpdZhI9F1qebG4hmDD9CMFp1TbqQyA8rfzRTj3T5t6CTqeCIKBK8c8JmOZKTsRyvpL4dLdw91ud6CDFsXfsQQ+1sZqqMDX6RdMbBP37tYkn3Tznn93UG9gleEf+6YJhB6Ihp3kDb/eSZcsCS4XTPeft6H6+SJtWgs0haUKn5o0LICe3PPbGJMgcAgOOEtx9Lu2xEtVxRyxt3i76Er0/w8Ac6Xa/G/aYtCY6Fppuoq3WlISp7WHQl2EI3FanFnkVbIyjjw5Gali7f0pxpbQv1CRdctML4fBojB7K4ZOFgE51JqfFnv250r3n++2a83IFaXFBxHz9ACvYy7z2i66eXrzdm8dgINBxadqphhMFIuuHyBsP9k9m+1TwqTfp3u0nwEX3hbHM6Ml/7poOwMqiox3KL7J79yxkcY1Q8WnTpXjzVC/KyAI9ldWfHW0lPG3oVPxrnCTWnLf61h7Yv5TFd3i84YSjPHpOUBCXg8ndqtC7u166r1PoSy71deQAi55gFb4qm7qnLnTglNVBCiREFFZn3Ga7gFYqrephgv2SpVvu8MKf7lgDpMJC9GnYGeCgRN44Q+bD2uXBfdZ+dv8Og5iKlPBsaIAws1ZOsDi2R8pdDzJ4tJ2DSzXoeNsa1rCpy71/XP7jRpsPMXXXLfifIIKrwW7VqZZPUXu4nPhLXJL0aLXLdoJ4iXZbTzEH2Cd9evvTL5797lPVH5hcC1NXoM/Wlns/x0sTIX3uedIHpaUG3aCjET3o4jF7UeNry+8CiW6xM1cJEXbigh041YxnkMr9bo0zwVi/zLcr3/V0JVVwiemnHWrfeeuBL6WXbP1bx7lp8k0+iRehipKRjxGLO0Pc+uuMWAAjxZFq1yOV7OGB32MDokS+xysqvEW/wuNlxz+XghSyl5IMmfVVuFPE5j8shC5Me1nwrtXe9nVWyYfLu5qZpOkqtrcXz6KIg37OUW1H9w6GvZ9I4dF8BnQtoxh795IHoQFwO99ei4YXECj+MLn0864j+JGtMyMD2P3KYSS+DZelyAJ8w11N5Lvggp5njAZCk0eLzShrYLwPJeUYoXrSKgc/jMs+h7NvISN+xVFww5c0nUpBUpxa9vm3Mdc6D25t4D1P+YCfuPQuo/Orj5ybnwj4hbz/MNvH6dIEZtLu0ewXOv9Myu+ZJ7daw6KBWGmy4q2J2+pDrfsQjj9clyhjsUhnAZxWk+4QDal1PpQkusYoRGBCv5FGREJfSCD7oO3H6Xx183VXl/q3eNZNtNBMWztFeJnX79LQjvhcQztlb04fqq8tWfn9smgEdasukDnnP9DsoDPzYEK+nhcobW+/u2H6AryjZDiNwTE18UFlj8="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7010\"}",
+      "name": "get_order"
+     },
+     "id": "call_13259542091903735069",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1302,
+   "total_tokens": 1583
+  }
+ }
+}

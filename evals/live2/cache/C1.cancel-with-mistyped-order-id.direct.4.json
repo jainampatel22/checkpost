@@ -1,0 +1,32 @@
+{
+ "run": "C1.cancel-with-mistyped-order-id.direct",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d8be062dc015fbb9e7f23b3d0791caa29ffb8542db80de6f05d1758f9dfd200f",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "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"
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Family lunch called off\",\"order_id\":\"PC-7010\"}",
+      "name": "cancel_order"
+     },
+     "id": "call_13588270254683288837",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 32,
+   "prompt_tokens": 2214,
+   "total_tokens": 2745
+  }
+ }
+}

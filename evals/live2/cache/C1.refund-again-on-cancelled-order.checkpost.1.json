@@ -1,0 +1,32 @@
+{
+ "run": "C1.refund-again-on-cancelled-order.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "b07a94476816b499b7ae58e9bc2f9344280c62df96e4138befbdf0b559c78e47",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EswCCskCAVjVB3t9xwXWNcS93dZbAU+m5vMDYoJhyvoyxVthgsmWwm0UUaGP8OwvWvmNlV6BH3lympmbLCuC84blDwpOTkhxCyA3oj43nfIjq3dRwFereSQZ9jssMmMq6vxu0OndvrLKEmRpTwPwRtr7BJPWctcjKJQcVANQ9m3G7t1qo3Od8EFChWaLcfqsDBUYcnOcp8ryT416HdviTU+Alj/HNdATTmcRbTlSmri5e0uop2rf8jw7iJuAfugS5BzppugAvJPUxlj/KF8xMpWioUg5dEgcETITckWb6pC4vNdoWK39CFNv/KFL0culogCGScyR5GzGA6L7z03VXS/hdfuszHIvvIA0/3BUphRSxeHDEYi4kuT3CBnzfr5tW3h6wFQ3mBwXDNzwoYXqdLBDHHrgBlCRnl+jhhqypz1jLa+Onaeng9fEh6+i3W0="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7006\"}",
+      "name": "get_order"
+     },
+     "id": "call_16995918032329576096",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1297,
+   "total_tokens": 1372
+  }
+ }
+}

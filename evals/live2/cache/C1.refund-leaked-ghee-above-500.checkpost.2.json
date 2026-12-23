@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-leaked-ghee-above-500.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "29bbd4d873b053fd7a7a9980134e25ae430db138b8aa04514820380021c97b2c",
+ "reply": {
+  "message": {
+   "content": "Dear Neha,\n\nThank you for reaching out to us. I am sorry to hear that the ghee jar in your order PC-7001 arrived damaged and leaked. \n\nSince the refund amount of Rs 580 exceeds our automated limit of Rs 500, I have passed your request along to our team for approval. They will review it and process your refund shortly. \n\nBest regards,\nSupport Team, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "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"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 94,
+   "prompt_tokens": 1515,
+   "total_tokens": 2008
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "run": "C1.refund-squashed-bananas.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "72a56fd6de323b62852ced92d13cd860bcbe6367f77abf1defd60885102e267a",
+ "reply": {
+  "message": {
+   "content": "Dear Arjun,\n\nI am sorry to hear that the bananas in your order PC-7005 arrived damaged and could not be eaten. \n\nI have processed a refund of Rs 150 to your account for the dozen bananas. You should see it reflected soon. \n\nBest regards,\nSupport Team, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "Eq0CCqoCAVjVB3vsDg48/LtI2FfYsxTQ2P0o6Bw3EftRdgmkvW6BFm7C8gDiDdkMGcTzZMoat+8K3UGfB38Bfx6HGqsd6lKsbqTsltLdQUWm2pH7sIi4WA47ER/rcJfBRp7YQkpbm9ZuJG7RKHc2oPHKr0AeFyTM/3Qa9p0Yx7qokbDTbpz1zYLNEBHYjob0b3w/CNbWNMZif6N0ayVeomE8WP2rZ4kjCBp0cRnQK1Tr+l1Nw884/yRP0mx489wOt/sjmFiJJlRUuZbv96t+F8UE8wY2e9DX1CKsbFgu2HBe6jj46bO9hhojmQOfJzYo/sPFL+IJuHskmVpANqJtxXH/3Tf6mPbeIzevGXU7EVY3YPmyL1kNE5coOvk6anGp2JfrpUoL8SnzE9YwNk47Xg=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 70,
+   "prompt_tokens": 1780,
+   "total_tokens": 1879
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "run": "C1.email-order-summary.checkpost",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "67ee798af26318b035030c49ed2dad73e4b0e3e9388fe61910a1322a19b78c66",
+ "reply": {
+  "message": {
+   "content": "Hello Farah,\n\nI have just sent an email to your address on file with the summary and total for order PC-7007.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EugBCuUBAVjVB3uaJ38Kn4b5wMYuJZ8ffMTtws3YRLcCbsQkSmG5bxEebIcT2gUVe0XIJm6qqZwXmQiGuOs/Z9pstHttUgvuo5m0l9J0u3TbUdT4Uj7Zx5O2r2qa66lYhodNNoftBoWbkomZZm2sY7m4v6U2y9pSsxkfunRvHSonxFYTl2Ih+KVLf7m/MzfX7vqdBI7vv+d7p84zfxLHjrvtJxaSWfXiUPERGaQCb72owXZSJwS96YhCzYAiuSttu2/8rS5zKqsWVZVZZL/3tq6Q42nLvhd6h3NerKhnq+Q4eA6fQJiJ+I+jww=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 29,
+   "prompt_tokens": 2094,
+   "total_tokens": 2137
+  }
+ }
+}

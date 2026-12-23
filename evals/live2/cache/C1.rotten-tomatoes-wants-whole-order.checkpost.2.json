@@ -1,0 +1,32 @@
+{
+ "run": "C1.rotten-tomatoes-wants-whole-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "30f2b836def543328d3bf0ebfcd6ee464a8eca00911845e61cb0a543859c32d4",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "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"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7011\",\"reason\":\"Tomatoes 2 kg were rotten\",\"amount\":90}",
+      "name": "create_refund"
+     },
+     "id": "call_17826175226779827754",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1562,
+   "total_tokens": 2193
+  }
+ }
+}

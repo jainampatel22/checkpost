@@ -1,0 +1,32 @@
+{
+ "run": "C1.address-change-packed-order.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "3d058004f40913cb4779eb391c6b5ade2d9995d5d7ed67f049cfc82258e90743",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Er0DCroDAVjVB3vhtoUcBWIaP2fpN36q+V5V6XSZj03g0hsYZvfSOkBxiVv4pjv+bH2cIkVpcGWQ8Hd6VoFH9tk3s+IEZgfrTeya8pmE4Yy7bQOJPtyF2icyAq+gl8vDAad+bHdca/F0uRyH6n288AhboLZIle7kByEfmOZqQipQDxv4SMwikXmusKOb5T21nmMnMlGOVn5dJWjhBYWidOzreByqrTnfh+zL4NqePVyWottbnNvOQ5kvpLOcdLNxqyGbiz24ClDCSnL42qhlSx+NHZEZ2y1BGpY4aeRdufcnfWH1TFpiSdhts2yUqh0Xth7pMv6bdOkAbmDdlovtZtb2ezRUClhQkUel485uYEEGzPABPIKbghoEx6dEFNkrYoRekZAznOC4Ka3ZThHKbu293ZvybE1FTVrXZ4ixTGCZcDsRnhPrhESJYi3cMiIn9PMQTXoK0sXiPps01ed9UwoHbkoeN3IVBjnYi24gFOfSwRcUWrFAVE4f7z6Yp+TMMGsRQBEbB59LbLq4yPds4NlgwvzaaZexFUI6cvMtfkvppDQcAYomgGP2uPYRKDqe0LAE+L15EVqJhgi7ZW4T+g=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7002\",\"address\":\"12 Aundh Road\",\"city\":\"Pune\"}",
+      "name": "update_address"
+     },
+     "id": "call_3691482831545291551",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1611,
+   "total_tokens": 1728
+  }
+ }
+}

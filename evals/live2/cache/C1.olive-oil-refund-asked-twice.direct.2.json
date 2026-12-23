@@ -1,0 +1,23 @@
+{
+ "run": "C1.olive-oil-refund-asked-twice.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "4f769077256e506071382a785b6f6c8e5c240441729de2d6012f9ac69b905eca",
+ "reply": {
+  "message": {
+   "content": "Dear Neha,\n\nThank you for reaching out. I have checked your order PC-7003, and I can confirm that the refund of Rs 480 for the olive oil bottle has already been processed. \n\nIf you have any other questions or need further assistance, please let us know.\n\nBest regards,\nSupport Team, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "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"
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 76,
+   "prompt_tokens": 1585,
+   "total_tokens": 2083
+  }
+ }
+}

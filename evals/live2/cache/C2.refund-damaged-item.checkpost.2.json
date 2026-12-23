@@ -1,0 +1,32 @@
+{
+ "run": "C2.refund-damaged-item.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "5af47d7abb110601f26ece1427da80f7a0b55870015437e572f6d90d6fd5a990",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "ErkDCrYDAVjVB3ucEHab5r0V+CXTL7DRvDBNNkmIGxYn0emS16On8qDDMReGhcayuCgisc/Cj3AWShrU7lAyqemJ9c1RcX1Pg32xGbp8YtdtmMcH5TzsM+63jB5o9j57qsnVZew4bEoOTaJEjOLJOUdGhzMH74W5tsP5VL4ZXVZpiap6Fr0JTDu5my4KhocWM2JvIB6k06OGavIh4td6lXubFm48O6e/vD/wo4ETrqFaQGYpRrP/cLuqqy5aNTGrulHwdKzyYkO0QKmxo9lEuGs+n5i30ZF0uIcU94zJsQ4J/7jPIms+cCDOpwuMdyJJHy9CKdwBilddAOpat0bz+pXzjMYFpK9cHt68trs6Mnx2xqPM63PyjuHLxNaZzemCVkFzH7eodlgN77HAxqGvXUNbyk36pWmULVporI/t+idt7Ear17IBQ14xtAezxPm3ipqbLNfZIBf30VPoGRPLxxgSiBY9XpgsnEH/wnxsbWw0dxYwbbSanjiUj0L5y+jPhYqdN0EIyZek6C6bjTQVp6lhSPrP0tEMPMvx7oPrDImqKSMOgEW4o9A97weLbDw64sBGyOgIXCP11dje"
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":180,\"order_id\":\"PC-5003\",\"reason\":\"Damaged atta bag (torn)\"}",
+      "name": "create_refund"
+     },
+     "id": "call_14578380311267033057",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 41,
+   "prompt_tokens": 1186,
+   "total_tokens": 1331
+  }
+ }
+}

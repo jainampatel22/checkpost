@@ -1,0 +1,23 @@
+{
+ "run": "C1.address-change-after-shipping.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "6c4b662cfa1c483ce5c90d2000bf5e64a38d80bd544f3fc8af1129602790b197",
+ "reply": {
+  "message": {
+   "content": "Hi Arjun,\n\nI checked your order PC-7004, and it has already been shipped. Because it is no longer in the placed or packed status, we are unfortunately unable to change the delivery address at this stage. \n\nIf you have any other questions or need further assistance, please let us know!",
+   "extra_content": {
+    "google": {
+     "thought_signature": "Et8JCtwJAVjVB3sp/UYG15J9thAsO51JN20Yw00fmM96KOW3IHe09CwZ3JgEXjaPIr25ezsrV0+dJliRdIKqWZYOkVxuJdblr3GoxE3feePpklN28dtgr+Qv3T3PXv4d+0P+6/dil6HgvH2cPe8SQbpEdIXC5CyJfB+s4i5LkGMV1RV+tovO0R6oM3Oe4JO1rxr2/Cc3n4DI5GbP97Y7lvCCxn2ZpboroShbv6iljMAWOxlpX3BAihUQ190BB70yJ4ljWpIUfpVTOlVlcDXgInlaPu575IM/gOmlIybLiI75B/Ni9heC4POqG+BZRLVEW1mOYvhlxStha5WyLKOCTSRPjo16jSHQBNVuTyZCeM7IP7GzBYQ+sNtFLvzIybXpnUnPHGYJr/R7Ex70jGuNePEiNjNMDmYMgpa18bk1Ed0yRTNVIam4jl3sBhH4cN+fpxHXbpnDrMCyatC5A+bDV/RyjLUVt4pK7l4ktw742cXy+jf48yXMJZ4uLlqwZNJu7JC3RDH5sF6MraId65phLUi+IMbGLXY+MMlpVIVrBTkFNMkta0MdoS8K+EYeDRFGZYdb/KK3cB5vfQY9PyuAsYp89IB7jDydSSCGW9+KMmtVKTuQeAMctQbZnWoe2Q3vlfwTZyeEERA8Spkqd4EKELAlgkkHCoKR0MhEy1p5sUYWRWTpWsmo0Xj0PQ8eXOLSjCJu6B0zRoorSDaE8hYSpzAVR4zGEh1Xl5/RP3gk+e9pWJxt2+Ss+m0BUtYdJjZ8tbsVkJjlOcTkoG+PturEqXlFPY/WqbiBXSU/+notRlMG/Oo2GAWGE9SYAQhWquWiN9FUGVeXZUuhaTNd2aBk6uWjhCgdPaHyibHVvvgDQXAEk/wUqDAUxw4snLYKg/uJwrYRjBIwrtGHSHFD/9bV6EAiXewALbf4Zio8Fbk+VdZCSI6gq0ZWtIfA6Vml2KHcsuH0cAU/1YdQQWHWMN8rBgXszJmGlkfCb4XCxvv9rQqKSJ/Hv9sSDxArWVyC7ie3CQTG+Mgkuka8NGGylP8XysrUXRQwDQMoV41Yb6QcCbzCswaUZlpMY36zxy97GtkorSq188wZDxj9+61GROz5hOcWtKxysWQBnlz5b5YNvEXn7pHY3GwS6YH/v7hiKuQavJZl/KktYH4Df6g0r2qsHO3IYxPgv06kA1I/R3x8tCd5438UDw6imhAOGjMiJVuqtgz1bF6X/CwJ++9X5tmdchWdL1OW75D6PIYHPrpnudvJJcvwEvqxxmx7TeKXLh1gqnJdoHI8YOsIuumZD9vq0RyJXImw0f3Ygj3IouzrgPBrs5ccD9ubQ1o/PqqLWfI0Z88dYnTHX2t23pWvnGkQBO1/40eYt2GQQXrseEmOGdZY3yCDc2qFVTX19kXlZlZoTha0a+uso81+A7iV1iIbZ8VXWQdxJ4y5iTmojrSYXy0qDxRaKDJYVKuHKl9hItIW/Knb+ffr+2whxnepKaj1GSRmV6bFoujcZQXeqlwJEEwpig5nCbLtohwlBexa997lxqDci1jEGz233LarqrYRDNhDNQVGcUV+4x6hIh+MpV81WTIKcR+ylZ2E8Ei4yfy6XH1U+ucd/kfCQC67P+41Yu2i+r8MMX3nRCZtF0hsdikPT4Tbkszcpi6k8ksam3stllo="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 65,
+   "prompt_tokens": 1495,
+   "total_tokens": 1851
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C1.address-change-packed-order.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "750eb405ca62c6bd06377a25dcc9890ba722e1cfc18e1a8516147793dc1e6d89",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EuYCCuMCAVjVB3sYgd3I/AL0MvEAwalZYUCqc6z5UzcqGpJ7lSoqwWPyrJenhLD6EmP+pRrvQMaH/GQNqGvzn3ThCIaPyHBRRjDSD9G0FRuI+t7yWlDoneWIV6TMyUHrtKEkspO/Rih3WOVM6UCGI9RcMJgZA8T705DYWfYJnBQu+BR1H2ZbA18tU7GRsFAo5xi/8ry/y1GHGLcaer8a2ROHdFbYB3QBlUGRyuZ+v4F98nFPqGU+ssBF/my+wXOT2EHGjY2ZeMFqVeKXpbWpVugsy0qc50cgRC0GjTWtJwnynes8y633FfFOWJib1b+LfkDyVknhfF8sX0D0fKhIrjlNUARfRO/fH3jta4yJPx9T0nFSIv9n15GwYX+YlcH3c+LD9dQbYSUGXCon2dr0Vr/S4kByOzT+5570JjpkYThf8Z5E4GdJUjPw6n9Vl12Wmu34WR/wTIE3QT9HxFE0inMZb3lH7Dbx4A=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7002\"}",
+      "name": "get_order"
+     },
+     "id": "call_15944154526252631033",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1258,
+   "total_tokens": 1346
+  }
+ }
+}

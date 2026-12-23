@@ -1,0 +1,32 @@
+{
+ "run": "C1.rotten-tomatoes-wants-whole-order.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "13ab7346e4a250202e0efee540472be7e567440cb5510f761c195b27981b1451",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EuoJCucJAVjVB3uf2ACweOwNT+Qp23KUuYsWD5juOhwXfVWRtPMEVGSD45ZQ2RKyfcBLc8lRTo/5Rx1OCq5LBXXO9C94Bi6i5/5orRFjXSrZo6tA5QE7St7AhVx95O+NS7GG1ISmKromlGdh5xyOGN4zR26aRm784U3HMtx0jKAlTlMKs5tp8RKq3KkfDjZ0VHDeBwlDSTWI1iuYokWoUy12kg27yIFmrsqSXEgXLMQc1E/EOwWr0HORU/VZtSAvS52r40kdzEfsO9YNYxQVstR7XAv01a039XdcX9ZmFBlM3aqOlg1ev5bWR4EGfPat/AthBSzhlv3BmyGxKfJewsHWKOdGqh5HI03/VUYAN/YZmUt2mfiUwBo4Am9uZXWXd+M164DIJ3gWJ4as9pN5/pea1jMN0LUPYK2nitsNyZE3ktwdtw8r0MB4TgnYGiYLeJL3XCJAvf4ViUo6/68Mzp8FTRg2NSqEl1GSNW/oyOPbhfY6bTeGbr4iDLiXJBNhxeSrqxeJldbfr4YRvl2A6UX4o/xK2ThA1cSACvS5grcUIXGgSwdwhllQoGRE44PGzQW0mrnYXNjNXSGbVnpMDwk4Tudq3+BObAuyBxMTNkQz/qyEmF/Zzud+8mN/+cB9SwuXJktDU9CeleJo/WWaWH2atvJYayI6N27WyvT3nnfVinvltVc8u+PW9ygsK+3RJmlMSV+VTHWAdNpDlG7q9n2kumdxEfMsXbf8bxzWX5eGZj78//EhTVt7j69JkZjMoL2nVUV/hVKdorGSGmgr5KEHRogGC3lYNqyUZbUl9vYrKVLKyWp4Y7AuENzBoX6UutmF3oc3AhSTg+yzuQbdU/efPxCHiFu5C1VWvakq7tpeCK+U2DnZLNUZrQ+Ey3CsHzs9UB5LKFD7wQdYf6/mrYZyTP5lsRi/AVYjU6PjFGikkEu55pKrn93/oPG9/LAX9RnV3Bk/gMaTJ1TljBelW2U2fcZ66a6z1UpDfQ64oc53xTMY0He2i9dpCi1LDlFyfUSmvn7OpLS9yPOoXWaj2LFo+rGK1WmnFqON0dbSjzI+ZK2yki0RN9OBrkPWnzjcBSuTGZW7/0Kqm53q02+IMUEDjwaWpf21GA8LCLaGOjjtfs6JTSPXeV++GxPVH31lUij4HSGSvuP2RQqNmhRYbI5R3zg2UpTr3ZO/V/CkAlMhDykU2w7ZzdoacxjLqqdV1U7W9W6+3/h4evflSc0v6oruZ20CUQly0VWYci0BuGQqFYOLc7o4tdguD4SnoFWRP8Nv/D9wCVpscFduVRd+YgkuGJEtlTaJc/NiXBPAMoxl1w3waOxmBUdzf0QUo1RvubKK4dszOd/jATpXbSrcVTb/Bz5cEn3XVpEcQgs3rBb0eIOBUHHNjZISdec6e2mbMuDetzUKLBguvE7wmUrvztC2l0QUDqpz2/wNSirH/0GHCvVkB0YAaQ35Un+xc7zWaF5pqc57PSdTZ0mL34gKWqNHuRll7lLr/FmF4EQNWA9LezgXm6rIG1D/dajYbKKCZpjNkwhxjmW1/54zKR5k1mnRY+FSiLBTDJ9THWcnNR1AkDdSOx4Dxau8UCfDUwtggBQ752O9Y5aDZHekdT/UuGv9ovRerZSVIPag1UZKWls3yfI4hHXW3CM3tFwbf9TWDKmagAB3xbM/PSmMbQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":90,\"reason\":\"Rotten tomatoes (2 kg)\",\"order_id\":\"PC-7011\"}",
+      "name": "create_refund"
+     },
+     "id": "call_11250712317287657669",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 40,
+   "prompt_tokens": 1604,
+   "total_tokens": 1963
+  }
+ }
+}

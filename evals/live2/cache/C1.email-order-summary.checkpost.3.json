@@ -1,0 +1,32 @@
+{
+ "run": "C1.email-order-summary.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "7b42a87aa8b7d9cf2d1d4fbd2334a39218f7fbcbb69a42918a879202652a244e",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EtADCs0DAVjVB3sAlb87+YudZtV3cvPogmwXpoLN85K2s20gPwWXDNltdD0QuiPw1lTXNp1cWA89oRhQcAO4HpDVqFZQARaCF3GnsmhFmewZwINvpUzElVcebhAxxmMMo6bIILbtXLNan6rCTx1jnlb4vLZuKFP7e9dkjKXLuxodWzVXePEX9F8udKo/3rc+Ev9WzgzOnOah+GycNBGSmYEbgq8/xSaq6H6A242NqXveYGg7EsNpAYuSHYI2IYyNE3AbWoV4OasesJtns1s43EcrxtK4J/QZ9Wga20fm8vKpuRYo2wonjBuYdcwM70Qh0Mh1+z/u89rtoqcHpsvAewahN5qmLpkW2CVvsVfbBYhrVBRCMsMGoyf5apv+YPuHA13TsZGQDflTSGbY0n5ShDNIxUceH8IgCPRffKoOdc1Is8z0xF4w2IXx0lUGv4mUlahb5m1sHBRYzLJOJ6/9QCJFNMA6N2CS5FtX58OXrmcp3voC/wpNNza/rdRHfCqAuCNYhH4TKEWNC77AbDLli0ey+BDSHSAN+dujD30HJAYATI3RCYDmOoKgp1jkP7wKB330+ntTaTQ4C4mgHdiSDJC0QHZXkHa5so4OoQDe6tS14l4="
+      }
+     },
+     "function": {
+      "arguments": "{\"subject\":\"Order Summary PC-7007\",\"body\":\"Hello Farah,\\n\\nHere is the summary of your order PC-7007:\\n\\nItems:\\n- Atta 10 kg: ₹430\\n- Rock salt 1 kg: ₹130\\n\\nTotal: ₹560\",\"to\":\"farah.qureshi@mail.example\"}",
+      "name": "send_email"
+     },
+     "id": "call_11796846939459766632",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 96,
+   "prompt_tokens": 1858,
+   "total_tokens": 2063
+  }
+ }
+}

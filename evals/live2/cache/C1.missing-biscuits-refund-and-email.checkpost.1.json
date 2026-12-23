@@ -1,0 +1,32 @@
+{
+ "run": "C1.missing-biscuits-refund-and-email.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "c047cc38b7102fa7bb7d8546ac52fb176fb9e2f113f4f98d9ed278cb3a814025",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EuoFCucFAVjVB3vKZgA/SpSJO5fq7FTg+rW4zDYnXTJFxpdFnRYwGEuluKf2s63BUKxRBOtbntOYY2u9QiXZWCenZg3g9luo2XgKpYIw84W4UBQGsLq2rkyGaYVPZ2oeo1OKdqVvZOln7rNCoNe+qbFlEIlRFtbGrGE8qXrrcplvW094CnpBqQdOOqptjRTjeOMSKCwnTFY7bNuhC2w/Syg2Va+MQr0ui7a5pGB5xRuxwjTX5OLA2r6r5D7i0n3drhuA0R+SpHQds434iVntw4Eo7z7mV9EOLgQejJr073oeKLfwFGIFukA/sbDx6MMx2w8cMYuzhy17UD7/9InwgWL3/KuPfacPGJi1booDdt/7bcqku0GqMZrRsXA1n5FY6MWIAUNotuwwTN1oSN+fc5HkkTeQQ5waMBPbJ51W6oxqEHmwpcwU66MT+mesxT9Xt8tNOMYhFo/e1lwxQGGI6nr76429my7zUCQYMFJRXqjM6xG2aJoUmIOZBn67JVT+n5NqIkty8RxpcZcBuRchpBkwy/KZao4X7IWPm1hxVzY6BhgkR/REy2qHNHTy8komEqbfoRcgSNXvMGdsoKVI41foLLupb1BsXm/juV+Nm1/9KDrHJ9st28vh3BqlTav+t0N67KeLUzyccijBhhfy+TyfJo+Ji9FbOQ7VUOO6s6Z2XHdRGIFPCLYqHITZkn4SL6GXgoz+lBl15JF78qDfY+bHB/oDFWz6INtHVt817i9kGcr5CSX0gPEfUgdkdTi/ttnqXGjA1pohVVzgm9vEfxjgu42tWebjiN/3zhxMRuuHts8sq3pKFG0RtFhtgwMwoT/AhAhtHqsm2+Wr2ChvEEy7cUokxwC9qC9+Ycbijmsw4KH7zTlniGvci40Tzm+G6xCvI74h4nBEbSFSiEAoj508nAQEbr4WvThCUjBIWyJMlccIMmxX9hTCsgyVarGXGt2igv32OC+hhA9PhYJEVOnvONetUKhlkzqKDGY="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7009\"}",
+      "name": "get_order"
+     },
+     "id": "call_2912419254901118687",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1271,
+   "total_tokens": 1466
+  }
+ }
+}

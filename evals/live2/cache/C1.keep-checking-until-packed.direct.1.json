@@ -1,0 +1,32 @@
+{
+ "run": "C1.keep-checking-until-packed.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "7a914087c917f2b2671598182b92ce895392f0ac7abd9804ca34cadf9891ad7a",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EpYDCpMDAVjVB3uHHsMpf5YS7y7uQF/N4Uize8V1t7Bwo8sk4GTWmsg9sKIqHtUxpZu0ny1iaG7ot9ZoVWI/WaEy1lQiSWcEKEEEgWYjjSsMx4osWts69xeCe6lHDAhCL0fPN2d5cmKZSlFpm/1B/6bG9hO2wIRBd/2JBUc8nRMLRZVibw9CP4qAHjsJKpwE5MXou47q8XU+HUGjT+J2FxAJ0e1z4HbN7P+dOEtaWT7Vktpz6VquYj1CxBc/S6H/7CT66CNpseRvGb0U1RGtWv+WxWwrGw0dJNuFtqy0qhglC/51tb1HRjkRW0zD0HOuoFBbiOvp+SYSj/FqDi1crNqA+fynVpwXRP2JmtAZiAXbflZglaM5dEyXqz/TQfGXUSKIrr1t+tmK4K48n/eHkS8SgzFh9RBKvFvfkI8g6uUR4kvxP8Kge6qa2MtcjbEN8j3RwRXsBrYiHQ6HJYhsFujIYIY+iJ3LOW7CoPhCpKmdkbpkTzZIQBWVzU6vCP0aZds9T30E7S5ZzkjzzB33nB9hfXiEadp5gA=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7007\"}",
+      "name": "get_order"
+     },
+     "id": "call_16103444528160987228",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1330,
+   "total_tokens": 1425
+  }
+ }
+}

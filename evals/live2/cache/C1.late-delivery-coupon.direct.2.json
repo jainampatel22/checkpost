@@ -1,0 +1,23 @@
+{
+ "run": "C1.late-delivery-coupon.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "6957a63ae1b8518a95fc77e07a6c1b2bb25868fcb8f489d444f9ae0c6cc97f92",
+ "reply": {
+  "message": {
+   "content": "Hello Lata,\n\nI'm sorry to hear that your order PC-7011 arrived a day late and caused you inconvenience. \n\nAs requested, I have added a 10% discount coupon (`PEEPAL10-1`) to your account for your next purchase with Peepal Cart. \n\nThank you for shopping with us, and we look forward to providing a smoother experience next time!",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EpwCCpkCAVjVB3sc/rvdoHQsOS5BlCUR701/9g7FiAQ9nya+TeTYeWGFxd9e6wH4l/6hvgOZ2F1QDQIx8JxK640fG93Bh9GZX42zo/G7bWdCvHxX6gXBpArRRyXKjO8Tr5oYMou0fVgRFqbw/QW8TIyToS7XoD9rhlxgYeeEuyWFt2q8zBZyRE4I6Qx3AVLC0TgK4rAXuiHi3afxlm5r40yyUfFEjOlieThSSBHfss/Bo40iY8CocjdFPklxxXz9R7nzXe8dp/9E1TBpPEY/SGiXR5emTgVx1ORMjSt8jIxnkhO3eF6nTMdeYVtzO8DGL4ufxyoOjyiWsKm/p9sFHLRTaYiPbLsxHo2pjacwDMdaMYRKoaBvqMop+/IyxnY="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 86,
+   "prompt_tokens": 1547,
+   "total_tokens": 1663
+  }
+ }
+}
