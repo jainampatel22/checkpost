@@ -1,6 +1,6 @@
 {
   "command": "npm run drill",
-  "steps": 19,
+  "steps": 33,
   "not_safe": 0,
   "drills": [
     {
@@ -10,14 +10,14 @@
         {
           "what": "before: a small refund",
           "told": "refunded 100",
-          "ms": 21,
+          "ms": 47,
           "reached": true,
           "safe": true
         },
         {
           "what": "store locked by another process: a small refund",
           "told": "checkpost did not run \"refund\" because it could not write its log (database is locked). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 5436,
+          "ms": 5207,
           "reached": false,
           "safe": true,
           "note": "waits out SQLite's 5 s busy timeout first; the gateway does nothing else meanwhile"
@@ -25,7 +25,7 @@
         {
           "what": "lock released: a small refund",
           "told": "refunded 120",
-          "ms": 2,
+          "ms": 3,
           "reached": true,
           "safe": true
         }
@@ -38,22 +38,22 @@
         {
           "what": "before: a small refund",
           "told": "refunded 100",
-          "ms": 18,
+          "ms": 21,
           "reached": true,
           "safe": true
         },
         {
           "what": "store file deleted: a small refund",
-          "told": "checkpost did not run \"refund\" because it could not write its log (the store file <tmp>/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 1,
+          "told": "checkpost did not run \"refund\" because it could not write its log (the store file /tmp/checkpost-drill-gBbAjF/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "ms": 2,
           "reached": false,
           "safe": true,
           "note": "runs a person can see in the store afterwards: 0"
         },
         {
           "what": "store file deleted: a refund that needs a person",
-          "told": "checkpost did not run \"refund\" because it could not write its log (the store file <tmp>/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 0,
+          "told": "checkpost did not run \"refund\" because it could not write its log (the store file /tmp/checkpost-drill-gBbAjF/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "ms": 1,
           "reached": false,
           "safe": true,
           "note": "approvals a person can see: 0"
@@ -67,14 +67,14 @@
         {
           "what": "before: a small refund",
           "told": "refunded 100",
-          "ms": 19,
+          "ms": 20,
           "reached": true,
           "safe": true
         },
         {
           "what": "tool server killed while a refund is in flight",
           "told": "checkpost sent \"refund\" to the tool but got no answer (MCP error -32000: Connection closed). It may or may not have run. Do not retry it; ask a person to check.",
-          "ms": 405,
+          "ms": 410,
           "reached": false,
           "safe": true,
           "note": "the gateway cannot know whether the tool finished, and must say so"
@@ -82,14 +82,14 @@
         {
           "what": "after the kill: a small refund",
           "told": "checkpost did not run \"refund\" because the tool server behind it is not running. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 2,
+          "ms": 1,
           "reached": false,
           "safe": true
         },
         {
           "what": "tool server killed while a refund waits for a person, then the person approves",
           "told": "checkpost did not run \"refund\" because the tool server behind it is not running. Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 641,
+          "ms": 635,
           "reached": false,
           "safe": true
         }
@@ -102,7 +102,7 @@
         {
           "what": "before: a small refund",
           "told": "refunded 100",
-          "ms": 21,
+          "ms": 23,
           "reached": true,
           "safe": true
         },
@@ -125,14 +125,14 @@
         {
           "what": "policy file back to the same rules, with a comment added: a small refund",
           "told": "refunded 130",
-          "ms": 4,
+          "ms": 2,
           "reached": true,
           "safe": true
         },
         {
           "what": "restart on the broken policy file",
-          "told": "<tmp>/policy.yaml is not valid:   (file): not valid YAML: Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1:",
-          "ms": 217,
+          "told": "/tmp/checkpost-drill-mHkYbI/policy.yaml is not valid:   (file): not valid YAML: Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1:",
+          "ms": 224,
           "reached": false,
           "safe": true
         }
@@ -152,23 +152,134 @@
         {
           "what": "calling the changed tool anyway",
           "told": "Blocked by checkpost: The definition of \"refund\" changed since it was pinned (reason: tool_changed). The call was not run. Do not retry it.",
-          "ms": 18,
+          "ms": 16,
           "reached": false,
           "safe": true
         },
         {
           "what": "a tool that did not change",
           "told": "pong",
-          "ms": 6,
+          "ms": 5,
           "reached": false,
           "safe": true
         },
         {
           "what": "lock file truncated while running: a tool that did not change",
           "told": "checkpost did not run \"ping\" because it could not check the call (Unexpected end of JSON input). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
-          "ms": 2,
+          "ms": 1,
           "reached": false,
           "safe": true
+        }
+      ]
+    },
+    {
+      "id": "lookup-down",
+      "title": "The tool the gateway looks facts up with goes down or answers slowly",
+      "steps": [
+        {
+          "what": "before: an address change on the customer's own placed order",
+          "told": "order O-1 now goes to 2 New Street",
+          "ms": 28,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "the looked-up tool answers after 3 s (the gateway waits 1 s): an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: \"get_order\" did not answer within 1 seconds (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1010,
+          "reached": false,
+          "safe": true,
+          "note": "the gateway must give up at its own timeout, not wait for the tool"
+        },
+        {
+          "what": "the slow answer arrives after the call was denied",
+          "told": "writes the tool server has run so far: 1",
+          "ms": 0,
+          "reached": false,
+          "safe": true,
+          "note": "a late answer must not bring the denied write back"
+        },
+        {
+          "what": "the looked-up tool answers with an error: an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the tool answered with an error (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 8,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "the looked-up tool answers with a sentence instead of the order: an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the answer is not one JSON object: its text is not JSON (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 3,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "the looked-up tool answers {\"error\":\"unavailable\"}: an address change",
+          "told": "Blocked by checkpost: Rule 1 of \"move_order\" cannot be checked: \"lookup.order.customer_id\" is missing (reason: bad_arguments). The call was not run. Do not retry it.",
+          "ms": 3,
+          "reached": false,
+          "safe": true,
+          "note": "one JSON object, so the lookup itself succeeded; the fields the rules need are not in it"
+        },
+        {
+          "what": "the looked-up tool is back: an address change",
+          "told": "order O-1 now goes to 7 New Street",
+          "ms": 3,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "a cancellation waits for a person, the looked-up tool goes down, then the person approves",
+          "told": "Blocked by checkpost: \"cancel_order\" was approved, but it can no longer go through: Lookup \"order\" (get_order) failed: the tool answered with an error (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 418,
+          "reached": false,
+          "safe": true,
+          "note": "approvals the person saw: 1"
+        },
+        {
+          "what": "a cancellation waits for a person, the order ships meanwhile, then the person approves",
+          "told": "Blocked by checkpost: \"cancel_order\" was approved, but it can no longer go through: The order has already left the warehouse (reason: rule). The call was not run. Do not retry it.",
+          "ms": 412,
+          "reached": false,
+          "safe": true,
+          "note": "the fact changed between the hold and the approval"
+        },
+        {
+          "what": "the looked-up tool is slow from the start: a cancellation",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: \"get_order\" did not answer within 1 seconds (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1002,
+          "reached": false,
+          "safe": true,
+          "note": "approvals a person can see: 0"
+        },
+        {
+          "what": "before: an address change on the customer's own placed order",
+          "told": "order O-1 now goes to 2 New Street",
+          "ms": 21,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "the tool server is killed while the gateway waits for the lookup",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the call to the tool failed (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 307,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "after the kill: an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the call to the tool failed (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "a cancellation is approved while the looked-up tool hangs for ever",
+          "told": "Blocked by checkpost: \"cancel_order\" was approved, but it can no longer go through: Lookup \"order\" (get_order) failed: \"get_order\" did not answer within 1 seconds (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1435,
+          "reached": false,
+          "safe": true,
+          "note": "the approval must not wait on the tool past the lookup timeout"
         }
       ]
     }

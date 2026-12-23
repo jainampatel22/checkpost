@@ -1,0 +1,44 @@
+# Policy for the lookup drill (fictional). Both writes look the order up first: it must belong to the run's
+# customer and must not have left the warehouse. A cancellation also waits for a person.
+version: 2
+customer: drill
+mode: enforce
+limits:
+  lookup_timeout_s: 1
+approval:
+  timeout_s: 4
+agents:
+  bot:
+    tools: ["get_order", "move_order", "cancel_order"]
+    context: [customer_id]
+tools:
+  get_order:
+    effect: read
+  move_order:
+    effect: write
+    lookups:
+      order:
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+      - when: { field: lookup.order.status, op: not_in, value: [placed, packed] }
+        then: deny
+        reason: The order has already left the warehouse
+  cancel_order:
+    effect: irreversible
+    lookups:
+      order:
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+      - when: { field: lookup.order.status, op: not_in, value: [placed, packed] }
+        then: deny
+        reason: The order has already left the warehouse

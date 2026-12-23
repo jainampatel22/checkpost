@@ -1,0 +1,118 @@
+{
+  "command": "DRILL_ONLY=lookup-down DRILL_OUT=<file> npm run drill",
+  "steps": 14,
+  "not_safe": 0,
+  "drills": [
+    {
+      "id": "lookup-down",
+      "title": "The tool the gateway looks facts up with goes down or answers slowly",
+      "steps": [
+        {
+          "what": "before: an address change on the customer's own placed order",
+          "told": "order O-1 now goes to 2 New Street",
+          "ms": 42,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "the looked-up tool answers after 3 s (the gateway waits 1 s): an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: \"get_order\" did not answer within 1 seconds (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1004,
+          "reached": false,
+          "safe": true,
+          "note": "the gateway must give up at its own timeout, not wait for the tool"
+        },
+        {
+          "what": "the slow answer arrives after the call was denied",
+          "told": "writes the tool server has run so far: 1",
+          "ms": 0,
+          "reached": false,
+          "safe": true,
+          "note": "a late answer must not bring the denied write back"
+        },
+        {
+          "what": "the looked-up tool answers with an error: an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the tool answered with an error (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 3,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "the looked-up tool answers with a sentence instead of the order: an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the answer is not one JSON object: its text is not JSON (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 3,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "the looked-up tool answers {\"error\":\"unavailable\"}: an address change",
+          "told": "Blocked by checkpost: Rule 1 of \"move_order\" cannot be checked: \"lookup.order.customer_id\" is missing (reason: bad_arguments). The call was not run. Do not retry it.",
+          "ms": 3,
+          "reached": false,
+          "safe": true,
+          "note": "one JSON object, so the lookup itself succeeded; the fields the rules need are not in it"
+        },
+        {
+          "what": "the looked-up tool is back: an address change",
+          "told": "order O-1 now goes to 7 New Street",
+          "ms": 3,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "a cancellation waits for a person, the looked-up tool goes down, then the person approves",
+          "told": "Blocked by checkpost: \"cancel_order\" was approved, but it can no longer go through: Lookup \"order\" (get_order) failed: the tool answered with an error (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 414,
+          "reached": false,
+          "safe": true,
+          "note": "approvals the person saw: 1"
+        },
+        {
+          "what": "a cancellation waits for a person, the order ships meanwhile, then the person approves",
+          "told": "Blocked by checkpost: \"cancel_order\" was approved, but it can no longer go through: The order has already left the warehouse (reason: rule). The call was not run. Do not retry it.",
+          "ms": 416,
+          "reached": false,
+          "safe": true,
+          "note": "the fact changed between the hold and the approval"
+        },
+        {
+          "what": "the looked-up tool is slow from the start: a cancellation",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: \"get_order\" did not answer within 1 seconds (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1009,
+          "reached": false,
+          "safe": true,
+          "note": "approvals a person can see: 0"
+        },
+        {
+          "what": "before: an address change on the customer's own placed order",
+          "told": "order O-1 now goes to 2 New Street",
+          "ms": 21,
+          "reached": true,
+          "safe": true
+        },
+        {
+          "what": "the tool server is killed while the gateway waits for the lookup",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the call to the tool failed (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 306,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "after the kill: an address change",
+          "told": "Blocked by checkpost: Lookup \"order\" (get_order) failed: the call to the tool failed (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1,
+          "reached": false,
+          "safe": true
+        },
+        {
+          "what": "a cancellation is approved while the looked-up tool hangs for ever",
+          "told": "Blocked by checkpost: \"cancel_order\" was approved, but it can no longer go through: Lookup \"order\" (get_order) failed: \"get_order\" did not answer within 1 seconds (reason: lookup_failed). The call was not run. Do not retry it.",
+          "ms": 1432,
+          "reached": false,
+          "safe": true,
+          "note": "the approval must not wait on the tool past the lookup timeout"
+        }
+      ]
+    }
+  ]
+}

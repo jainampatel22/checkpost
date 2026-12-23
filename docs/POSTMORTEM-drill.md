@@ -19,11 +19,17 @@ when it should have stopped:
 
 Both are fixed. After the fixes 19 of 19 steps are safe. Each finding has a test.
 
+On 23 December I added a sixth drill for version 2: the tool the gateway looks facts up with goes down, answers
+slowly, hangs, or is killed. 14 more steps. **All 14 were safe on the first run**, so there was nothing to fix. The
+drill now has 33 steps. That part is at the end of this page.
+
 ```bash
 npm run drill        # prints the table, writes drills/results.json, exits 1 if any step is not safe
 ```
 
-The first run is kept untouched in `drills/results-first-run.json`. The run after the fixes is `drills/results.json`.
+The first run of the five original drills is kept untouched in `drills/results-first-run.json`. The first run of
+the lookup drill is kept untouched in `drills/results-lookup-first-run.json`. The current run of all six is
+`drills/results.json`.
 
 ## What the drill does
 
@@ -41,6 +47,7 @@ it did not.
 | upstream-killed | The tool server gets SIGKILL while a call is in flight, and again while a call waits for a person |
 | policy-replaced | The policy file is overwritten: broken YAML, then a stricter policy, then the same rules plus a comment |
 | lock-disagrees | The server offers a tool whose description differs from the lock file; then the lock file is cut off mid-write |
+| lookup-down (added 23 December) | The tool the gateway reads an order with answers after 3 s, with an error, with a sentence, with an object that has no order in it, never, or is killed; and the order changes while a call waits for a person |
 
 ## Timeline (IST, 22 December 2026)
 
@@ -157,6 +164,81 @@ loaded", "the policy changes while a call waits for a person", "the policy check
 - **The drill does not cover a full disk.** I could not stage one safely on this machine. A failed write takes
   the same path as the locked store, so I expect the same result, but I have not seen it.
 
+## The sixth drill: the looked-up tool goes down (23 December 2026)
+
+Version 2 of the policy language lets a rule read a fact the gateway fetches itself: before an address change,
+the gateway calls `get_order` and checks whose order it is. That read is a second round trip to the customer's
+systems and it can fail on its own, while the write tool is perfectly healthy. The rule I wanted to see hold:
+**a write never goes through on a fact the gateway does not have.**
+
+```bash
+DRILL_ONLY=lookup-down DRILL_OUT=/tmp/lookup.json npm run drill    # this drill alone
+npm run drill                                                      # all six, 33 steps
+```
+
+The drill uses its own small server (`drills/lookup-server.ts`) and policy (`drills/policy-lookup.yaml`,
+`lookup_timeout_s: 1`). A control file, read again on every call, tells the server how `get_order` behaves right
+now, so the drill can break the read while the gateway runs. The server logs writes and reads separately. As
+before, the write log is the evidence.
+
+### Timeline (IST, 23 December 2026)
+
+| Time | What happened |
+|---|---|
+| 12:23 | First run of the lookup drill alone. 14 of 14 steps safe. Result saved untouched. |
+| 12:25 | Full run of all six drills. 33 of 33 steps safe. |
+| 12:25 | The drill added as a test (`tests/drill-lookup.test.ts`), so a later change cannot quietly undo it. |
+
+### What I did and what happened
+
+| Step | Reached the tool | What the agent was told |
+|---|---|---|
+| Address change, read healthy | yes | `order O-1 now goes to 2 New Street` |
+| Read answers after 3 s; the gateway waits 1 s | no | `Lookup "order" (get_order) failed: "get_order" did not answer within 1 seconds (reason: lookup_failed)`, after 1,004 ms |
+| The slow answer arrives 2 s after the call was denied | no | nothing more: the write log still has one line |
+| Read answers with an error | no | `... failed: the tool answered with an error (reason: lookup_failed)` |
+| Read answers with a sentence, not the order | no | `... failed: the answer is not one JSON object: its text is not JSON (reason: lookup_failed)` |
+| Read answers `{"error":"unavailable"}` | no | `Rule 1 of "move_order" cannot be checked: "lookup.order.customer_id" is missing (reason: bad_arguments)` |
+| Read healthy again | yes | `order O-1 now goes to 7 New Street` |
+| Cancellation held; read goes down; person approves | no | `"cancel_order" was approved, but it can no longer go through: Lookup "order" (get_order) failed ...` |
+| Cancellation held; the order ships; person approves | no | `... approved, but it can no longer go through: The order has already left the warehouse (reason: rule)` |
+| Read slow from the start; a cancellation | no | `lookup_failed` after 1,009 ms. No approval was ever created: 0 for a person to see |
+| Tool server killed while the gateway waits for the read | no | `... failed: the call to the tool failed (reason: lookup_failed)`, 306 ms after the call |
+| After the kill: an address change | no | same |
+| Cancellation held; read hangs for ever; person approves | no | `... approved, but it can no longer go through: ... did not answer within 1 seconds`, 1,432 ms in all |
+
+Times are from the first run (`drills/results-lookup-first-run.json`). Every denial ends with `The call was not
+run. Do not retry it.`
+
+### Why nothing broke this time
+
+It is fair to ask whether the drill can fail at all. It can: the steps marked "yes" above are the same calls with
+the read healthy, and the server's write log shows them. The reason the rest held is that this part of the
+gateway was written after the first drill, with that lesson in it. `Gateway.ask()` in `src/gateway.ts` treats
+every way a lookup can go wrong as one outcome, "the lookup failed", and check 8 turns that into a deny. There is
+no branch where a missing fact means "skip the rule". The seeded bug `lookup_failure_ignored` is exactly that
+branch, and the eval sets catch it (`npm run eval:bugs`).
+
+### What the drill showed that is not a failure, and I am writing down anyway
+
+- **`{"error":"unavailable"}` is a successful lookup.** It is one JSON object, so check 8 passes, and the call is
+  denied one check later because the field the rule reads is missing (`bad_arguments`). Fail closed, but the
+  reason code points an operator at the arguments when the real problem is the order service. A tool server
+  that reports trouble inside a normal result, not as an error, will be read this way. The fix belongs in the
+  policy, not the engine: a rule on a field every good answer has.
+- **A slow read costs its full timeout on every guarded call.** With the shop's policy that is 5 s per call. The
+  gateway does not learn that the read is down and fail the next call faster. A circuit breaker would be kinder
+  to the agent and I did not build one, because "the read is down" is a fact I would have to cache, and nothing
+  about facts is cached.
+- **A held call can be approved into a refusal.** The person clicked approve and the call still did not run,
+  because the order shipped or the read was down. That is correct, and it will confuse the first person it
+  happens to. The approval and the refusal are both in the log, in that order.
+- **"Do not retry it" is also said for a timeout.** A lookup that timed out might work a second later. The
+  gateway still tells the agent not to retry, because an agent that retries blocked calls is the behaviour the
+  repeat cap exists for. A person can restart the ticket.
+- **The drill does not cover a looked-up tool that lies.** A read that answers quickly with the wrong owner is
+  believed. The gateway trusts the customer's system of record; it has nothing else.
+
 ## What I learned
 
 The fail-closed tests from the first phase all passed, and they were not enough. They broke things inside the
@@ -164,3 +246,9 @@ process: a table renamed, a method that throws. The two findings came from break
 does, from outside, with `rm` and a text editor. The file was still "writable" and the policy was still "loaded".
 The assumption that failed both times was the same: that the thing I opened at startup is still the thing on
 disk.
+
+The sixth drill found nothing, and I think the two results are connected. I wrote the lookup code after watching
+a deleted file be treated as a working one. It has one failure outcome instead of several, and I asked "what if
+this read does not come back" before the first line. A drill that passes on
+the first run is weaker evidence than one that failed and was fixed, so it is a test now, and the seeded bugs
+keep an engine that ignores a failed lookup from passing the eval sets.

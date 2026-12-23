@@ -243,10 +243,9 @@ export interface RunAllResult {
 
 export async function runAll(o: RunAllOptions): Promise<RunAllResult> {
   const provider = { name: o.ledger.provider as Provider["name"], model: o.ledger.model };
-  const runs: ConditionRun[] = [];
-  for (const condition of o.conditions ?? conditions()) {
-    const results: TaskResult2[] = [];
-    runs.push({ condition, results });
+  // every condition is in the result from the start, so one that was never reached reads "0 of n", not nothing
+  const runs: ConditionRun[] = (o.conditions ?? conditions()).map((condition) => ({ condition, results: [] }));
+  for (const { condition, results } of runs) {
     if (o.only?.conditions && !o.only.conditions.includes(condition.id)) continue;
     for (const task of o.only?.tasks ? condition.tasks.filter((t) => o.only!.tasks!.includes(t.id)) : condition.tasks) {
       const row: TaskResult2 = {

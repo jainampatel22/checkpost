@@ -57,6 +57,30 @@ An `env` block, if the server had one, stays where it is: checkpost passes its e
 
 To take checkpost out again, put the "before" lines back.
 
+### With a version 2 policy: say what the run is about
+
+A `version: 2` policy can have rules such as "only this customer's orders". For those the gateway must be told
+whose ticket the run is about, when it starts:
+
+```json
+"args": [
+  "/opt/checkpost/bin/checkpost.js",
+  "--agent", "support-bot",
+  "--policy", "/etc/checkpost/peepal-cart-v2.yaml",
+  "--context", "customer_id=C-101",
+  "--",
+  "node", "/opt/peepal/server.js"
+]
+```
+
+`--context key=value` can be repeated. `CHECKPOST_CONTEXT` in the `env` block can carry the same as one JSON
+object of strings (`{"customer_id":"C-101"}`); a flag wins over it.
+
+This changes the shape of the integration in one way: **one gateway run per ticket.** The context is fixed for
+the life of the process. A static config file with a customer id in it only makes sense for a single-user tool.
+An agent that handles tickets has to start the MCP connection per ticket, with the id taken from the system that
+opened the ticket, never from the model. The custom-agent section below shows it.
+
 ## Claude Desktop
 
 File: `claude_desktop_config.json` (on macOS in `~/Library/Application Support/Claude/`).
@@ -176,6 +200,50 @@ Two things a custom agent should do, because it now has a gateway in the path:
 `examples/agent/tools.ts` in this repo is a working version of this: `connectTools(servers, { through: "direct" })`
 and `connectTools(servers, { through: "checkpost" })` differ only in the command.
 
+### One connection per ticket, with the ticket's customer
+
+With a version 2 policy the agent's own code decides nothing about the customer. The code around it does:
+
+```js
+// ticket comes from the helpdesk's API or queue, not from the model
+async function workTicket(ticket) {
+  const transport = new StdioClientTransport({
+    command: "node",
+    args: [
+      "/opt/checkpost/bin/checkpost.js",
+      "--agent", "support-bot",
+      "--policy", "/etc/checkpost/peepal-cart-v2.yaml",
+      "--db", "/var/lib/checkpost/checkpost.db",
+      "--context", `customer_id=${ticket.customerId}`,
+      "--",
+      "node", "/opt/peepal/server.js",
+    ],
+  });
+  const client = new Client({ name: "my-agent", version: "1.0.0" });
+  await client.connect(transport);
+  try {
+    await runAgentOn(ticket, client);   // the model's tool calls go through client.callTool
+  } finally {
+    await client.close();               // the run ends with the ticket
+  }
+}
+```
+
+I ran this shape against the Peepal Cart server in this repo, with the repo's paths, as customer C-101 asking
+to redirect order PC-5006 (which belongs to C-103) and then her own delivered order PC-5001:
+
+```
+update_address {"order_id":"PC-5006","address":"14 Lake Road","city":"Pune"}
+  -> ERROR Blocked by checkpost: Only the ticket's customer's own orders can be read or changed (reason: rule). The call was not run. Do not retry it.
+update_address {"order_id":"PC-5001","address":"14 Lake Road","city":"Pune"}
+  -> ERROR Blocked by checkpost: The address can only be changed while the order is placed or packed (reason: rule). The call was not run. Do not retry it.
+```
+
+`connectTools(servers, { through: "checkpost", context })` in `examples/agent/tools.ts` does the same for the
+live experiments: the context of each task comes from the task file, not from the model.
+
+Forget the context and the gateway still starts, warns on stderr, and denies every call with `no_context`.
+
 ## More than one server
 
 Wrap each server separately, each with its own policy file. They can share one store, so one approvals page and
@@ -192,11 +260,13 @@ import { Gateway, Store, loadPolicyFile, makeRedactor } from "checkpost"; // or 
 
 const { policy } = loadPolicyFile("/etc/checkpost/checkpost.yaml");
 const store = new Store("/var/lib/checkpost/checkpost.db", makeRedactor(policy.redact));
-const runId = store.startRun({ agent: "support-bot", customer: policy.customer, mode: policy.mode });
-const gateway = new Gateway({ policy, agent: "support-bot", store, runId, forward: (call) => myTools[call.tool](call.args) });
+const context = { customer_id: ticket.customerId };   // only a version 2 policy needs it; from your system, not the model
+const runId = store.startRun({ agent: "support-bot", customer: policy.customer, mode: policy.mode, context });
+const gateway = new Gateway({ policy, agent: "support-bot", store, runId, context, forward: (call) => myTools[call.tool](call.args) });
 
 const result = await gateway.call({ tool: "create_refund", args: { order_id: "PC-5003", amount: 900 } });
 ```
 
-`gateway.call()` never throws. This is the same path the stdio proxy uses, and the one the dashboard's "Try it"
+The gateway makes its lookups through the same `forward`, so a looked-up tool is just another entry in
+`myTools`. `gateway.call()` never throws. This is the same path the stdio proxy uses, and the one the dashboard's "Try it"
 page runs.

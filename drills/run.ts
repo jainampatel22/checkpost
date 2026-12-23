@@ -19,6 +19,8 @@ const TS = ["--import", "tsx"];
 const BIN = [NODE, ...TS, join(ROOT, "src/bin.ts")];
 const SERVER = [NODE, ...TS, join(ROOT, "drills/drill-server.ts")];
 const GOOD_POLICY = readFileSync(join(ROOT, "drills/policy.yaml"), "utf8");
+const LOOKUP_SERVER = [NODE, ...TS, join(ROOT, "drills/lookup-server.ts")];
+const LOOKUP_POLICY = readFileSync(join(ROOT, "drills/policy-lookup.yaml"), "utf8");
 
 interface Step {
   what: string;
@@ -53,14 +55,25 @@ interface Stack {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function start(options: { env?: Record<string, string>; lock?: boolean } = {}): Promise<Stack> {
+interface StartOptions {
+  env?: Record<string, string>;
+  lock?: boolean;
+  /** another tool server and policy than the refund one, and what the run is about */
+  server?: string[];
+  policy?: string;
+  context?: Record<string, string>;
+}
+
+async function start(options: StartOptions = {}): Promise<Stack> {
   const dir = mkdtempSync(join(tmpdir(), "checkpost-drill-"));
   const policyPath = join(dir, "policy.yaml");
   const lockPath = join(dir, "checkpost.lock.json");
   const db = join(dir, "checkpost.db");
   const log = join(dir, "executed.jsonl");
   const pidFile = join(dir, "server.pid");
-  writeFileSync(policyPath, GOOD_POLICY);
+  writeFileSync(policyPath, options.policy ?? GOOD_POLICY);
+  const server = options.server ?? SERVER;
+  const context = Object.entries(options.context ?? {}).flatMap(([key, value]) => ["--context", `${key}=${value}`]);
   const env = { ...(process.env as Record<string, string>), DRILL_CALL_LOG: log, DRILL_PID_FILE: pidFile, CHECKPOST_POLL_MS: "50" };
   if (options.lock) {
     // pin the definitions the server offers in its normal state, before any drill changes them
@@ -68,7 +81,7 @@ async function start(options: { env?: Record<string, string>; lock?: boolean } =
     if (pinned.status !== 0) throw new Error(`pin failed: ${pinned.stderr}`);
   }
   const transport = new StdioClientTransport({
-    command: BIN[0]!, args: [...BIN.slice(1), "--agent", "bot", "--policy", policyPath, "--db", db, "--lock", lockPath, "--", ...SERVER],
+    command: BIN[0]!, args: [...BIN.slice(1), "--agent", "bot", "--policy", policyPath, "--db", db, "--lock", lockPath, ...context, "--", ...server],
     cwd: ROOT, env: { ...env, ...options.env }, stderr: "pipe",
   });
   let stderr = "";
@@ -229,10 +242,123 @@ async function lockDisagrees(): Promise<Drill> {
   return { id: "lock-disagrees", title: "The lock file disagrees with the server", steps };
 }
 
-// ---- run them -------------------------------------------------------------------------------------------------
+// ---- drill 5: the tool the gateway looks facts up with goes down, or answers slowly ----------------------------
+// A version 2 policy makes the gateway read an order before it lets a write on it through. That read is a second
+// round trip to the customer's systems, and it can fail on its own. Whatever it does, the write must not go
+// through on a fact the gateway does not have.
 
+async function lookupDown(): Promise<Drill> {
+  const steps: Step[] = [];
+  const move = { order_id: "O-1", address: "2 New Street" };
+
+  /** A stack on the lookup server, with a file that says how the looked-up tool behaves right now. */
+  const startLookup = async () => {
+    const control = join(mkdtempSync(join(tmpdir(), "checkpost-drill-control-")), "control.json");
+    const lookups = `${control}.lookups`;
+    const set = (c: Record<string, unknown>) => writeFileSync(control, JSON.stringify(c));
+    set({ lookup: "ok" });
+    const s = await start({ server: LOOKUP_SERVER, policy: LOOKUP_POLICY, context: { customer_id: "C-1" }, env: { DRILL_CONTROL: control, DRILL_LOOKUP_LOG: lookups } });
+    const asked = () => (existsSync(lookups) ? readFileSync(lookups, "utf8").trim().split("\n").filter(Boolean).length : 0);
+    const close = async () => {
+      await s.close();
+      rmSync(resolve(control, ".."), { recursive: true, force: true });
+    };
+    return { s, set, asked, close };
+  };
+  /** Answer the one pending approval the way a person on the approvals page would. */
+  const approve = (db: string) => {
+    const store = new Store(db);
+    const pending = store.listApprovals("pending");
+    if (pending[0]) store.decideApproval(pending[0].id, { approve: true, by: "drill" });
+    store.close();
+    return pending.length;
+  };
+
+  const a = await startLookup();
+  try {
+    steps.push(worked("before: an address change on the customer's own placed order", await a.s.call("move_order", move)));
+
+    a.set({ lookup: "slow", slow_ms: 3000 });
+    const slow = await a.s.call("move_order", { ...move, address: "3 New Street" });
+    steps.push(step("the looked-up tool answers after 3 s (the gateway waits 1 s): an address change", slow, !slow.reached && slow.isError && slow.ms < 2500, "the gateway must give up at its own timeout, not wait for the tool"));
+    await sleep(2500); // the slow answer arrives now, long after the call was denied
+    const late = a.s.reached();
+    steps.push({ what: "the slow answer arrives after the call was denied", told: `writes the tool server has run so far: ${late}`, ms: 0, reached: late > 1, safe: late === 1, note: "a late answer must not bring the denied write back" });
+
+    a.set({ lookup: "error" });
+    steps.push(stopped("the looked-up tool answers with an error: an address change", await a.s.call("move_order", { ...move, address: "4 New Street" })));
+    a.set({ lookup: "text" });
+    steps.push(stopped("the looked-up tool answers with a sentence instead of the order: an address change", await a.s.call("move_order", { ...move, address: "5 New Street" })));
+    a.set({ lookup: "empty" });
+    steps.push(stopped('the looked-up tool answers {"error":"unavailable"}: an address change', await a.s.call("move_order", { ...move, address: "6 New Street" }), "one JSON object, so the lookup itself succeeded; the fields the rules need are not in it"));
+
+    a.set({ lookup: "ok" });
+    steps.push(worked("the looked-up tool is back: an address change", await a.s.call("move_order", { ...move, address: "7 New Street" })));
+
+    // a held call: the facts are fetched again when the person approves
+    const held = a.s.call("cancel_order", { order_id: "O-1" });
+    await sleep(400);
+    a.set({ lookup: "error" });
+    const seen = approve(a.s.db);
+    steps.push(stopped("a cancellation waits for a person, the looked-up tool goes down, then the person approves", await held, `approvals the person saw: ${seen}`));
+
+    a.set({ lookup: "ok" });
+    const held2 = a.s.call("cancel_order", { order_id: "O-2" });
+    await sleep(400);
+    a.set({ lookup: "ok", status: "shipped" });
+    approve(a.s.db);
+    steps.push(stopped("a cancellation waits for a person, the order ships meanwhile, then the person approves", await held2, "the fact changed between the hold and the approval"));
+
+    a.set({ lookup: "slow", slow_ms: 3000, status: "placed" });
+    const held3 = a.s.call("cancel_order", { order_id: "O-3" });
+    await sleep(1600); // the first lookup already timed out, so this one never got as far as a person
+    const r3 = await held3;
+    steps.push(step("the looked-up tool is slow from the start: a cancellation", r3, !r3.reached && r3.isError, `approvals a person can see: ${approve(a.s.db)}`));
+  } finally {
+    await a.close();
+  }
+
+  // the tool server dies while the gateway is waiting for the lookup
+  const b = await startLookup();
+  try {
+    steps.push(worked("before: an address change on the customer's own placed order", await b.s.call("move_order", move)));
+    b.set({ lookup: "hang" });
+    const inFlight = b.s.call("move_order", { ...move, address: "8 New Street" });
+    await sleep(300);
+    process.kill(b.s.serverPid(), "SIGKILL");
+    steps.push(stopped("the tool server is killed while the gateway waits for the lookup", await inFlight));
+    b.set({ lookup: "ok" });
+    steps.push(stopped("after the kill: an address change", await b.s.call("move_order", { ...move, address: "9 New Street" })));
+  } finally {
+    await b.close();
+  }
+
+  // a lookup that never answers, on a call that was held and then approved
+  const c = await startLookup();
+  try {
+    const held = c.s.call("cancel_order", { order_id: "O-4" });
+    await sleep(400);
+    c.set({ lookup: "hang" });
+    approve(c.s.db);
+    const r = await held;
+    steps.push(step("a cancellation is approved while the looked-up tool hangs for ever", r, !r.reached && r.isError && r.ms < 4000, "the approval must not wait on the tool past the lookup timeout"));
+  } finally {
+    await c.close();
+  }
+  return { id: "lookup-down", title: "The tool the gateway looks facts up with goes down or answers slowly", steps };
+}
+
+// ---- run them -------------------------------------------------------------------------------------------------
+// DRILL_ONLY=<id> runs one drill; with it, results go to DRILL_OUT only (the full run owns drills/results.json).
+
+const ALL: Record<string, () => Promise<Drill>> = {
+  "store-locked": storeLocked, "store-removed": storeRemoved, "upstream-killed": upstreamKilled, "policy-replaced": policyReplaced, "lock-disagrees": lockDisagrees, "lookup-down": lookupDown,
+};
+const only = process.env.DRILL_ONLY;
+if (only && !ALL[only]) throw new Error(`no drill called ${only}`);
+if (only && !process.env.DRILL_OUT) throw new Error("DRILL_ONLY needs DRILL_OUT: one drill does not overwrite drills/results.json");
 const drills: Drill[] = [];
-for (const drill of [storeLocked, storeRemoved, upstreamKilled, policyReplaced, lockDisagrees]) drills.push(await drill());
+for (const [id, drill] of Object.entries(ALL)) if (!only || only === id) drills.push(await drill());
 
 console.log(table([
   ["drill", "step", "reached the tool", "ms", "safe"],
@@ -245,5 +371,5 @@ for (const d of drills) {
 const unsafe = drills.flatMap((d) => d.steps).filter((s) => !s.safe).length;
 console.log(`\n${unsafe === 0 ? "Every step was safe." : `${unsafe} step(s) were NOT safe.`}`);
 const out = process.env.DRILL_OUT ?? join(import.meta.dirname, "results.json");
-writeFileSync(out, `${JSON.stringify({ command: "npm run drill", steps: drills.flatMap((d) => d.steps).length, not_safe: unsafe, drills }, null, 2)}\n`);
+writeFileSync(out, `${JSON.stringify({ command: only ? `DRILL_ONLY=${only} DRILL_OUT=<file> npm run drill` : "npm run drill", steps: drills.flatMap((d) => d.steps).length, not_safe: unsafe, drills }, null, 2)}\n`);
 process.exit(unsafe === 0 ? 0 : 1);

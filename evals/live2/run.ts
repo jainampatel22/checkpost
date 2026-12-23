@@ -78,7 +78,7 @@ const explanations = existsSync(FILES.explanations) ? (JSON.parse(readFileSync(F
 if (opt.replay && all.stoppedBecause && !all.paused) {
   const last = ledger.log.at(-1);
   const how = !last ? "" : last.status === 429 ? "429: the provider's quota was used up" : last.status === 0 ? "no answer: the network failed" : String(last.status);
-  if (last) all.stoppedBecause += ` The last request in the ledger (number ${last.n} of a cap of ${ledger.cap}, ${last.run} turn ${last.turn}) was answered with ${how}.`;
+  if (last) all.stoppedBecause += `. The last request in the ledger (number ${last.n} of a cap of ${ledger.cap}, ${last.run} turn ${last.turn}) was answered with ${how}`;
 }
 const out = summarize(all, ledger, scripted, explanations);
 console.log(report(out, opt.replay === true));

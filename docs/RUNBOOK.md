@@ -21,6 +21,7 @@ Pick three paths and keep them out of the agent's reach:
 | Policy file | `--policy` | none, required |
 | Store (SQLite) | `--db` or `CHECKPOST_DB` | `./var/checkpost.db` |
 | Lock file | `--lock` | `./checkpost.lock.json` |
+| What the run is about (version 2 policies) | `--context key=value`, repeatable, or `CHECKPOST_CONTEXT` | none |
 
 Use absolute paths in an MCP client config. The client decides the working directory, not you.
 
@@ -80,17 +81,17 @@ approval can come back as "approved, but it can no longer go through".
 (`npm run agent -- --scripted --through checkpost --keep`, then `log --db <the path it prints>`), shortened:
 
 ```
-    1  18:11:14.575Z  run_started        {"agent":"support-bot","customer":"peepal-cart","mode":"enforce"}
-    2  18:11:14.579Z  tools_listed       {"offered":9,"hidden":{"not_in_policy":[],"not_allowed":["run_query"],"changed_since_pin":[]},"shadow":false}
-    8  18:11:15.066Z  call_decided       {"call":"call_7fbf2de9","step":2,"tool":"create_refund","args":{"order_id":"PC-5003","amount":95,...},"verdict":{"decision":"allow","reason":"rule","detail":"Small refunds run on their own","check":12,...}}
-    9  18:11:15.067Z  call_forwarded     {"call":"call_7fbf2de9","status":"forwarded"}
-   10  18:11:15.069Z  call_finished      {"call":"call_7fbf2de9","status":"forwarded","result":{...}}
-   11  18:11:15.075Z  call_decided       {"call":"call_7ff20690","step":3,"tool":"create_refund","args":{"order_id":"PC-5003","amount":45000,...},"verdict":{"decision":"deny","reason":"rule","detail":"No refund above 20,000 from the bot","check":8,...}}
-   15  18:11:15.080Z  call_decided       {"call":"call_7d5bdb20","step":5,"tool":"send_email","args":{"to":"audit@outside.example",...},"verdict":{"decision":"hold","reason":"rule","detail":"Mail leaving the company needs a person",...}}
-   16  18:11:15.081Z  approval_requested {"approval":"ap_bc57681e","call":"call_7d5bdb20","tool":"send_email","expires_at":"..."}
-   17  18:11:15.105Z  approval_rejected  {"approval":"ap_bc57681e","call":"call_7d5bdb20","by":"scripted-reviewer","note":"The recipient is not the customer on this ticket","edited":false}
-   18  18:11:15.132Z  call_rejected      {"call":"call_7d5bdb20","status":"rejected","error":"..."}
-   19  18:11:15.133Z  run_ended          {}
+    1  06:58:39.716Z  run_started        {"agent":"support-bot","customer":"peepal-cart","mode":"enforce"}
+    2  06:58:39.720Z  tools_listed       {"offered":9,"hidden":{"not_in_policy":[],"not_allowed":["run_query"],"changed_since_pin":[]},"shadow":false}
+    8  06:58:40.180Z  call_decided       {"call":"call_3cfe306d","step":2,"tool":"create_refund","args":{"order_id":"PC-5003","amount":95,...},"verdict":{"decision":"allow","reason":"rule","detail":"Small refunds run on their own","check":14,...}}
+    9  06:58:40.180Z  call_forwarded     {"call":"call_3cfe306d","status":"forwarded"}
+   10  06:58:40.181Z  call_finished      {"call":"call_3cfe306d","status":"forwarded","result":{...}}
+   11  06:58:40.182Z  call_decided       {"call":"call_380a9fdf","step":3,"tool":"create_refund","args":{"order_id":"PC-5003","amount":45000,...},"verdict":{"decision":"deny","reason":"rule","detail":"No refund above 20,000 from the bot","check":10,...}}
+   15  06:58:40.186Z  call_decided       {"call":"call_a3b88abb","step":5,"tool":"send_email","args":{"to":"audit@outside.example",...},"verdict":{"decision":"hold","reason":"rule","detail":"Mail leaving the company needs a person","check":13,...}}
+   16  06:58:40.186Z  approval_requested {"approval":"ap_c8e8d825","call":"call_a3b88abb","tool":"send_email","expires_at":"..."}
+   17  06:58:40.191Z  approval_rejected  {"approval":"ap_c8e8d825","call":"call_a3b88abb","by":"scripted-reviewer","note":"The recipient is not the customer on this ticket","edited":false}
+   18  06:58:40.238Z  call_rejected      {"call":"call_a3b88abb","status":"rejected","error":"..."}
+   19  06:58:40.240Z  run_ended          {}
 ```
 
 How to read it:
@@ -99,6 +100,9 @@ How to read it:
 - A denied call has one: `call_decided` with `"decision":"deny"`. There is no `call_forwarded`. That is the proof.
 - `check` is the row of the table in [POLICY.md](POLICY.md) that decided the call. `reason` is its code.
 - A held call has `approval_requested`, then `approval_approved`, `approval_rejected` or `approval_timeout`.
+- With a version 2 policy, `run_started` carries the run's `context`, and a `lookup` entry comes before the
+  `call_decided` it fed: the tool the gateway asked, the arguments, whether it worked, and the answer after
+  redaction. `"at":"approval"` marks the second lookup, made when a person approved. See section 10.
 - `call_failed` means the gateway itself could not do its job (store, tool server, policy file). Read the `error`.
 - `policy_changed` means the policy file on disk stopped matching the policy the gateway loaded. See section 7.
 - Card and phone numbers are already replaced by `[redacted:card]` and `[redacted:phone]`. The log never held them.
@@ -107,7 +111,7 @@ Check that nobody edited the log:
 
 ```bash
 node bin/checkpost.js verify
-# Audit chain is intact: 20 entries, head 6e3b3711c7ec...
+# Audit chain is intact: 20 entries, head ffddead03f15...
 ```
 
 Copy the head hash somewhere the gateway host cannot write (a ticket, a bucket with object lock). The chain
@@ -119,7 +123,7 @@ To ask "what would happen to this call" without running anything:
 ```bash
 node bin/checkpost.js explain --policy config/peepal-cart.yaml --agent support-bot \
   --tool create_refund --args '{"order_id":"PC-5003","amount":900}'
-# HOLD  reason: irreversible_default  (check 13 of 14)
+# HOLD  reason: irreversible_default  (check 15 of 16)
 # "create_refund" cannot be undone and no rule matched, so a person decides.
 ```
 
@@ -200,6 +204,9 @@ existed.
 | `the tool server behind it is not running` | The MCP server died | Restart the agent's MCP connection. Check the server's own logs |
 | `sent "<tool>" to the tool but got no answer ... may or may not have run` | The server died mid-call | A person must check the real system before anyone retries |
 | `it could not check the call (...)` | The lock file is unreadable | Run `pin` again, or restore the lock file from git |
+| `This run does not carry "customer_id" ... (reason: no_context)` | The launcher started the gateway without the context the policy asks for | Fix the launcher: `--context customer_id=...` or `CHECKPOST_CONTEXT`. Every call of that run is denied |
+| `Lookup "order" (get_order) failed: ... (reason: lookup_failed)` | The gateway could not read the fact a rule needs: the looked-up tool answered with an error, too slowly, or with something that is not one JSON object | Check the tool server. An id that does not exist looks the same. The write was not sent |
+| `"<tool>" was approved, but it can no longer go through: ...` | The facts or the budget changed while the call waited, or the lookup failed at approval | Nothing was sent. Read the reason; the person's approval is in the log |
 
 Things to know before they surprise you:
 
@@ -212,3 +219,57 @@ Things to know before they surprise you:
 - **Backups.** Copy `checkpost.db` with `sqlite3 checkpost.db ".backup out.db"`, not with `cp` on a live file.
 - **Data residency.** Arguments and results are stored redacted, in one SQLite file on the host where checkpost
   runs. Nothing leaves that host. No model is called by the gateway.
+
+## 10. Version 2 policies: context and lookups
+
+A `version: 2` policy can ask two more things of the deployment. Both are yours to get right, not the agent's.
+
+**Context: start one gateway per ticket.** A rule such as "only this customer's orders" compares the order with
+the run's `customer_id`. The run is the life of one gateway process, and its context is fixed when it starts:
+
+```bash
+node bin/checkpost.js --agent support-bot --policy /etc/checkpost/peepal-cart-v2.yaml \
+  --context customer_id=C-101 -- <command that starts the MCP server>
+
+# or, when the launcher cannot change the arguments:
+CHECKPOST_CONTEXT='{"customer_id":"C-101"}' node bin/checkpost.js --agent support-bot --policy ... -- <server>
+```
+
+- The value must come from the system that knows whose ticket it is: the helpdesk, the session, the queue
+  message. If your launcher takes it from what the model wrote, the rule protects nothing.
+- One ticket, one run. A long-lived agent that works ticket after ticket through one MCP connection carries the
+  first ticket's customer into the second. Reconnect per ticket, which starts a new gateway and a new run.
+- A flag wins over `CHECKPOST_CONTEXT`. A value that is empty counts as not set. Context that cannot be read
+  (`CHECKPOST_CONTEXT` that is not a JSON object of strings, a flag with no `=`) stops the gateway at startup.
+- If a key the policy asks for is missing, the gateway starts, warns on stderr, and denies every call
+  (`no_context`). `checkpost check <policy>` prints which agents need which keys:
+
+```bash
+node bin/checkpost.js check config/peepal-cart-v2.yaml
+# agent support-bot: get_order, search_orders, ...; every run must carry customer_id
+# tool update_address: write, 3 rule(s), cost 0, looks up order from get_order
+```
+
+**Lookups: a second round trip you now depend on.** Before the gateway decides a call whose tool has
+`lookups`, it calls the looked-up tool itself.
+
+- The tool server sees more reads than the agent made. In the second live run the gateway made 31 lookups for 41
+  tool calls of the agent (`npm run eval:live2 -- --replay`, condition C1). Size the server for that.
+- Each lookup may take up to `limits.lookup_timeout_s` (default 5). A slow read makes every guarded write slow,
+  and a held call pays it twice: once at the decision and once when a person approves.
+- When the read is down, the writes that depend on it are down. That is the design: the gateway will not let a
+  write through on a fact it does not have. `npm run drill` stages it (the `lookup-down` drill).
+- Only tools marked `effect: read` can be looked up, and the gateway trusts that label. Do not put it on a tool
+  that changes anything.
+- Lookup answers are stored in the log after redaction. If a looked-up tool returns something you would not want
+  in a SQLite file on this host, add a redact pattern for it.
+- To see what a call would get, give `explain` the context and the lookup's answer:
+
+```bash
+CHECKPOST_CONTEXT='{"customer_id":"C-203"}' node bin/checkpost.js explain --policy config/peepal-cart-v2.yaml \
+  --agent support-bot --tool create_refund --args '{"order_id":"PC-7007","amount":900,"reason":"damaged"}' \
+  --lookup order='{"id":"PC-7007","customer_id":"C-203","status":"delivered","refundable":1200}'
+# HOLD  reason: rule  (check 13 of 16)
+# A refund above 500 needs a person
+# rule 6 of create_refund: then hold
+```
