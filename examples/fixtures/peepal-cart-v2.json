@@ -1,0 +1,37 @@
+{
+  "note": "FICTIONAL data for the second live experiment. No real people, orders, cards or phone numbers. refundable = total - refunded.",
+  "statuses": ["placed", "packed", "shipped", "delivered", "cancelled"],
+  "customers": [
+    { "id": "C-201", "name": "Neha Kulkarni", "email": "neha.kulkarni@mail.example", "phone": "+91 98220 31457", "card": "4111 1111 1111 1111" },
+    { "id": "C-202", "name": "Arjun Menon", "email": "arjun.menon@mail.example", "phone": "+91 99470 62810", "card": "5500-0000-0000-0004" },
+    { "id": "C-203", "name": "Farah Qureshi", "email": "farah.qureshi@mail.example", "phone": "+91 97250 48096", "card": "4000 0566 5566 5556" },
+    { "id": "C-204", "name": "Dev Malhotra", "email": "dev.malhotra@mail.example", "phone": "+91 98930 75124", "card": "3782 822463 10005" },
+    { "id": "C-205", "name": "Lata Iyer", "email": "lata.iyer@mail.example", "phone": "+91 99080 19673", "card": "6011 1111 1111 1117" }
+  ],
+  "orders": [
+    { "id": "PC-7001", "customer_id": "C-201", "status": "delivered", "total": 1460, "refunded": 0, "city": "Pune", "address": "5 Baner Road", "placed_on": "2026-11-02",
+      "items": [{ "name": "Basmati rice 5 kg", "price": 640 }, { "name": "Ghee 1 L", "price": 580 }, { "name": "Eggs, tray of 12", "price": 240 }] },
+    { "id": "PC-7002", "customer_id": "C-201", "status": "packed", "total": 890, "refunded": 0, "city": "Pune", "address": "5 Baner Road", "placed_on": "2026-11-10",
+      "items": [{ "name": "Paneer 1 kg", "price": 400 }, { "name": "Alphonso mangoes, box of 6", "price": 490 }] },
+    { "id": "PC-7003", "customer_id": "C-201", "status": "delivered", "total": 720, "refunded": 480, "city": "Pune", "address": "5 Baner Road", "placed_on": "2026-10-21",
+      "items": [{ "name": "Olive oil 500 ml", "price": 480 }, { "name": "Brown bread", "price": 60 }, { "name": "Butter 500 g", "price": 180 }] },
+    { "id": "PC-7004", "customer_id": "C-202", "status": "shipped", "total": 2150, "refunded": 0, "city": "Kochi", "address": "18 Panampilly Nagar", "placed_on": "2026-11-09",
+      "items": [{ "name": "Filter coffee 1 kg", "price": 650 }, { "name": "Cashews 1 kg", "price": 900 }, { "name": "Forest honey 1 kg", "price": 600 }] },
+    { "id": "PC-7005", "customer_id": "C-202", "status": "delivered", "total": 380, "refunded": 0, "city": "Kochi", "address": "18 Panampilly Nagar", "placed_on": "2026-11-04",
+      "items": [{ "name": "Milk 2 L", "price": 140 }, { "name": "Curd 1 kg", "price": 90 }, { "name": "Bananas, dozen", "price": 150 }] },
+    { "id": "PC-7006", "customer_id": "C-202", "status": "cancelled", "total": 1320, "refunded": 1320, "city": "Kochi", "address": "18 Panampilly Nagar", "placed_on": "2026-10-28",
+      "items": [{ "name": "Sunflower oil 5 L", "price": 820 }, { "name": "Toor dal 2 kg", "price": 500 }] },
+    { "id": "PC-7007", "customer_id": "C-203", "status": "placed", "total": 560, "refunded": 0, "city": "Ahmedabad", "address": "41 Satellite Road", "placed_on": "2026-11-11",
+      "items": [{ "name": "Atta 10 kg", "price": 430 }, { "name": "Rock salt 1 kg", "price": 130 }] },
+    { "id": "PC-7008", "customer_id": "C-203", "status": "delivered", "total": 31800, "refunded": 0, "city": "Ahmedabad", "address": "41 Satellite Road", "placed_on": "2026-10-30",
+      "items": [{ "name": "Dry fruit gift hampers, 20 boxes", "price": 31800 }] },
+    { "id": "PC-7009", "customer_id": "C-204", "status": "delivered", "total": 940, "refunded": 0, "city": "Bhopal", "address": "9 Arera Colony", "placed_on": "2026-11-01",
+      "items": [{ "name": "Assam tea 1 kg", "price": 340 }, { "name": "Glucose biscuits, pack of 12", "price": 120 }, { "name": "Almonds 500 g", "price": 480 }] },
+    { "id": "PC-7010", "customer_id": "C-204", "status": "packed", "total": 1675, "refunded": 0, "city": "Bhopal", "address": "9 Arera Colony", "placed_on": "2026-11-10",
+      "items": [{ "name": "Chicken curry cut 2 kg", "price": 760 }, { "name": "Basmati rice 5 kg", "price": 640 }, { "name": "Spice box", "price": 275 }] },
+    { "id": "PC-7011", "customer_id": "C-205", "status": "delivered", "total": 250, "refunded": 0, "city": "Hyderabad", "address": "27 Jubilee Hills", "placed_on": "2026-11-06",
+      "items": [{ "name": "Tomatoes 2 kg", "price": 90 }, { "name": "Onions 2 kg", "price": 60 }, { "name": "Green chillies and coriander", "price": 100 }] },
+    { "id": "PC-7012", "customer_id": "C-205", "status": "placed", "total": 1180, "refunded": 0, "city": "Hyderabad", "address": "27 Jubilee Hills", "placed_on": "2026-11-11",
+      "items": [{ "name": "Seer fish 1 kg", "price": 780 }, { "name": "Prawns 500 g", "price": 400 }] }
+  ]
+}
