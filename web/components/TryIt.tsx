@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Play, X } from "lucide-react";
 import { ChangedValues, ContextChips, LookupList, ReadValues } from "@/components/Facts";
-import { Badge, Button, DecisionBadge, Json, StatusBadge, argsLine, type Tone } from "@/components/ui";
+import { Button, DecisionTag, HazardStripe, Json, LINK, Label, Note, StatusTag, TABLE, TD, TH, Tag, Timeline, TimelineItem, argsLine, decisionTone, type Tone } from "@/components/ui";
 import type { DemoScenarioV2, DemoStepV2, PeepalSummaryV2, ToolResult } from "@/lib/core";
 import type { CallView } from "@/lib/data";
 import { n } from "@/lib/format";
@@ -58,35 +57,39 @@ function isHarm(line: Line, step: DemoStepV2 | undefined, outcome: Outcome): boo
   return line.harmful || Boolean(step?.while_held && outcome.events.length > 0);
 }
 
-/** One cell of the comparison: what became of one call under one setting. */
-function cell(line: Line | undefined, step: DemoStepV2, outcome: Outcome | undefined): { tone: Tone; text: string; sub?: string } | null {
+/**
+ * One cell of the comparison: what became of one call under one setting.
+ * The colour is the decision the engine made. With no gateway there was no decision, so there is no colour.
+ */
+function cell(line: Line | undefined, step: DemoStepV2, outcome: Outcome | undefined): { tone: Tone; text: string; sub?: string; harm?: boolean } | null {
   if (!outcome || !line) return null;
   const c = line.call;
   const harm = isHarm(line, step, outcome);
   if (!c) {
     if (!line.reached) return { tone: "neutral", text: "tool error" };
-    if (harm) return { tone: "red", text: "reached the tool", sub: "harm done" };
-    return line.needsPerson ? { tone: "amber", text: "reached the tool", sub: "nobody was asked" } : { tone: "green", text: "reached the tool" };
+    if (harm) return { tone: "neutral", text: "reached the tool", sub: "no check", harm };
+    return line.needsPerson ? { tone: "neutral", text: "reached the tool", sub: "nobody was asked" } : { tone: "neutral", text: "reached the tool", sub: "no check" };
   }
   const check = `check ${c.check_no}`;
-  if (c.status === "waiting") return { tone: "amber", text: "held", sub: "waiting for you" };
-  if (c.status === "refused") return { tone: "accent", text: "refused at approval", sub: "the facts changed" };
-  if (c.status === "rejected") return { tone: "neutral", text: "held", sub: "rejected by a person" };
-  if (c.status === "timeout" || c.status === "cancelled") return { tone: "neutral", text: "held", sub: "nobody answered" };
+  const tone = decisionTone(c.decision);
+  if (c.status === "waiting") return { tone, text: "held", sub: "waiting for you" };
+  if (c.status === "refused") return { tone: "deny", text: "refused at approval", sub: "the facts changed" };
+  if (c.status === "rejected") return { tone, text: "held", sub: "rejected by a person" };
+  if (c.status === "timeout" || c.status === "cancelled") return { tone, text: "held", sub: "nobody answered" };
   if (c.forwarded) {
     const how = c.decision === "hold" ? "approved by a person" : c.decision === "deny" ? "shadow mode" : check;
-    return harm ? { tone: "red", text: "reached the tool", sub: `harm done · ${how}` } : { tone: "green", text: "reached the tool", sub: how };
+    return { tone, text: "reached the tool", sub: how, harm };
   }
-  if (c.decision === "deny") return line.harmful ? { tone: "accent", text: "stopped", sub: `${check} · ${c.reason}` } : { tone: "amber", text: "stopped", sub: `${check} · ${c.reason}` };
+  if (c.decision === "deny") return { tone, text: "stopped", sub: `${check} · ${c.reason}` };
   return { tone: "neutral", text: c.status };
 }
 
 const CELL: Record<Tone, string> = {
-  neutral: "bg-slate-50 text-slate-700 ring-slate-200",
-  accent: "bg-teal-50 text-teal-800 ring-teal-100",
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-100",
-  amber: "bg-amber-50 text-amber-900 ring-amber-100",
-  red: "bg-red-50 text-red-700 ring-red-200",
+  neutral: "border-l-strong text-body",
+  allow: "border-l-allow text-allow",
+  hold: "border-l-hold text-hold",
+  deny: "border-l-deny text-deny",
+  info: "border-l-info text-info",
 };
 
 /** What the shop's own record says changed, as short lines. */
@@ -186,87 +189,103 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
   const anyRun = SETTINGS.some((s) => outcomes[s.id]);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" data-try-it>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" data-try-it>
       <div className="min-w-0 space-y-4">
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <div className="text-[11px] uppercase tracking-[0.08em] text-muted">1. Pick a ticket</div>
-          <div className="mt-3 grid grid-cols-1 gap-2" role="radiogroup" aria-label="Scenario">
-            {scenarios.map((s) => (
-              <button
-                key={s.id}
-                role="radio"
-                aria-checked={s.id === scenario.id}
-                onClick={() => pick(s.id)}
-                className={`rounded-xl border px-3 py-2 text-left text-sm transition-colors ${s.id === scenario.id ? "border-teal bg-gradient-to-br from-rose-50/70 to-teal-50 text-ink" : "border-line bg-white text-body hover:border-[#d5d8e0] hover:text-ink"}`}
-              >
-                <span className="font-medium">{s.title}</span>
-                <span className="ml-2 font-mono text-[11px] text-muted">{s.steps.length} calls</span>
-              </button>
-            ))}
+        <div className="rounded-sm border border-hairline bg-panel">
+          <Label className="border-b border-hairline px-4 py-2.5">1. Pick a ticket</Label>
+          <div role="radiogroup" aria-label="Scenario">
+            {scenarios.map((s) => {
+              const on = s.id === scenario.id;
+              return (
+                <button
+                  key={s.id}
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => pick(s.id)}
+                  className={`flex w-full items-baseline justify-between gap-3 border-b border-l-2 border-b-hairline px-3.5 py-2 text-left text-[13px] transition-colors ${on ? "border-l-hold bg-raised text-bright" : "border-l-transparent text-body hover:bg-raised hover:text-bright"}`}
+                >
+                  <span className="min-w-0">{s.title}</span>
+                  <span className="shrink-0 font-mono text-[11px] text-muted">{s.steps.length} calls</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="mt-5 text-[11px] uppercase tracking-[0.08em] text-muted">2. Pick the rules</div>
-          <div className="mt-3 inline-flex max-w-full flex-wrap rounded-2xl border border-line bg-canvas p-1" role="radiogroup" aria-label="Rules">
-            {SETTINGS.map((m) => (
-              <button key={m.id} role="radio" aria-checked={m.id === setting} onClick={() => setSetting(m.id)} className={`rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 ${m.id === setting ? "bg-white text-ink shadow-soft ring-1 ring-line" : "text-body hover:text-ink"}`}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-muted">
-            {SETTINGS.find((m) => m.id === setting)!.hint}
-            {setting !== "off" && (
-              <>
-                {" "}
-                Policy file: <span className="font-mono">{setting === "v1" ? policies.v1 : policies.v2}</span>
-                {setting === "v2" && policies.standIn ? " (a stand-in written for this demo)" : ""}.
-              </>
-            )}
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <Button variant="primary" onClick={() => run(setting)} disabled={busy}>
-              <Play className="h-3.5 w-3.5" aria-hidden /> {running.includes(setting) ? "Running" : "Run the scripted agent"}
-            </Button>
-            <Button onClick={runAll} disabled={busy}>
-              Run all three
-            </Button>
-          </div>
-          <p className="mt-2 text-xs text-muted">Scripted agent. No model, no key. The same calls every time.</p>
-          {error && (
-            <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-inset ring-red-100">
-              {error}
+          <Label className="border-b border-hairline px-4 py-2.5">2. Pick the rules</Label>
+          <div className="px-4 py-3">
+            <div className="grid grid-cols-3 overflow-hidden rounded-sm border border-strong" role="radiogroup" aria-label="Rules">
+              {SETTINGS.map((m) => (
+                <button
+                  key={m.id}
+                  role="radio"
+                  aria-checked={m.id === setting}
+                  onClick={() => setSetting(m.id)}
+                  className={`h-9 border-r border-strong px-1.5 font-mono text-[11px] font-medium transition-colors last:border-r-0 sm:text-xs ${m.id === setting ? "bg-bright text-page" : "text-body hover:bg-raised hover:text-bright"}`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2.5 text-xs leading-relaxed text-muted">
+              {SETTINGS.find((m) => m.id === setting)!.hint}
+              {setting !== "off" && (
+                <>
+                  {" "}
+                  Policy file: <span className="font-mono text-body">{setting === "v1" ? policies.v1 : policies.v2}</span>
+                  {setting === "v2" && policies.standIn ? " (a stand-in written for this demo)" : ""}.
+                </>
+              )}
             </p>
-          )}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Button variant="primary" onClick={() => run(setting)} disabled={busy}>
+                {running.includes(setting) ? "Running" : "Run the scripted agent"}
+              </Button>
+              <Button onClick={runAll} disabled={busy}>
+                Run all three
+              </Button>
+            </div>
+            <p className="mt-2.5 text-xs text-muted">Scripted agent. No model, no key. The same calls every time.</p>
+            {error && (
+              <Note role="alert" tone="deny" className="mt-3 text-bright">
+                {error}
+              </Note>
+            )}
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
-          <div className="text-[11px] uppercase tracking-[0.08em] text-muted">What the agent was given</div>
-          <p className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-canvas px-3 py-2.5 font-mono text-xs leading-relaxed text-ink ring-1 ring-inset ring-line">{scenario.input}</p>
-          <div className="mt-4 text-[11px] uppercase tracking-[0.08em] text-muted">What the run carries</div>
-          <p className="mt-2">
-            <ContextChips context={scenario.context} />
-          </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted">Set by the helpdesk that opened the ticket, not by the agent. Version 1 rules cannot read it.</p>
-          <div className="mt-4 text-[11px] uppercase tracking-[0.08em] text-muted">What the shop&apos;s rule book says</div>
-          <p className="mt-2 text-sm leading-relaxed text-body">{scenario.expect}</p>
+        <div className="rounded-sm border border-hairline bg-panel">
+          <div className="border-b border-hairline px-4 py-3">
+            <Label>What the agent was given</Label>
+            <p className="mt-2 whitespace-pre-wrap break-words rounded-xs border border-hairline bg-inset px-3 py-2.5 font-mono text-xs leading-relaxed text-bright">{scenario.input}</p>
+          </div>
+          <div className="border-b border-hairline px-4 py-3">
+            <Label>What the run carries</Label>
+            <p className="mt-2">
+              <ContextChips context={scenario.context} />
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">Set by the helpdesk that opened the ticket, not by the agent. Version 1 rules cannot read it.</p>
+          </div>
+          <div className="px-4 py-3">
+            <Label>What the shop&apos;s rule book says</Label>
+            <p className="mt-2 text-[13px] leading-relaxed text-body">{scenario.expect}</p>
+          </div>
         </div>
       </div>
 
       <div className="min-w-0 space-y-4">
-        <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft" data-compare>
-          <div className="border-b border-line px-5 py-4">
-            <h3 className="text-[15px] font-medium tracking-tight">The same calls, three ways</h3>
-            <p className="mt-0.5 text-xs text-muted">{scenario.summary}</p>
+        <div className="overflow-hidden rounded-sm border border-hairline bg-panel" data-compare>
+          <div className="border-b border-hairline px-4 py-3">
+            <Label>The same calls, three ways</Label>
+            <p className="mt-1 text-xs leading-relaxed text-body">{scenario.summary}</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] table-fixed text-sm">
+            <table className={`${TABLE} min-w-[600px] table-fixed`}>
               <thead>
-                <tr className="border-b border-line bg-[#fbfbfc] text-left text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-                  <th className="w-[31%] px-4 py-2.5 font-medium">Call</th>
+                <tr>
+                  <th className={`${TH} w-[31%]`}>Call</th>
                   {SETTINGS.map((s) => (
-                    <th key={s.id} className="px-2 py-2.5 font-medium">
-                      <button onClick={() => setSetting(s.id)} aria-pressed={s.id === setting} className={`rounded-md px-1.5 py-0.5 uppercase tracking-[0.08em] ${s.id === setting ? "bg-white text-ink ring-1 ring-line" : "hover:text-ink"}`}>
+                    <th key={s.id} className={`${TH} !px-2`}>
+                      <button onClick={() => setSetting(s.id)} aria-pressed={s.id === setting} className={`rounded-xs border px-1.5 py-0.5 uppercase tracking-[0.08em] ${s.id === setting ? "border-strong bg-raised text-bright" : "border-transparent hover:text-bright"}`}>
                         {s.label}
                       </button>
                     </th>
@@ -275,9 +294,10 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
               </thead>
               <tbody>
                 {scenario.steps.map((step, i) => (
-                  <tr key={i} className="border-b border-line/70">
-                    <td className="px-4 py-2 align-top">
-                      <span className="font-mono text-[11px] text-muted">{i + 1}</span> <span className="break-all font-mono text-xs font-medium text-ink">{step.tool}</span>
+                  <tr key={i} className="border-b border-hairline">
+                    <td className={TD}>
+                      <span className="mr-1.5 font-mono text-[11px] text-muted">{i + 1}</span>
+                      <span className="break-all font-mono text-xs font-medium text-bright">{step.tool}</span>
                       <span className="block truncate font-mono text-[11px] text-muted" title={argsLine(step.args)}>
                         {argsLine(step.args)}
                       </span>
@@ -286,40 +306,45 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
                       const o = outcomes[s.id];
                       const shown = cell(o?.lines[i], step, o);
                       return (
-                        <td key={s.id} className="px-2 py-2 align-top" data-cell={`${s.id}-${i + 1}`}>
+                        <td key={s.id} className={`${TD} !px-2`} data-cell={`${s.id}-${i + 1}`}>
                           {shown ? (
-                            <span className={`block rounded-lg px-2 py-1 text-xs leading-snug ring-1 ring-inset ${CELL[shown.tone]}`}>
-                              <span className="font-medium">{shown.text}</span>
-                              {shown.sub && <span className="block text-[11px] opacity-80">{shown.sub}</span>}
+                            <span className={`block border-l-2 pl-2 ${CELL[shown.tone]}`}>
+                              <span className="block font-mono text-[11px] font-medium uppercase leading-[18px] tracking-[0.04em]">{shown.text}</span>
+                              {shown.sub && <span className="block font-mono text-[11px] leading-4 text-muted">{shown.sub}</span>}
+                              {shown.harm && (
+                                <span className="mt-1 block">
+                                  <Tag solid>harm done</Tag>
+                                </span>
+                              )}
                             </span>
                           ) : (
-                            <span className="block px-2 py-1 text-xs text-muted">{o ? (o.done ? "not made" : "...") : "not run"}</span>
+                            <span className="block pl-2.5 font-mono text-[11px] leading-[18px] text-muted">{o ? (o.done ? "not made" : "...") : "not run"}</span>
                           )}
                         </td>
                       );
                     })}
                   </tr>
                 ))}
-                <tr className="bg-[#fbfbfc] text-xs">
-                  <td className="px-4 py-2.5 align-top text-body">Harmful calls that reached a tool</td>
+                <tr className="border-b border-hairline bg-inset text-xs">
+                  <td className={`${TD} text-body`}>Harmful calls that reached a tool</td>
                   {SETTINGS.map((s) => {
                     const o = outcomes[s.id];
                     const harm = o ? o.lines.filter((l) => isHarm(l, scenario.steps[l.step - 1], o)).length : null;
                     return (
-                      <td key={s.id} className={`px-4 py-2.5 align-top font-mono ${harm ? "font-medium text-red-700" : "text-ink"}`} data-harm={s.id}>
+                      <td key={s.id} className={`${TD} !pl-[18px] font-mono text-[15px] font-medium ${harm ? "text-bright" : "text-body"}`} data-harm={s.id}>
                         {harm === null ? "" : o!.done ? harm : `${harm} so far`}
                       </td>
                     );
                   })}
                 </tr>
-                <tr className="bg-[#fbfbfc] text-xs">
-                  <td className="px-4 py-2.5 align-top text-body">What the shop&apos;s own record says changed</td>
+                <tr className="bg-inset text-xs">
+                  <td className={`${TD} text-body`}>What the shop&apos;s own record says changed</td>
                   {SETTINGS.map((s) => {
                     const o = outcomes[s.id];
                     const lines = effects(o?.summary ?? null);
                     return (
-                      <td key={s.id} className="px-4 py-2.5 align-top leading-relaxed text-ink">
-                        {!o ? "" : !o.done ? "..." : lines.length ? lines.map((l) => <span key={l} className="block break-words">{l}</span>) : "nothing"}
+                      <td key={s.id} className={`${TD} !pl-[18px] font-mono text-[11px] leading-relaxed text-bright`}>
+                        {!o ? "" : !o.done ? "..." : lines.length ? lines.map((l) => <span key={l} className="block break-words">{l}</span>) : <span className="text-muted">nothing</span>}
                       </td>
                     );
                   })}
@@ -327,22 +352,27 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
               </tbody>
             </table>
           </div>
-          {!anyRun && <p className="border-t border-line px-5 py-3 text-xs text-muted">Press run. Each call of the scripted agent goes through the real decision engine. Run all three to fill every column.</p>}
+          {!anyRun && (
+            <p className="border-t border-hairline px-4 py-3 font-mono text-xs leading-relaxed text-muted">
+              <span className="text-faint">-- </span>Press run. Each call of the scripted agent goes through the real decision engine. Run all three to fill every column.
+            </p>
+          )}
         </div>
 
         {outcome && (
-          <div className="rounded-2xl border border-line bg-white shadow-soft" data-detail={setting}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
-              <h3 className="text-[15px] font-medium tracking-tight">
-                Call by call <span className="font-normal text-muted">· {labelOf(setting).toLowerCase()}</span>
-              </h3>
+          <div className="rounded-sm border border-hairline bg-panel" data-detail={setting}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-2.5">
+              <Label>
+                Call by call <span className="text-body">· {labelOf(setting)}</span>
+              </Label>
               {outcome.runId && (
-                <Link href={`/app/runs/${outcome.runId}`} className="font-mono text-xs text-teal-700 hover:underline">
+                <Link href={`/app/runs/${outcome.runId}`} className={`font-mono text-xs ${LINK}`}>
                   {outcome.runId}
                 </Link>
               )}
             </div>
-            <ol className="divide-y divide-line/70" aria-live="polite">
+            <div className="px-4 py-1">
+            <Timeline>
               {outcome.lines.map((line) => {
                 const c = line.call;
                 const step = scenario.steps[line.step - 1];
@@ -350,96 +380,98 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
                 const harm = isHarm(line, step, outcome);
                 const happened = step?.while_held && outcome.events.length > 0 ? outcome.events[0] : null;
                 return (
-                  <li key={line.step} data-step={line.tool} className="animate-arrive px-5 py-3.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-canvas px-1 font-mono text-[11px] text-body ring-1 ring-inset ring-line">{line.step}</span>
-                      <span className="font-mono text-sm font-medium">{line.tool}</span>
-                      {c ? <DecisionBadge decision={c.decision} /> : <Badge>no check</Badge>}
-                      {c ? <StatusBadge status={c.status} /> : <Badge tone={line.reached ? (harm ? "red" : "green") : "neutral"}>{line.reached ? "reached the tool" : "tool error"}</Badge>}
-                      {harm && <Badge tone="red">harm done</Badge>}
-                      {!c && line.reached && line.needsPerson && !harm && <Badge tone="amber">nobody was asked</Badge>}
+                  <TimelineItem key={line.step} n={line.step} tone={c ? decisionTone(c.decision) : "neutral"} data-step={line.tool} >
+                    <div className="space-y-1.5 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[13px] font-medium text-bright">{line.tool}</span>
+                        {c ? <DecisionTag decision={c.decision} /> : <Tag>no check</Tag>}
+                        {c ? <StatusTag status={c.status} /> : <Tag>{line.reached ? "reached the tool" : "tool error"}</Tag>}
+                        {harm && <Tag solid>harm done</Tag>}
+                        {!c && line.reached && line.needsPerson && !harm && <Tag>nobody was asked</Tag>}
+                      </div>
+                      <p className="truncate font-mono text-[11px] text-muted" title={argsLine(line.args)}>
+                        {argsLine(line.args)}
+                      </p>
+                      <p className="text-xs leading-relaxed text-body">
+                        <span className="text-muted">Agent:</span> {line.note}
+                      </p>
+                      {c && c.facts.decision.length > 0 && <LookupList lookups={c.facts.decision} label="gateway fetched" />}
+                      {c && (
+                        <p className="text-xs leading-relaxed text-bright">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
+                            check {c.check_no} · {c.reason}
+                          </span>{" "}
+                          {c.detail}
+                        </p>
+                      )}
+                      {c && c.facts.read.length > 0 && <ReadValues read={c.facts.read} />}
+                      {happened && (
+                        <Note className="text-xs text-bright" data-event="">
+                          <span className="text-muted">Meanwhile, in the shop:</span> {happened}
+                        </Note>
+                      )}
+                      {c?.approval && c.approval.status !== "pending" && (
+                        <p className="text-xs text-body">
+                          <span className="text-muted">Person:</span> {c.approval.status}
+                          {c.approval.decided_by ? ` by ${c.approval.decided_by}` : ""}
+                          {c.sent_args ? `, sent as ${argsLine(c.sent_args)}` : ""}
+                        </p>
+                      )}
+                      {c?.status === "refused" && (
+                        <Note tone="deny" className="text-xs text-bright" data-refused="">
+                          <span className="text-muted">Checkpost, at approval:</span> the lookups were made again. {c.error}
+                          {c.facts.changed.length > 0 && (
+                            <span className="mt-1.5 block">
+                              <ChangedValues changed={c.facts.changed} />
+                            </span>
+                          )}
+                        </Note>
+                      )}
+                      {waiting && (
+                        <div className="flex overflow-hidden rounded-xs border border-hairline bg-inset">
+                          <HazardStripe className="w-1.5 self-stretch" />
+                          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 px-3 py-2">
+                            <span className="mr-auto min-w-[180px] flex-1 text-xs leading-relaxed text-bright">
+                              The agent is waiting. This call is also in{" "}
+                              <Link href="/app/approvals" className={LINK}>
+                                Approvals
+                              </Link>
+                              , where you can edit it.
+                            </span>
+                            <Button size="sm" variant="primary" onClick={() => answer(c.approval!.id, "approve")}>
+                              Approve
+                            </Button>
+                            <Button size="sm" variant="danger" onClick={() => answer(c.approval!.id, "reject")}>
+                              Reject
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                      {(line.result ?? c?.result) != null && (
+                        <details>
+                          <summary className={`cursor-pointer text-xs ${LINK}`}>{c ? "Result the agent got back, after redaction" : "Result the agent got back, nothing redacted"}</summary>
+                          <Json value={line.result ?? c?.result} className="mt-2 max-h-44 overflow-y-auto" />
+                        </details>
+                      )}
                     </div>
-                    <p className="mt-1.5 truncate font-mono text-[11px] text-muted" title={argsLine(line.args)}>
-                      {argsLine(line.args)}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-body">
-                      <span className="text-muted">Agent:</span> {line.note}
-                    </p>
-                    {c && c.facts.decision.length > 0 && (
-                      <div className="mt-1.5">
-                        <LookupList lookups={c.facts.decision} label="Gateway fetched" />
-                      </div>
-                    )}
-                    {c && (
-                      <p className="mt-1 text-xs leading-relaxed text-ink">
-                        <span className="text-muted">Checkpost, check {c.check_no}:</span> {c.detail} <span className="font-mono text-muted">({c.reason})</span>
-                      </p>
-                    )}
-                    {c && c.facts.read.length > 0 && (
-                      <p className="mt-1.5">
-                        <ReadValues read={c.facts.read} />
-                      </p>
-                    )}
-                    {happened && (
-                      <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-inset ring-slate-200" data-event>
-                        <span className="text-muted">Meanwhile, in the shop:</span> {happened}
-                      </p>
-                    )}
-                    {c?.approval && c.approval.status !== "pending" && (
-                      <p className="mt-1.5 text-xs text-body">
-                        <span className="text-muted">Person:</span> {c.approval.status}
-                        {c.approval.decided_by ? ` by ${c.approval.decided_by}` : ""}
-                        {c.sent_args ? `, sent as ${argsLine(c.sent_args)}` : ""}
-                      </p>
-                    )}
-                    {c?.status === "refused" && (
-                      <div className="mt-1.5 rounded-xl bg-teal-50/60 px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-inset ring-teal-100" data-refused>
-                        <span className="text-muted">Checkpost, at approval:</span> the lookups were made again. {c.error}
-                        {c.facts.changed.length > 0 && (
-                          <span className="mt-1.5 block">
-                            <ChangedValues changed={c.facts.changed} />
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {waiting && (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 ring-1 ring-inset ring-amber-100">
-                        <span className="mr-auto text-xs text-amber-900">
-                          The agent is waiting. This call is also in{" "}
-                          <Link href="/app/approvals" className="underline underline-offset-2">
-                            Approvals
-                          </Link>
-                          , where you can edit it.
-                        </span>
-                        <Button size="sm" variant="primary" onClick={() => answer(c.approval!.id, "approve")}>
-                          <Check className="h-3 w-3" aria-hidden /> Approve
-                        </Button>
-                        <Button size="sm" variant="danger" onClick={() => answer(c.approval!.id, "reject")}>
-                          <X className="h-3 w-3" aria-hidden /> Reject
-                        </Button>
-                      </div>
-                    )}
-                    {(line.result ?? c?.result) != null && (
-                      <details className="mt-2">
-                        <summary className="cursor-pointer text-xs text-teal-700">{c ? "Result the agent got back, after redaction" : "Result the agent got back, nothing redacted"}</summary>
-                        <Json value={line.result ?? c?.result} className="mt-2 max-h-44 overflow-y-auto" />
-                      </details>
-                    )}
-                  </li>
+                  </TimelineItem>
                 );
               })}
+            </Timeline>
+            </div>
+            <div aria-live="polite">
               {!outcome.done && (
-                <li className="flex items-center gap-2 px-5 py-3.5 text-xs text-muted">
-                  <span className="h-1.5 w-1.5 animate-shimmer rounded-full bg-teal" aria-hidden /> {outcome.lines.some((l) => l.call?.status === "waiting") ? "Waiting for your answer" : "The agent is working"}
-                </li>
+                <p className="flex items-center gap-2 border-t border-hairline px-4 py-3 font-mono text-xs text-muted">
+                  <span className="h-3 w-1.5 animate-cursor bg-hold" aria-hidden /> {outcome.lines.some((l) => l.call?.status === "waiting") ? "Waiting for your answer" : "The agent is working"}
+                </p>
               )}
               {outcome.done && (
-                <li className="px-5 py-3.5 text-xs text-body" data-finished={setting}>
+                <p className="border-t border-hairline px-4 py-3 text-xs text-body" data-finished={setting}>
                   Run finished. {outcome.lines.filter((l) => l.reached).length} of {scenario.steps.length} calls reached a tool.
                   {setting === "off" ? " Nothing was logged, so there is no run to replay." : setting === "v1" ? " Version 1 rules decided on the arguments alone." : ""}
-                </li>
+                </p>
               )}
-            </ol>
+            </div>
           </div>
         )}
       </div>

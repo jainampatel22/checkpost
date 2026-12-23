@@ -1,5 +1,5 @@
 import EvalsView from "@/components/EvalsView";
-import { PageHeader } from "@/components/app/Shell";
+import { PageHeader } from "@/components/app/PageHeader";
 import { readEvals } from "@/lib/evals";
 
 export const dynamic = "force-dynamic";
