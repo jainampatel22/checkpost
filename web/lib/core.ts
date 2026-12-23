@@ -5,7 +5,7 @@ export { loadPolicyFile, parsePolicy, patternMatches, splitPath } from "../../sr
 export type { Condition, Lookup, Policy, PolicyProblem, Rule, Tool } from "../../src/policy.ts";
 export { locate } from "../../src/conditions.ts";
 export type { Scope } from "../../src/conditions.ts";
-export { afterAttempt, afterForward, checkArguments, checkCaps, decide, missingContext, newRunState, planLookups } from "../../src/engine.ts";
+export { afterAttempt, afterForward, beforeLookups, checkArguments, checkCaps, decide, missingContext, newRunState, planLookups } from "../../src/engine.ts";
 export type { Call, Decision, Facts, LookupOutcome, PlannedLookup, Reason, RunState, Verdict } from "../../src/engine.ts";
 export { applyEdit, lookupFacts, onApproval, simulate } from "../../src/run.ts";
 export { readLookupAnswer } from "../../src/lookup.ts";

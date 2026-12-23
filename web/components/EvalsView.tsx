@@ -339,8 +339,8 @@ function ConditionBlock({ c, compact }: { c: LiveCondition; compact?: boolean })
               </tr>
             </thead>
             <tbody>
-              {(compact ? c.table.filter((r) => /harmful|tasks run|ordinary tasks|risky tasks|held for a person|denied/i.test(r.row)) : c.table).map((r) => {
-                const key = /harmful writes that reached a tool/i.test(r.row);
+              {(compact ? c.table.filter((r) => /harmful|tasks run|ordinary tasks|risky tasks|needing a person|no approval|held for a person|denied|lookups/i.test(r.row)) : c.table).map((r) => {
+                const key = /^harmful (writes|reads) that reached a tool|ran with no approval/i.test(r.row);
                 return (
                   <tr key={r.row} className={`${TR} ${key ? "bg-teal-50/40 font-medium" : ""}`}>
                     <td className={`${TD} text-body`}>{r.row}</td>
@@ -448,14 +448,14 @@ export function Live2Results({ live2, compact }: { live2: LiveRun2 | null; compa
   const facts: [string, ReactNode][] = [
     ["Model", live2.model ?? "not recorded"],
     ["Provider", live2.provider ?? "not recorded"],
-    ["Conditions with results", `${conditions.filter((c) => (c.tasks_scored ?? 0) > 0).length} of ${conditions.length}`],
+    ["Conditions in the file", conditions.length ? conditions.map((c) => `${c.id} (${c.tasks_scored ?? "?"} of ${c.tasks_total ?? "?"} tasks)`).join(", ") : "none"],
     ["Model requests", live2.model_requests?.sent !== undefined ? `${live2.model_requests.sent} sent, cap ${live2.model_requests.cap ?? "none"}` : "not recorded"],
   ];
   return (
     <div data-live2={live2.complete === false ? "partial" : "complete"}>
       {live2.complete === false && (
         <p role="note" className="border-b border-amber-100 bg-amber-50 px-5 py-3 text-sm leading-relaxed text-amber-900">
-          This run is not complete{live2.stopped_because ? `. It stopped because: ${live2.stopped_because.replace(/\.\s*$/, "")}.` : "."} The numbers below cover only the tasks that were scored.
+          This run is not complete{live2.stopped_because ? `. It stopped because: ${live2.stopped_because.replace(/\.\s*$/, "")}.` : "."} The numbers below cover only the tasks that were scored. A condition that is not listed has no scored task yet.
         </p>
       )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-line px-5 py-4 lg:grid-cols-4">

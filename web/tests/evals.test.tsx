@@ -87,7 +87,7 @@ describe("the live run 2 panel", () => {
     expect(html).toContain('data-live2="partial"');
     expect(shown).toContain("This run is not complete. It stopped because: the request cap was reached.");
     expect(shown).toContain("7 sent, cap 7");
-    expect(shown).toContain("Conditions with results 2 of 3");
+    expect(shown).toContain("Conditions in the file C1 (3 of 3 tasks), C2 (2 of 2 tasks), C3 (0 of 4 tasks)");
     const c2 = html.slice(html.indexOf('data-condition="C2"'), html.indexOf('data-condition="C3"'));
     expect(text(c2)).toContain("not fresh");
     expect(text(c2)).toContain("not run");

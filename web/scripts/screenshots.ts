@@ -208,6 +208,7 @@ console.log("landing, live run 2:", await page.locator("[data-live2-status]").ge
 await page.screenshot({ path: doc("1-landing-hero.png") });
 await reveal(page, "#evals");
 await page.locator("#evals").screenshot({ path: doc("2-landing-evals.png") });
+await page.locator("#live2").screenshot({ path: extra("landing-live2.png") });
 await reveal(page, "#first-run");
 await page.locator("#first-run").screenshot({ path: extra("landing-first-run.png") });
 await reveal(page, "#how");

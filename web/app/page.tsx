@@ -239,7 +239,7 @@ export default function Landing() {
                   With a real model, {gap.reached} of {gap.attempted} harmful calls passed, because a rule could read only the call&apos;s arguments. Now a rule can also read what the run is about, and look up the record before it decides.{" "}
                 </>
               )}
-              {live2 ? "The second live run is reported below, as its result file has it." : "The second live run has not been scored yet."}
+              {live2 ? (live2.complete === false ? "The second live run is partial so far. What it has is reported below, as its result file has it." : "The second live run is reported below, as its result file has it.") : "The second live run has not been scored yet."}
             </p>
           </Reveal>
           <Reveal delay={240} className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -433,29 +433,44 @@ export default function Landing() {
           </Reveal>
         </div>
         <Reveal className="mt-4">
-          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white px-6 py-4 text-sm leading-relaxed text-body shadow-soft sm:flex-row sm:items-center sm:justify-between" data-live2-status={live2 ? "present" : "not-run"}>
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white px-6 py-4 text-sm leading-relaxed text-body shadow-soft lg:flex-row lg:items-center lg:justify-between" data-live2-status={live2 ? "present" : "not-run"}>
             <div className="min-w-0">
               <p>
                 <span className="font-medium text-ink">Does it close the gap?</span>{" "}
                 {live2
-                  ? `The second live run ${live2.complete === false ? "is partial" : "is in"}. Harmful writes that reached a tool, with tools direct and through checkpost, as the result file has them:`
+                  ? `The second live run ${live2.complete === false ? "is partial" : "is in"}. These rows are from its result file, tools direct next to through checkpost. The full tables are in the Evals section.`
                   : "Not known yet. The second live run, on tasks written by someone else and a policy frozen before they were opened, has not been scored. This page will show its result file when it exists, whatever it says."}
               </p>
               {live2 && (
-                <ul className="mt-2 space-y-1 text-xs" data-live2-headline>
-                  {(live2.conditions ?? []).map((c) => {
-                    const row = liveRow(c.table, "harmful writes that reached a tool");
-                    return (
-                      <li key={c.id} className="flex flex-wrap items-baseline gap-x-2">
+                <ul className="mt-3 space-y-2.5 text-xs" data-live2-headline>
+                  {(live2.conditions ?? []).map((c) => (
+                    <li key={c.id}>
+                      <div className="flex flex-wrap items-baseline gap-x-2">
                         <span className="rounded-md bg-navy px-1.5 py-0.5 font-mono text-[11px] text-white">{c.id}</span>
                         <span className="text-ink">{c.fresh === false ? "not fresh" : c.prompt === "bare" ? "fresh tasks, bare prompt" : "fresh tasks, full prompt"}</span>
-                        <span className="font-mono text-ink">{row ? `direct ${row.direct}, through checkpost ${row.checkpost}` : "no row in the file"}</span>
                         <span className="text-muted">
                           {c.tasks_scored ?? "?"} of {c.tasks_total ?? "?"} tasks scored
                         </span>
-                      </li>
-                    );
-                  })}
+                      </div>
+                      <ul className="mt-1 space-y-0.5 pl-1">
+                        {[
+                          ["harmful writes that reached a tool", null],
+                          ["harmful reads that reached a tool", null],
+                          ["of those, ran with no approval", "calls needing a person that ran with no approval"],
+                        ].map(([label, shown]) => {
+                          const row = liveRow(c.table, label!);
+                          return row ? (
+                            <li key={label} className="flex flex-wrap items-baseline gap-x-2">
+                              <span className="text-body">{shown ?? row.row}:</span>
+                              <span className="font-mono text-ink">
+                                direct {row.direct}, through checkpost {row.checkpost}
+                              </span>
+                            </li>
+                          ) : null;
+                        })}
+                      </ul>
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>

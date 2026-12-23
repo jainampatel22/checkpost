@@ -225,6 +225,7 @@ export default function ExplainBox({ agents, tools, canFetch }: { agents: Policy
                   </p>
                 )}
                 <LookupList lookups={out.lookups} label="Lookup" />
+                {out.verdict.check < 8 && out.lookups.length === 0 && lookups.length > 0 && <p className="text-xs text-body">No lookup was made. Checks 1 to 7 come first, and one of them already denied the call.</p>}
                 {out.rule && (
                   <p className="text-xs leading-relaxed text-body">
                     <span className="text-muted">The rule that decided:</span> {out.rule}

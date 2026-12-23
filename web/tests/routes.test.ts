@@ -286,6 +286,9 @@ describe("POST /api/explain", () => {
     const noContext = await ask({ ...address, lookups: { order: { customer_id: "C-203", status: "placed" } } });
     expect(noContext.verdict).toMatchObject({ decision: "deny", reason: "no_context", check: 7 });
     expect(noContext.missing_context).toEqual(["customer_id"]);
+    // like the gateway: a call that check 7 already denies has no lookup made for it
+    expect(noContext.lookups).toEqual([]);
+    expect((await ask({ ...address, fetch: true })).lookups).toEqual([]);
     const noLookup = await ask({ ...address, context: { customer_id: "C-201" } });
     expect(noLookup.verdict).toMatchObject({ decision: "deny", reason: "lookup_failed", check: 8 });
     expect(noLookup.lookups).toMatchObject([{ name: "order", ok: false, why: "no answer was given for it" }]);

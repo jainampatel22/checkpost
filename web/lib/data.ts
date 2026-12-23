@@ -1,6 +1,6 @@
 // Read-only views of the store for the dashboard pages. Counting and joining only: no decisions are made here.
 import { CHECKS } from "./checks";
-import { dayOf, decide, locate, makePeepalCartV2, missingContext, newRunState, patternMatches, toolHash, type ApprovalRow, type AuditEntry, type CallRow, type ChainReport, type LookupRecord, type Policy, type RunRow, type Scope, type Verdict } from "./core";
+import { beforeLookups, dayOf, decide, locate, makePeepalCartV2, missingContext, newRunState, patternMatches, toolHash, type ApprovalRow, type AuditEntry, type CallRow, type ChainReport, type LookupRecord, type Policy, type RunRow, type Scope, type Verdict } from "./core";
 import { fetchFacts, givenFacts, valuesRead, type FactRead, type FetchedFact } from "./facts";
 import { changedTools, liveDefinitions, lockFile, type Runtime } from "./runtime";
 import { conditionWords, lookupWords, readsFacts, ruleText, whenWords } from "./words";
@@ -383,8 +383,10 @@ export function explain(rt: Runtime, input: ExplainInput): Explanation {
   const usage = input.today ? rt.store.dayUsage(dayOf(new Date(), policy.timezone)) : {};
   const known = Object.hasOwn(policy.tools, input.tool);
   const cart = input.fetch && rt.fixture ? makePeepalCartV2(rt.fixture) : null;
-  const { facts, fetched } = !known ? { facts: { context }, fetched: [] } : cart ? fetchFacts(policy, call, context, (c) => cart.peek(c)) : givenFacts(policy, call, context, input.lookups ?? {});
-  const verdict = decide(policy, input.agent, newRunState(usage), call, input.changed ?? false, facts);
+  // like the gateway: when one of checks 1 to 7 already denies the call, no lookup is made
+  const early = beforeLookups(policy, input.agent, newRunState(usage), call, input.changed ?? false, context);
+  const { facts, fetched } = early || !known ? { facts: { context }, fetched: [] } : cart ? fetchFacts(policy, call, context, (c) => cart.peek(c)) : givenFacts(policy, call, context, input.lookups ?? {});
+  const verdict = early ?? decide(policy, input.agent, newRunState(usage), call, input.changed ?? false, facts);
   const checks = CHECKS.map((c) => ({ ...c, state: c.n < verdict.check ? ("passed" as const) : c.n === verdict.check ? ("fired" as const) : ("not reached" as const) }));
   const rule = verdict.rule ? policy.tools[input.tool]?.rules[verdict.rule.index] : undefined;
   const scope: Scope = { version: policy.version, context, lookup: Object.fromEntries(fetched.filter((l) => l.ok).map((l) => [l.name, l.result])) };
