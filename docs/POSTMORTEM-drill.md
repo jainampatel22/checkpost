@@ -150,8 +150,8 @@ loaded", "the policy changes while a call waits for a person", "the policy check
 ## What I did not fix
 
 - **A locked store freezes the gateway for five seconds.** The store is synchronous and SQLite waits out its busy
-  timeout (5 s) before giving up. The drill measured 5,429 ms for that one call on the first run and 5,436 ms
-  on the run after the fixes. During that time the gateway process does nothing else: other calls and progress notifications wait.
+  timeout (5 s) before giving up. The drill measured 5,429 ms for that one call on the first run
+  (`drills/results-first-run.json`) and 5,207 ms in the current `drills/results.json`. During that time the gateway process does nothing else: other calls and progress notifications wait.
   It is safe, and it is slow. A shorter timeout fails faster but gives a busy dashboard less room. I left it at
   5 s and wrote it down.
 - **A killed tool server is not restarted.** The gateway refuses everything until the agent's MCP client

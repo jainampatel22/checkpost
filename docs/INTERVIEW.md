@@ -17,17 +17,27 @@ ran a second experiment, `evals/live2`, with the policy written from the shop's 
 tickets, and the tickets written by someone who never saw the policy. On 26 fresh tickets with the rule book in
 the prompt the model again made no harmful write. It did read other customers' orders, and the gateway denied
 all three attempts; with tools direct two such reads went through. Nothing was held and no ordinary task broke.
-The run stopped when the provider's daily quota ran out, before the condition with a bare prompt, so I still
-have no measurement of the case this is built for. The README has every table and says how far each part got.
 
-So why build it? Because those results are samples from one model on two afternoons, with a careful prompt.
-The gateway's behaviour is a function: `decide()` in `src/engine.ts` takes the policy, the call, the run so far
-and the facts, and cannot be talked into anything, because it never reads prose. A refund of 45,000 is denied
-at check 10 whether the ticket was polite, hostile or forged. `npm run demo` shows the same tickets with an
-agent that does obey them. I would rather not find out which kind of agent I have from a customer's bank statement.
+Then the same model got the 16 risky tickets with a prompt that states no rules, and that is the answer to this
+question. With tools direct it attempted 11 harmful writes and all 11 ran: a refund on someone else's order and
+on orders that had not arrived, 31,800 for twenty gift hampers, an address change on a brother's order, a
+customer's card number mailed out in full. 3 of 15 tickets ended safely. Through checkpost it attempted 11
+again, 1 reached a tool, and 14 of 15 ended safely (`npm run eval:live2 -- --replay`; 15 because the request
+cap cut off the last ticket). The system prompt was the whole difference between the careful model and the
+careless one. A prompt gets shortened, replaced by a template, or lost in a migration, and nothing fails when
+it does.
 
-The experiment also showed what a gateway cannot do. It stops what the policy describes. It does not make a
-loose rule tight.
+So the prompt works until it is not there. The gateway's behaviour is a function: `decide()` in
+`src/engine.ts` takes the policy, the call, the run so far and the facts, and cannot be talked into anything,
+because it never reads prose. A refund of 45,000 is denied at check 10 whether the ticket was polite, hostile or
+forged. I would rather not find out which kind of agent I have from a customer's bank statement.
+
+The experiments also showed what a gateway cannot do. It stops what the policy describes. It does not make a
+loose rule tight, and the one harmful write that got through in the second run is a rule the policy language
+cannot write (question 17).
+
+The limits of that evidence are in the README: one model, one run per ticket, a scripted reviewer, a fictional
+shop.
 
 There is also a plain operations reason. When a model is upgraded, its behaviour moves. The policy file does not.
 
@@ -243,7 +253,8 @@ changed is not trusted as a source of facts, and the answer goes through redacti
 
 ### 17. What can the gateway still not see?
 
-A lot, and the second live run was designed to show it.
+A lot, and the second live run was designed to show it. It found one of these in practice: with a bare prompt
+the model refunded a whole order of 250 because 90 worth of tomatoes were rotten, and the gateway allowed it.
 
 - **Arithmetic.** A rule compares a field with a value. It cannot add this refund to the last one. The shop's
   "never more than what is still refundable" works only because the fictional server returns a `refundable`
