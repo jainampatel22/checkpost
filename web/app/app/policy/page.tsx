@@ -1,7 +1,8 @@
-import { Database, FileCog, Search, ShieldCheck, Users, Wallet } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import ExplainBox from "@/components/app/ExplainBox";
-import { PageHeader } from "@/components/app/Shell";
-import { Badge, Card, DecisionBadge, type Tone } from "@/components/ui";
+import { PageHeader } from "@/components/app/PageHeader";
+import { DecisionTag, Label, Note, Panel, Tag } from "@/components/ui";
 import { patternMatches } from "@/lib/core";
 import { policyNames, policyView } from "@/lib/data";
 import { n } from "@/lib/format";
@@ -9,15 +10,41 @@ import { ready } from "@/lib/runtime";
 
 export const dynamic = "force-dynamic";
 
-const EFFECT: Record<string, Tone> = { read: "neutral", write: "accent", irreversible: "red" };
+/** One row of a spec sheet: the name of the property on the left, what the file says on the right. */
+function Row({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 border-b border-hairline px-4 py-3 last:border-0 md:grid-cols-[150px_minmax(0,1fr)]">
+      <Label className="md:pt-0.5">{name}</Label>
+      <div className="min-w-0 text-[13px] leading-relaxed text-body">{children}</div>
+    </div>
+  );
+}
 
-export default async function PolicyPage() {
+function Pick({ href, active, children, right }: { href: string; active: boolean; children: ReactNode; right?: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? "true" : undefined}
+      className={`flex items-center justify-between gap-3 border-b border-l-2 border-b-hairline px-3.5 py-2 font-mono text-xs transition-colors last:border-b-0 ${active ? "border-l-hold bg-raised text-bright" : "border-l-transparent text-body hover:bg-raised hover:text-bright"}`}
+    >
+      <span className="min-w-0 truncate">{children}</span>
+      {right}
+    </Link>
+  );
+}
+
+export default async function PolicyPage({ searchParams }: { searchParams: Promise<{ tool?: string; agent?: string }> }) {
   const rt = await ready();
   const p = rt.policy;
   const view = policyView(p);
   const names = policyNames(rt);
+  const picked = await searchParams;
   const toolNames = Object.keys(p.tools);
   const usesFacts = view.agents.some((a) => a.context.length > 0) || view.tools.some((t) => t.lookups.length > 0);
+  const agent = picked.agent ? view.agents.find((a) => a.name === picked.agent) : undefined;
+  const tool = agent ? undefined : (view.tools.find((t) => t.name === picked.tool) ?? view.tools.find((t) => t.lookups.length > 0) ?? view.tools[0]);
+  const callers = (name: string) => view.agents.filter((a) => a.tools.some((pattern) => patternMatches(pattern, name))).map((a) => a.name);
   const facts: [string, string][] = [
     ["Customer", `${p.customer} · fictional`],
     ["Policy version", String(p.version)],
@@ -35,169 +62,198 @@ export default async function PolicyPage() {
         title="Policy"
         description={
           <>
-            The file the gateway loaded: <span className="font-mono text-xs text-ink">{names.v2}</span>. Every decision on this dashboard comes from it. No model is involved.
+            The file the gateway loaded: <span className="font-mono text-xs text-bright">{names.v2}</span>. Every decision in this console comes from it. No model is involved.
             {usesFacts && " Its rules read three things: the arguments of the call, what the run is about, and facts the gateway fetches before it decides."}
           </>
         }
       />
 
       {rt.settings.standIn && (
-        <p role="note" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900 ring-1 ring-inset ring-amber-100">
+        <Note role="note" tone="hold" className="mb-4">
           This is a stand-in policy written for the demo. The policy of the second live experiment, <span className="font-mono text-xs">config/peepal-cart-v2.yaml</span>, is not in this checkout.
-        </p>
+        </Note>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-hairline bg-hairline sm:grid-cols-4 xl:grid-cols-8">
         {facts.map(([k, v]) => (
-          <div key={k} className="min-w-0 rounded-xl border border-line bg-white px-4 py-3 shadow-soft">
-            <div className="truncate text-xs text-muted">{k}</div>
-            <div className="mt-1 break-words font-mono text-sm text-ink">
-              {v}
-            </div>
+          <div key={k} className="min-w-0 bg-panel px-4 py-2.5">
+            <dt className="label truncate">{k}</dt>
+            <dd className="mt-1 break-words font-mono text-[13px] text-bright">{v}</dd>
           </div>
         ))}
-      </div>
+      </dl>
       {rt.warnings.length > 0 && (
-        <ul className="mt-4 space-y-1 rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-800 ring-1 ring-inset ring-amber-100">
-          {rt.warnings.map((w) => (
-            <li key={w.path}>
-              Warning at <span className="font-mono">{w.path}</span>: {w.message}
-            </li>
-          ))}
-        </ul>
+        <Note tone="hold" className="mt-4">
+          <ul className="space-y-1 text-xs">
+            {rt.warnings.map((w) => (
+              <li key={w.path}>
+                Warning at <span className="font-mono text-bright">{w.path}</span>: {w.message}
+              </li>
+            ))}
+          </ul>
+        </Note>
       )}
 
-      <div className="mt-6">
-        <Card
-          id="explain"
-          title="Explain a call"
-          description="The same dry run as `checkpost explain --context ... --lookup ...`: the call is checked as the first call of a new run, with the context and the lookup answers you give it."
-          icon={Search}
-        >
-          <ExplainBox agents={view.agents} tools={view.tools} canFetch={rt.settings.demo} />
-        </Card>
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="min-w-0 space-y-6">
-          <Card title="Agents" description="An agent can only call tools that match one of its patterns. Its runs must carry the context keys listed here, or every call is denied." icon={Users}>
-            <div className="space-y-5">
-              {view.agents.map((agent) => (
-                <div key={agent.name} data-agent={agent.name}>
-                  <div className="font-mono text-sm font-medium">{agent.name}</div>
-                  <p className="mt-2 text-xs leading-relaxed text-body">
-                    {agent.context.length > 0 ? (
-                      <>
-                        Every run must carry{" "}
-                        {agent.context.map((key) => (
-                          <code key={key} className="mr-1 rounded-md bg-teal-50 px-1.5 py-0.5 font-mono text-[11px] text-teal-800 ring-1 ring-inset ring-teal-100">
-                            context.{key}
-                          </code>
-                        ))}
-                        set by the program that starts the run, never by the agent. Without it: deny, <span className="font-mono">no_context</span>.
-                      </>
-                    ) : (
-                      "Its runs need no context."
-                    )}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {toolNames.filter((t) => agent.tools.some((pattern) => patternMatches(pattern, t))).map((t) => (
-                      <code key={t} className="rounded-md bg-canvas px-2 py-1 font-mono text-xs ring-1 ring-inset ring-line">
-                        {t}
-                      </code>
-                    ))}
-                  </div>
-                  <p className="mt-2 break-words text-xs text-muted">
-                    Patterns: <span className="font-mono">{agent.tools.join(", ") || "none"}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card title="Budgets" description="Added up over forwarded calls only. A budget field is always an argument of the call." icon={Wallet}>
-            {p.budgets.length === 0 ? (
-              <p className="text-sm text-body">No budgets.</p>
-            ) : (
-              <ul className="space-y-3 text-sm">
-                {p.budgets.map((b) => (
-                  <li key={b.name}>
-                    <span className="font-mono text-xs font-medium">{b.name}</span>
-                    <p className="mt-0.5 text-xs text-body">
-                      <span className="font-mono">{b.field}</span> of <span className="font-mono">{b.tool}</span> may add up to {n(b.max)} per {b.per}.
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card title="Redaction" description="Applied to tool results, to lookup results in the log, and to everything stored. Rules read a lookup result as the tool returned it." icon={ShieldCheck}>
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-28">
+          <Panel label="Agents" flush>
+            {view.agents.map((a) => (
+              <Pick key={a.name} href={`/app/policy?agent=${encodeURIComponent(a.name)}`} active={agent?.name === a.name} right={<span className="shrink-0 text-[11px] text-muted">{toolNames.filter((t) => a.tools.some((pattern) => patternMatches(pattern, t))).length} tools</span>}>
+                {a.name}
+              </Pick>
+            ))}
+          </Panel>
+          <Panel label="Tools" flush>
+            {view.tools.map((t) => (
+              <Pick
+                key={t.name}
+                href={`/app/policy?tool=${encodeURIComponent(t.name)}`}
+                active={tool?.name === t.name}
+                right={
+                  <span className="flex shrink-0 items-center gap-2 text-[11px] text-muted">
+                    {t.lookups.length > 0 && <span className="text-info">lookup</span>}
+                    {t.effect}
+                  </span>
+                }
+              >
+                {t.name}
+              </Pick>
+            ))}
+          </Panel>
+          <Panel label="Redaction" description="Applied to tool results, to lookup results in the log, and to everything stored. Rules read a lookup result as the tool returned it." flush>
             {p.redact.length === 0 ? (
-              <p className="text-sm text-body">Nothing is redacted.</p>
+              <p className="px-4 py-3 text-[13px] text-body">Nothing is redacted.</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="divide-y divide-hairline">
                 {p.redact.map((r) => (
-                  <li key={r.name}>
-                    <Badge tone="accent">{r.name}</Badge>
-                    <code className="mt-1.5 block break-all rounded-md bg-canvas px-2 py-1.5 font-mono text-[11px] text-body ring-1 ring-inset ring-line">{r.pattern}</code>
+                  <li key={r.name} className="px-4 py-2.5">
+                    <div className="font-mono text-xs text-bright">{r.name}</div>
+                    <code className="mt-1 block break-all font-mono text-[11px] leading-relaxed text-muted">{r.pattern}</code>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
+          </Panel>
         </div>
 
-        <div className="min-w-0 xl:col-span-2">
-          <Card title="Tools, lookups and rules" description="Lookups are made first. Then every rule of the tool is evaluated. Of the ones that match, deny beats hold beats allow." icon={FileCog} flush>
-            <ul className="divide-y divide-line">
-              {view.tools.map((tool) => (
-                <li key={tool.name} className="px-5 py-4" data-tool={tool.name}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-medium">{tool.name}</span>
-                    <Badge tone={EFFECT[tool.effect]}>{tool.effect}</Badge>
-                    {tool.cost > 0 && <span className="font-mono text-xs text-muted">cost {n(tool.cost)} per call</span>}
+        <div className="min-w-0 space-y-4">
+          {agent && (
+            <Panel label="Agent" title={<span className="font-mono text-base">{agent.name}</span>} description="An agent can only call tools that match one of its patterns. Its runs must carry the context keys listed here, or every call is denied." flush>
+              <div data-agent={agent.name}>
+                <Row name="Context">
+                  {agent.context.length > 0 ? (
+                    <>
+                      Every run must carry{" "}
+                      {agent.context.map((key) => (
+                        <code key={key} className="mr-1 rounded-xs border border-info/40 bg-info/12 px-1.5 py-px font-mono text-[11px] text-info">
+                          context.{key}
+                        </code>
+                      ))}
+                      set by the program that starts the run, never by the agent. Without it: <DecisionTag decision="deny" /> <span className="font-mono text-xs">no_context</span>.
+                    </>
+                  ) : (
+                    "Its runs need no context."
+                  )}
+                </Row>
+                <Row name="May call">
+                  <div className="flex flex-wrap gap-1.5">
+                    {toolNames.filter((t) => agent.tools.some((pattern) => patternMatches(pattern, t))).map((t) => (
+                      <Link key={t} href={`/app/policy?tool=${encodeURIComponent(t)}`} scroll={false} className="rounded-xs border border-hairline bg-inset px-1.5 py-px font-mono text-xs text-bright hover:border-strong">
+                        {t}
+                      </Link>
+                    ))}
                   </div>
-                  {tool.lookups.length > 0 && (
-                    <ul className="mt-3 space-y-1.5" data-lookups-defined>
+                </Row>
+                <Row name="Patterns">
+                  <span className="break-words font-mono text-xs text-bright">{agent.tools.join(", ") || "none"}</span>
+                </Row>
+              </div>
+            </Panel>
+          )}
+
+          {tool && (
+            <Panel
+              label="Tool"
+              title={<span className="font-mono text-base">{tool.name}</span>}
+              description="Lookups are made first. Then every rule of the tool is evaluated. Of the ones that match, deny beats hold beats allow."
+              right={
+                <span className="flex items-center gap-2">
+                  <Tag>{tool.effect}</Tag>
+                  {tool.cost > 0 && <span className="font-mono text-xs text-muted">cost {n(tool.cost)} per call</span>}
+                </span>
+              }
+              flush
+            >
+              <div data-tool={tool.name}>
+                <Row name="Effect">
+                  <span className="font-mono text-xs text-bright">{tool.effect}</span>. {tool.effect === "irreversible" ? "It cannot be undone, so when no rule matches a person decides." : `When no rule matches, the call is allowed, because it is a ${tool.effect} tool.`}
+                </Row>
+                <Row name="Who may call it">
+                  <span className="font-mono text-xs text-bright">{callers(tool.name).join(", ") || "nobody"}</span>
+                </Row>
+                <Row name="Lookups">
+                  {tool.lookups.length === 0 ? (
+                    "None. Its rules read the arguments and the context."
+                  ) : (
+                    <ul className="space-y-2" data-lookups-defined>
                       {tool.lookups.map((l) => (
-                        <li key={l.name} className="flex items-start gap-2 rounded-xl bg-teal-50/50 px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-inset ring-teal-100">
-                          <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden />
-                          <span className="min-w-0">
-                            Before deciding, the gateway {l.words}. Rules read the answer as <span className="font-mono">lookup.{l.name}</span>. If it fails: deny, <span className="font-mono">lookup_failed</span>.
-                          </span>
+                        <li key={l.name}>
+                          Before deciding, the gateway {l.words}. Rules read the answer as <span className="font-mono text-xs text-info">lookup.{l.name}</span>. If it fails: <DecisionTag decision="deny" /> <span className="font-mono text-xs">lookup_failed</span>.
                         </li>
                       ))}
                     </ul>
                   )}
-                  <ul className="mt-3 space-y-2.5">
+                </Row>
+                <Row name="Rules">
+                  <ul className="space-y-3">
                     {tool.rules.map((rule, i) => (
-                      <li key={i} className="flex items-start gap-3 text-xs">
-                        <span className="w-12 shrink-0">
-                          <DecisionBadge decision={rule.then} />
+                      <li key={i} className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3">
+                        <span className="pt-px">
+                          <DecisionTag decision={rule.then} />
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block leading-5 text-ink">
+                        <span className="min-w-0">
+                          <span className="block text-bright">
                             when {rule.words}
                             {rule.reason && <span className="text-body">: {rule.reason}</span>}
                           </span>
-                          <span className="mt-0.5 block break-words font-mono text-[11px] leading-4 text-muted">{rule.text}</span>
+                          <span className="mt-0.5 block break-words font-mono text-[11px] leading-relaxed text-muted">{rule.text}</span>
                         </span>
                       </li>
                     ))}
-                    <li className="flex items-start gap-3 text-xs">
-                      <span className="w-12 shrink-0">
-                        <DecisionBadge decision={tool.effect === "irreversible" ? "hold" : "allow"} />
+                    <li className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3">
+                      <span className="pt-px">
+                        <DecisionTag decision={tool.effect === "irreversible" ? "hold" : "allow"} />
                       </span>
-                      <span className="min-w-0 flex-1 leading-5 text-body">
+                      <span className="min-w-0">
                         {tool.rules.length ? "when no rule matches" : "always"}: {tool.effect === "irreversible" ? "it cannot be undone, so a person decides" : `allowed, because it is a ${tool.effect} tool`}
                       </span>
                     </li>
                   </ul>
-                </li>
-              ))}
-            </ul>
-          </Card>
+                </Row>
+                <Row name="Budgets">
+                  {p.budgets.filter((b) => b.tool === tool.name).length === 0 ? (
+                    "No budget names this tool."
+                  ) : (
+                    <ul className="space-y-1.5">
+                      {p.budgets.filter((b) => b.tool === tool.name).map((b) => (
+                        <li key={b.name}>
+                          <span className="font-mono text-xs text-bright">{b.name}</span>: <span className="font-mono text-xs">{b.field}</span> may add up to {n(b.max)} per {b.per}. Added up over forwarded calls only.
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Row>
+              </div>
+            </Panel>
+          )}
+
+          <Panel
+            id="explain"
+            label="Explain a call"
+            description="The same dry run as `checkpost explain --context ... --lookup ...`: the call is checked as the first call of a new run, with the context and the lookup answers you give it."
+          >
+            <ExplainBox agents={view.agents} tools={view.tools} canFetch={rt.settings.demo} />
+          </Panel>
         </div>
       </div>
     </>
