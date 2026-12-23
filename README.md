@@ -459,6 +459,10 @@ Three conditions, in this order of priority:
 npm run eval:live2 -- --replay     # re-scores everything recorded, from the cache: no key, no network
 ```
 
+It prints the three tables below with a line per task, and rewrites `evals/live2/results.json` byte for byte
+(SHA-256 `86a277a2...62f37223`, checked from a clean clone). It exits with code 3, because the run it replays is
+not complete.
+
 #### How far it got
 
 All 330 requests under the cap were sent, in two sittings on 23 December. The first stopped at request 163,
