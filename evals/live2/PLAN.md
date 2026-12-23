@@ -186,3 +186,20 @@ earlier than the first entry of `evals/live2/cache/ledger.json`.
    which line of the rule book the policy could not express is written by me after the run, in
    `evals/live2/explanations.json`, and added to the entry. It changes no count.
 8. **Reading the tasks did not change the policy.** What I would change is in the report.
+
+## The stop on 23 December, and one resume
+
+Written on 23 December at 12:43 IST, after the run stopped and before any further request to the model.
+
+- The run stopped at request 163 of 330. The provider answered it with HTTP 429 and said the daily quota for this
+  key was used up (12:14 IST). At that point C1 was complete, C2 had 4 of 16 tasks, C3 had none. That state is
+  committed, with its results file, as `794d896`.
+- A daily quota is not a reason to change anything, and it is also not an outcome of the experiment. The provider
+  counts its day in Pacific time, so the quota turns over at 13:30 IST. I will resume **once** after that, with
+  the same command, from the cache: same model, same frozen policies, same tasks, same order (the rest of C2,
+  then C3), same pacing, same cap. 167 requests are left under it. Nothing already recorded is run again.
+- If the first request after the resume is answered with 429 again, the run stays where it stopped and the
+  report stays as it is.
+- This decision was made without seeing any result of the unfinished tasks. There is none to see: the cache has
+  nothing for them.
+- The report says which requests were sent before the stop and which after.
