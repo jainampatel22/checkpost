@@ -2,8 +2,8 @@
  * Clicks through the running app in headless Chromium and takes the README screenshots.
  *   npm run demo            (in another terminal, serves http://localhost:3501)
  *   npm run screenshots
- * Writes docs/1..8-*.png in the repo root and public/preview-dashboard.png, the image the landing page shows.
- * Extra screens that are only for checking the layout go to var/shots/.
+ * Writes docs/1..8-*.png in the repo root. Extra screens that are only for checking the layout go to var/shots/:
+ * the landing page at 1440, 1024 and 390 wide, every console page at 1440 and 390.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -34,39 +34,31 @@ async function launch(): Promise<Browser> {
   }
 }
 
-/** Wait for the page to go quiet. The dashboard polls for new approvals, so "quiet" is capped at a few seconds. */
+/** Wait for the page to go quiet. The console polls for new approvals, so "quiet" is capped at a few seconds. */
 async function settle(page: Page, ms = 400) {
   await Promise.race([page.waitForLoadState("networkidle"), page.waitForTimeout(2500)]);
   await page.waitForTimeout(ms);
 }
 
-/** Scroll through a section so every fade-in card has appeared. */
-async function reveal(page: Page, selector: string) {
-  const range = await page.locator(selector).evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    return { top: box.top + window.scrollY, bottom: box.bottom + window.scrollY };
-  });
-  for (let y = Math.max(0, range.top - 300); y < range.bottom; y += 250) {
-    await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), y);
-    await page.waitForTimeout(120);
-  }
-  await page.waitForTimeout(900);
-}
-
-/** The whole page in one image. The window is made as tall as the page, so the fixed sidebar runs the full height. */
+/** The whole page in one image. The window is made as tall as the page, so the top bar stays where it belongs. */
 async function tall(page: Page, file: string) {
+  const width = page.viewportSize()?.width ?? 1440;
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  await page.setViewportSize({ width: 1440, height });
+  await page.setViewportSize({ width, height });
   await page.waitForTimeout(250);
   await page.screenshot({ path: file });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width, height: 900 });
 }
+
+/** How far the page runs past the right edge of the window. Zero is the only good answer. */
+const sidewaysBy = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 fs.mkdirSync(DOCS, { recursive: true });
 fs.mkdirSync(EXTRA, { recursive: true });
-fs.mkdirSync(path.join(process.cwd(), "public"), { recursive: true });
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+// the gate log of the landing page prints line by line; with reduced motion it is shown finished
+await page.emulateMedia({ reducedMotion: "reduce" });
 const problems: string[] = [];
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
 // the one 422 is the refused edit, which is the point of that screenshot
@@ -75,14 +67,14 @@ page.on("console", (m) => m.type() === "error" && !m.text().includes("422") && p
 const reset = await fetch(`${BASE}/api/demo/reset`, { method: "POST" });
 if (!reset.ok) throw new Error(`could not reset the demo store: ${reset.status}`);
 
-// dashboard overview, with the reviewer named
+// console overview, with the reviewer named
 await page.goto(`${BASE}/app`);
 await page.getByRole("heading", { name: "Overview" }).waitFor();
 await page.waitForFunction(() => document.querySelectorAll('input[placeholder="Your name"]').length === 1);
 await page.getByPlaceholder("Your name").fill("Jainam");
+await page.getByPlaceholder("Your name").blur();
 await settle(page, 600);
 await page.screenshot({ path: doc("3-dashboard-overview.png") });
-await page.screenshot({ path: path.join(process.cwd(), "public", "preview-dashboard.png") });
 await tall(page, extra("overview-full.png"));
 
 // approvals: three held calls, each with its facts. An edit onto another customer's order is checked on a fresh
@@ -212,51 +204,71 @@ await page.locator('[data-finished="v2"]').waitFor({ timeout: 30_000 });
 await settle(page, 300);
 await tall(page, extra("try-it-mail.png"));
 
-// landing: hero, then the evals section
+// landing: the hero with its gate log, then the evidence section
 await page.goto(BASE);
-await settle(page, 1200);
+await settle(page, 800);
 console.log("landing headline:", (await page.locator("[data-headline]").innerText()).replace(/\s+/g, " "));
 for (const part of ["data-headline-scope", "data-subline", "data-missed-why"]) {
   const el = page.locator(`[${part}]`);
   if (await el.count()) console.log(`landing ${part.replace("data-", "")}:`, (await el.innerText()).replace(/\s+/g, " "));
 }
 console.log("landing, live run 2:", await page.locator("[data-live2-status]").getAttribute("data-live2-status"));
+// the gate log is a run of the demo store: the page links to it, and the address change is denied on a looked-up fact
+const gate = page.locator("[data-gate-log]");
+const gateRun = await gate.getAttribute("data-gate-log");
+const gateText = (await gate.locator('[data-gate-call="update_address"]').innerText()).replace(/\s+/g, " ");
+console.log("landing gate log:", gateRun, "|", gateText);
+if (!gateRun?.startsWith("run_")) throw new Error("the gate log does not show a run of the store");
+if (!/lookup\.order\.customer_id = C-203/.test(gateText) || !/DENY/i.test(gateText) || !/check 10/i.test(gateText)) throw new Error("the gate log does not show the address change denied by check 10 on the looked-up owner");
+const stored = (await (await fetch(`${BASE}/api/runs/${gateRun}`)).json()) as { calls?: { tool: string; decision: string; check_no: number }[] };
+const storedCall = stored.calls?.find((c) => c.tool === "update_address");
+if (storedCall?.decision !== "deny" || storedCall.check_no !== 10) throw new Error("the gate log and the stored run disagree");
 await page.screenshot({ path: doc("1-landing-hero.png") });
-await reveal(page, "#evals");
-await page.locator("#evals").screenshot({ path: doc("2-landing-evals.png") });
+await page.locator("#evidence").screenshot({ path: doc("2-landing-evals.png") });
 await page.locator("#live2").screenshot({ path: extra("landing-live2.png") });
 const landingSideways = await page.evaluate(() => [...document.querySelectorAll("#live2 .overflow-x-auto, #live2 [data-arms-differ], [data-live2-status]")].filter((el) => el.scrollWidth > el.clientWidth + 1).length);
 if (landingSideways > 0) problems.push(`${landingSideways} live run 2 block(s) scroll sideways on the desktop landing page`);
-await reveal(page, "#first-run");
-await page.locator("#first-run").screenshot({ path: extra("landing-first-run.png") });
-await reveal(page, "#how");
-await page.locator("#how").screenshot({ path: extra("landing-how.png") });
-await page.goto(BASE);
-await reveal(page, "body");
+for (const id of ["problem", "checks", "try", "first-run", "limits", "run"]) await page.locator(`#${id}`).screenshot({ path: extra(`landing-${id}.png`) });
 await page.screenshot({ path: extra("landing-full.png"), fullPage: true });
+if ((await sidewaysBy(page)) > 0) problems.push(`the landing page is ${await sidewaysBy(page)}px wider than a 1440 window`);
+
+// the same console pages that were not taken above, at 1440
+for (const route of ["/app/runs", "/app/tools", "/app/try"]) {
+  await page.goto(`${BASE}${route}`);
+  await settle(page);
+  await tall(page, extra(`desktop${route.replace(/\//g, "-")}.png`));
+  if ((await sidewaysBy(page)) > 0) problems.push(`${route} is ${await sidewaysBy(page)}px wider than a 1440 window`);
+}
+
+// landing at 1024
+await page.setViewportSize({ width: 1024, height: 900 });
+await page.goto(BASE);
+await settle(page, 800);
+await page.screenshot({ path: extra("landing-1024.png") });
+await page.screenshot({ path: extra("landing-1024-full.png"), fullPage: true });
+if ((await sidewaysBy(page)) > 0) problems.push(`the landing page is ${await sidewaysBy(page)}px wider than a 1024 window`);
 
 // mobile
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(BASE);
-await settle(page, 1200);
+await settle(page, 800);
 await page.screenshot({ path: doc("7-mobile-landing.png") });
-await reveal(page, "body");
 await page.screenshot({ path: extra("mobile-landing-full.png"), fullPage: true });
 if (await page.locator("[data-live2-status]").count()) await page.locator("[data-live2-status]").screenshot({ path: extra("mobile-landing-live2-cards.png") });
 if (await page.locator("[data-arms-differ]").count()) await page.locator("[data-arms-differ]").screenshot({ path: extra("mobile-landing-arms.png") });
-const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-if (overflow > 0) problems.push(`mobile landing is ${overflow}px wider than the screen`);
-for (const route of ["/app", "/app/approvals", "/app/runs", "/app/try", "/app/policy", "/app/evals"]) {
+if ((await sidewaysBy(page)) > 0) problems.push(`mobile landing is ${await sidewaysBy(page)}px wider than the screen`);
+const replayRoute = gateRun ? `/app/runs/${gateRun}` : null;
+for (const route of ["/app", "/app/approvals", "/app/runs", ...(replayRoute ? [replayRoute] : []), "/app/policy", "/app/tools", "/app/evals", "/app/try"]) {
   await page.goto(`${BASE}${route}`);
   await settle(page);
-  await page.screenshot({ path: extra(`mobile${route.replace(/\//g, "-")}.png`), fullPage: true });
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await page.screenshot({ path: extra(`mobile${route.replace(/\/run_.*$/, "/replay").replace(/\//g, "-")}.png`), fullPage: true });
+  const wide = await sidewaysBy(page);
   if (wide > 0) problems.push(`mobile ${route} is ${wide}px wider than the screen`);
 }
 
 await browser.close();
 await fetch(`${BASE}/api/demo/reset`, { method: "POST" });
-console.log("saved 8 screenshots to docs/, the preview to public/, and layout checks to var/shots/");
+console.log("saved 8 screenshots to docs/ and layout checks to var/shots/");
 if (problems.length) {
   console.log(`${problems.length} problem(s):\n  ${[...new Set(problems)].join("\n  ")}`);
   process.exit(1);
