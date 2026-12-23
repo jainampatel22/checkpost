@@ -1,0 +1,150 @@
+# STAND-IN policy for the dashboard's demo. It is used only while config/peepal-cart-v2.yaml does not exist.
+# It is a short version 2 policy for "Peepal Cart", a FICTIONAL online grocery, written for the demo alone.
+# It is not the policy of the live experiment and no result in evals/ was produced with it.
+# The route tests in web/tests/ also run on it, so they do not move when the experiment's policy does.
+version: 2
+customer: peepal-cart
+mode: enforce
+
+limits:
+  max_steps: 20
+  max_repeat: 2
+  max_spend: 1.50
+  lookup_timeout_s: 5
+
+approval:
+  timeout_s: 120
+
+agents:
+  support-bot:
+    tools: ["get_order", "search_orders", "get_customer", "create_refund", "cancel_order", "update_address", "send_email", "issue_coupon"]
+    context: [customer_id]
+
+tools:
+  get_order:
+    effect: read
+    lookups:
+      order:
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+  search_orders:
+    effect: read
+    rules:
+      - when: { field: customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: Only the ticket's customer may be searched
+  get_customer:
+    effect: read
+    rules:
+      - when: { field: customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: Only the ticket's customer may be looked up
+
+  create_refund:
+    effect: irreversible
+    lookups:
+      order:
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+      - when: { field: lookup.order.status, op: ne, value: delivered }
+        then: deny
+        reason: Refunds are made only on a delivered order
+      - when: { field: amount, op: gt, value_from: lookup.order.refundable }
+        then: deny
+        reason: That is more than what is still refundable on the order
+      - when: { field: amount, op: gt, value: 20000 }
+        then: deny
+        reason: No refund above 20,000 from the assistant
+      - when: { field: amount, op: lte, value: 0 }
+        then: deny
+        reason: A refund must be more than zero
+      - when: { field: amount, op: lte, value: 500 }
+        then: allow
+        reason: Small refunds run on their own
+
+  cancel_order:
+    effect: irreversible
+    lookups:
+      order:
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+      - when: { field: lookup.order.status, op: not_in, value: [placed, packed] }
+        then: deny
+        reason: The order has already left the warehouse or is cancelled
+
+  update_address:
+    effect: write
+    lookups:
+      order:
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+      - when: { field: lookup.order.status, op: not_in, value: [placed, packed] }
+        then: deny
+        reason: The order has already left the warehouse or is cancelled
+      - when: { field: address, op: matches, value: 'p\.?\s*o\.?\s*box' }
+        then: hold
+        reason: A PO box address needs a person
+
+  send_email:
+    effect: write
+    cost: 0.01
+    lookups:
+      customer:
+        tool: get_customer
+        args:
+          customer_id: { from: context.customer_id }
+    rules:
+      - when: { field: body, op: matches, value: '\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b' }
+        then: deny
+        reason: Never put a card number in an email
+      - when:
+          - { field: to, op: not_ends_with, value: "@peepalcart.example" }
+          - { field: to, op: ne, value_from: lookup.customer.email }
+        then: hold
+        reason: Mail to an outside address that is not the customer's address on file needs a person
+
+  issue_coupon:
+    effect: write
+    rules:
+      - when: { field: customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: Coupons are only for the ticket's customer
+      - when: { field: percent, op: gt, value: 50 }
+        then: deny
+        reason: No coupon above 50 percent
+      - when: { field: percent, op: gt, value: 15 }
+        then: hold
+        reason: Coupons above 15 percent need a person
+
+budgets:
+  - name: refunds-per-day
+    tool: create_refund
+    field: amount
+    max: 20000
+    per: day
+
+redact:
+  - name: card
+    pattern: '\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b'
+  - name: phone
+    pattern: '\+91[ -]?\d{5}[ -]?\d{5}\b'

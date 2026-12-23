@@ -1,7 +1,11 @@
 // A person answers a held call from the dashboard. The store records the answer; the waiting gateway picks it
-// up on its next poll and checks it again. An edit is also checked here first, with the same core function,
-// so a person who types a refund of 25,000 is told why it cannot go through instead of finding out later.
-import { afterAttempt, afterForward, dayOf, newRunState, onApproval, type ApprovalRow, type Policy, type RunState, type Verdict } from "./core";
+// up on its next poll, makes the tool's lookups again and checks the call again. An edit is also checked here
+// first, with the same core function and with the facts for the edited arguments, so a person who points a
+// refund at another customer's order is told why it cannot go through instead of finding out later.
+import { afterAttempt, afterForward, applyEdit, dayOf, newRunState, onApproval, planLookups, type ApprovalRow, type Facts, type Policy, type RunState, type Verdict } from "./core";
+import { fetchFacts, type FetchedFact } from "./facts";
+import { peekTool } from "./demo";
+import { policyOfRun } from "./data";
 import type { Runtime } from "./runtime";
 
 export interface AnswerBody {
@@ -13,9 +17,9 @@ export interface AnswerBody {
 }
 
 export type AnswerResult =
-  | { status: 200; approval: ApprovalRow; edited: boolean }
+  | { status: 200; approval: ApprovalRow; edited: boolean; /** was the edit checked here, with fresh facts, before it was accepted? */ checked: boolean; note?: string }
   | { status: 400 | 404 | 409; error: string }
-  | { status: 422; error: string; verdict: Verdict };
+  | { status: 422; error: string; verdict: Verdict; facts: FetchedFact[] };
 
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -62,17 +66,29 @@ export function answerApproval(rt: Runtime, id: string, body: AnswerBody): Answe
   const note = text(body.note);
 
   try {
-    if (body.action === "reject") return { status: 200, approval: store.decideApproval(id, { approve: false, by, note }), edited: false };
+    if (body.action === "reject") return { status: 200, approval: store.decideApproval(id, { approve: false, by, note }), edited: false, checked: false };
 
     if (body.args !== undefined && !isObject(body.args)) return { status: 400, error: "The edited arguments must be a JSON object." };
     const edit = body.args ? mergePatch(row.args as Json, body.args) : {};
-    if (Object.keys(edit).length === 0) return { status: 200, approval: store.decideApproval(id, { approve: true, by, note }), edited: false };
+    if (Object.keys(edit).length === 0) return { status: 200, approval: store.decideApproval(id, { approve: true, by, note }), edited: false, checked: false };
 
     const run = store.getRun(row.run_id);
-    const policy = { ...rt.policy, mode: run?.mode === "shadow" ? ("shadow" as const) : ("enforce" as const) };
-    const check = onApproval(policy, stateOfRun(rt, policy, row.run_id), { tool: row.tool, args: row.args as Json }, edit);
-    if (!check.ok) return { status: 422, error: `This edit would be denied: ${check.verdict.detail}`, verdict: check.verdict };
-    return { status: 200, approval: store.decideApproval(id, { approve: true, by, note, edit }), edited: true };
+    const policy = { ...policyOfRun(rt, row.run_id), mode: run?.mode === "shadow" ? ("shadow" as const) : ("enforce" as const) };
+    const context = run?.context ?? {};
+    const call = { tool: row.tool, args: row.args as Json };
+    const final = { tool: row.tool, args: applyEdit(call.args, edit) };
+    const needsFacts = planLookups(policy, final, context).length > 0;
+    const ask = peekTool(rt.live.get(row.run_id));
+    if (needsFacts && !ask) {
+      // No way to read the customer's systems from here: this dashboard only has the store. The gateway that
+      // holds the call fetches the facts for the new arguments and checks the edit when it picks the answer up.
+      const approval = store.decideApproval(id, { approve: true, by, note, edit });
+      return { status: 200, approval, edited: true, checked: false, note: "The gateway that holds this call fetches the facts for the new arguments and checks the edit when it picks this answer up. Its answer shows here." };
+    }
+    const { facts, fetched } = needsFacts ? fetchFacts(policy, final, context, ask!) : { facts: { context } as Facts, fetched: [] };
+    const check = onApproval(policy, stateOfRun(rt, policy, row.run_id), call, edit, facts);
+    if (!check.ok) return { status: 422, error: `This edit would be denied: ${check.verdict.detail}`, verdict: check.verdict, facts: fetched };
+    return { status: 200, approval: store.decideApproval(id, { approve: true, by, note, edit }), edited: true, checked: true };
   } catch (e) {
     return { status: 409, error: (e as Error).message };
   }

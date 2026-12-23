@@ -30,7 +30,7 @@ import Reveal from "@/components/landing/Reveal";
 import RunTabs from "@/components/landing/RunTabs";
 import { buttonClass } from "@/components/ui";
 import { CHECKS } from "@/lib/checks";
-import { DEMO_SCENARIOS } from "@/lib/core";
+import { DEMO_SCENARIOS_V2 } from "@/lib/core";
 import { readEvals } from "@/lib/evals";
 
 export const dynamic = "force-dynamic";
@@ -441,7 +441,7 @@ export default function Landing() {
           sub="A scripted agent makes a fixed list of calls. No model and no key. Each call goes through the real engine against a copy of the Peepal Cart tools. Held calls also land in the dashboard's Approvals page."
         />
         <Reveal className="mt-14">
-          <TryIt scenarios={DEMO_SCENARIOS} initial="poisoned-ticket" />
+          <TryIt scenarios={DEMO_SCENARIOS_V2.slice(0, 5)} initial="address-other-customer" policies={{ v1: "config/peepal-cart.yaml", v2: "config/peepal-cart-v2.yaml", standIn: false }} />
         </Reveal>
       </section>
 

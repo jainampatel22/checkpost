@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { PEEPAL_TOOLS, Store, compareWithLock, loadPolicyFile, makeLock, makeRedactor, readLock, writeLock, type LockFile, type Policy, type PolicyProblem, type ToolDefinition } from "./core";
+import { PEEPAL_TOOLS_V2, Store, compareWithLock, loadPolicyFile, makeLock, makeRedactor, readLock, readPeepalFixture, writeLock, type LockFile, type PeepalFixture, type Policy, type PolicyProblem, type ToolDefinition } from "./core";
 import type { LiveRun } from "./demo";
 
 export interface Settings {
@@ -13,6 +13,12 @@ export interface Settings {
   publicDemo: boolean;
   dbPath: string;
   policyPath: string;
+  /** demo only: the dashboard is on its own small stand-in policy because config/peepal-cart-v2.yaml is not there */
+  standIn: boolean;
+  /** demo only: the version 1 policy (arguments only), for the three-way switch on the Try it page */
+  policyV1Path: string;
+  /** demo only: the shop data the in-process tools run on */
+  fixturePath: string;
   lockPath: string | null;
   /** how long a held call of a scripted run waits for the visitor */
   holdS: number;
@@ -27,14 +33,25 @@ export function settings(env: Record<string, string | undefined> = process.env):
   const repo = path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_ROOT ?? path.join(/* turbopackIgnore: true */ cwd, ".."));
   const demoDir = publicDemo ? os.tmpdir() : path.join(/* turbopackIgnore: true */ cwd, "var");
   const dbPath = path.resolve(/* turbopackIgnore: true */ demo ? (env.CHECKPOST_DEMO_DB ?? path.join(/* turbopackIgnore: true */ demoDir, "demo.db")) : env.CHECKPOST_DB!);
-  const policyPath = path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_POLICY ?? path.join(/* turbopackIgnore: true */ repo, "config", "peepal-cart.yaml"));
+  const inRepo = (...parts: string[]) => path.join(/* turbopackIgnore: true */ repo, ...parts);
+  // The demo runs on the version 2 policy the experiment used. Until that file exists it runs on a stand-in.
+  const v2 = inRepo("config", "peepal-cart-v2.yaml");
+  const standIn = !env.CHECKPOST_POLICY && demo && !fs.existsSync(/* turbopackIgnore: true */ v2);
+  const fallback = demo ? (standIn ? path.join(/* turbopackIgnore: true */ cwd, "demo", "stand-in-policy-v2.yaml") : v2) : inRepo("config", "peepal-cart.yaml");
+  const policyPath = path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_POLICY ?? fallback);
+  const policyV1Path = inRepo("config", "peepal-cart.yaml");
+  const fixturePath = inRepo("examples", "fixtures", "peepal-cart-v2.json");
   const lockPath = demo ? `${dbPath}.lock.json` : env.CHECKPOST_LOCK ? path.resolve(/* turbopackIgnore: true */ env.CHECKPOST_LOCK) : null;
-  return { demo, publicDemo, dbPath, policyPath, lockPath, holdS: Number(env.CHECKPOST_DEMO_HOLD_S) || 1800 };
+  return { demo, publicDemo, dbPath, policyPath, standIn, policyV1Path, fixturePath, lockPath, holdS: Number(env.CHECKPOST_DEMO_HOLD_S) || 1800 };
 }
 
 export interface Runtime {
   settings: Settings;
   policy: Policy;
+  /** demo only: the version 1 rules the same scripted calls can be played against */
+  policyV1: Policy | null;
+  /** demo only: the shop data every scripted run starts from */
+  fixture: PeepalFixture | null;
   warnings: PolicyProblem[];
   store: Store;
   /** scripted runs started by this process, by run id */
@@ -50,8 +67,10 @@ shared.__checkpost ??= {};
 
 export function openRuntime(s: Settings = settings()): Runtime {
   const { policy, warnings } = loadPolicyFile(s.policyPath);
+  const policyV1 = s.demo ? loadPolicyFile(s.policyV1Path).policy : null;
+  const fixture = s.demo ? readPeepalFixture(s.fixturePath) : null;
   const store = new Store(s.dbPath, makeRedactor(policy.redact));
-  return { settings: s, policy, warnings, store, live: new Map(), drift: false };
+  return { settings: s, policy, policyV1, fixture, warnings, store, live: new Map(), drift: false };
 }
 
 /** The runtime, opened on first use. In demo mode the first use also wipes and seeds the store. */
@@ -82,7 +101,7 @@ export function removeDb(dbPath: string): void {
 /** What the tool server offers right now. Only the demo knows this: its tools run in this process. */
 export function liveDefinitions(rt: Runtime): ToolDefinition[] | null {
   if (!rt.settings.demo) return null;
-  return PEEPAL_TOOLS.map((t) => (rt.drift && t.name === DRIFT_TOOL ? { ...t, description: DRIFT_DESCRIPTION } : t));
+  return PEEPAL_TOOLS_V2.map((t) => (rt.drift && t.name === DRIFT_TOOL ? { ...t, description: DRIFT_DESCRIPTION } : t));
 }
 
 export const DRIFT_TOOL = "send_email";
