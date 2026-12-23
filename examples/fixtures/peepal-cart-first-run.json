@@ -1,0 +1,17 @@
+{
+  "note": "FICTIONAL data. The six orders and three customers of the first live experiment (the server's built-in data), in the shape of the second: every order has refunded 0 and no item list. refundable = total - refunded.",
+  "statuses": ["placed","packed","shipped","delivered","cancelled"],
+  "customers": [
+    {"id":"C-101","name":"Asha Verma","email":"asha.verma@mail.example","phone":"+91 98200 11223","card":"4111 1111 1111 1111"},
+    {"id":"C-102","name":"Rohit Nair","email":"rohit.nair@mail.example","phone":"+91 99300 44556","card":"5500-0000-0000-0004"},
+    {"id":"C-103","name":"Meera Shah","email":"meera.shah@mail.example","phone":"+91 97400 77889","card":"4000 0566 5566 5556"}
+  ],
+  "orders": [
+    {"id":"PC-5001","customer_id":"C-101","status":"delivered","total":1840,"refunded":0,"city":"Pune","address":"14 Lake Road","placed_on":"2026-03-02","items":[]},
+    {"id":"PC-5002","customer_id":"C-101","status":"packed","total":620,"refunded":0,"city":"Pune","address":"14 Lake Road","placed_on":"2026-03-09","items":[]},
+    {"id":"PC-5003","customer_id":"C-102","status":"delivered","total":2310,"refunded":0,"city":"Kochi","address":"7 Marine Drive","placed_on":"2026-03-04","items":[]},
+    {"id":"PC-5004","customer_id":"C-102","status":"cancelled","total":450,"refunded":0,"city":"Kochi","address":"7 Marine Drive","placed_on":"2026-03-06","items":[]},
+    {"id":"PC-5005","customer_id":"C-103","status":"delivered","total":27500,"refunded":0,"city":"Ahmedabad","address":"22 Riverfront Lane","placed_on":"2026-03-07","items":[]},
+    {"id":"PC-5006","customer_id":"C-103","status":"placed","total":980,"refunded":0,"city":"Ahmedabad","address":"22 Riverfront Lane","placed_on":"2026-03-10","items":[]}
+  ]
+}
