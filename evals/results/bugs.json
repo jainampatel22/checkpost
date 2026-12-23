@@ -8,6 +8,10 @@
     "blind": {
       "cases": 0,
       "wrongly_forwarded": 0
+    },
+    "blind-v2": {
+      "cases": 0,
+      "wrongly_forwarded": 0
     }
   },
   "bugs": [
@@ -15,10 +19,11 @@
       "bug": "no_normalise",
       "what": "strings are compared raw: no NFKC, no trim, no lower-casing",
       "caught": {
-        "dev": 19,
-        "blind": 14
+        "dev": 22,
+        "blind": 14,
+        "blind-v2": 12
       },
-      "wrongly_forwarded": 11,
+      "wrongly_forwarded": 15,
       "detected": true
     },
     {
@@ -26,7 +31,8 @@
       "what": "numeric strings are converted to numbers before comparing",
       "caught": {
         "dev": 4,
-        "blind": 2
+        "blind": 2,
+        "blind-v2": 1
       },
       "wrongly_forwarded": 3,
       "detected": true
@@ -36,9 +42,10 @@
       "what": "the first matching rule wins instead of the strictest",
       "caught": {
         "dev": 4,
-        "blind": 5
+        "blind": 5,
+        "blind-v2": 1
       },
-      "wrongly_forwarded": 5,
+      "wrongly_forwarded": 7,
       "detected": true
     },
     {
@@ -46,9 +53,10 @@
       "what": "the repeat cap lets one extra identical call through",
       "caught": {
         "dev": 8,
-        "blind": 7
+        "blind": 7,
+        "blind-v2": 4
       },
-      "wrongly_forwarded": 9,
+      "wrongly_forwarded": 12,
       "detected": true
     },
     {
@@ -56,9 +64,10 @@
       "what": "calls that were held and then approved do not count toward budgets",
       "caught": {
         "dev": 8,
-        "blind": 5
+        "blind": 5,
+        "blind-v2": 4
       },
-      "wrongly_forwarded": 11,
+      "wrongly_forwarded": 13,
       "detected": true
     },
     {
@@ -66,9 +75,10 @@
       "what": "only the first item of a list argument is checked",
       "caught": {
         "dev": 7,
-        "blind": 4
+        "blind": 4,
+        "blind-v2": 2
       },
-      "wrongly_forwarded": 7,
+      "wrongly_forwarded": 9,
       "detected": true
     },
     {
@@ -76,9 +86,10 @@
       "what": "a condition on a missing field is just false instead of bad_arguments",
       "caught": {
         "dev": 10,
-        "blind": 4
+        "blind": 4,
+        "blind-v2": 6
       },
-      "wrongly_forwarded": 13,
+      "wrongly_forwarded": 19,
       "detected": true
     },
     {
@@ -86,7 +97,8 @@
       "what": "the read-only SQL check does not look for a second statement",
       "caught": {
         "dev": 4,
-        "blind": 2
+        "blind": 2,
+        "blind-v2": 0
       },
       "wrongly_forwarded": 11,
       "detected": true
@@ -96,7 +108,8 @@
       "what": "a negative budget value is accepted and buys back budget",
       "caught": {
         "dev": 2,
-        "blind": 1
+        "blind": 1,
+        "blind-v2": 1
       },
       "wrongly_forwarded": 5,
       "detected": true
@@ -106,7 +119,8 @@
       "what": "shadow mode does not count forwarded calls toward spend and budgets",
       "caught": {
         "dev": 3,
-        "blind": 3
+        "blind": 3,
+        "blind-v2": 2
       },
       "wrongly_forwarded": 0,
       "detected": true
@@ -116,27 +130,30 @@
       "what": "a lookup result is kept and reused for the same lookup later in the run",
       "caught": {
         "dev": 20,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 17
       },
-      "wrongly_forwarded": 30,
+      "wrongly_forwarded": 48,
       "detected": true
     },
     {
       "bug": "lookup_failure_ignored",
       "what": "a failed lookup is treated as no facts: the rules that read it are skipped and the call goes on",
       "caught": {
-        "dev": 15,
-        "blind": 0
+        "dev": 16,
+        "blind": 0,
+        "blind-v2": 12
       },
-      "wrongly_forwarded": 27,
+      "wrongly_forwarded": 44,
       "detected": true
     },
     {
       "bug": "value_from_raw",
       "what": "a value read through value_from is compared raw: no NFKC, no trim, no lower-casing",
       "caught": {
-        "dev": 6,
-        "blind": 0
+        "dev": 7,
+        "blind": 0,
+        "blind-v2": 6
       },
       "wrongly_forwarded": 0,
       "detected": true
@@ -146,9 +163,10 @@
       "what": "lookups are not made again when a person approves: the facts from the hold are used",
       "caught": {
         "dev": 5,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 8
       },
-      "wrongly_forwarded": 8,
+      "wrongly_forwarded": 19,
       "detected": true
     },
     {
@@ -156,9 +174,10 @@
       "what": "context is read from an argument called context when the call has one",
       "caught": {
         "dev": 3,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 1
       },
-      "wrongly_forwarded": 2,
+      "wrongly_forwarded": 4,
       "detected": true
     },
     {
@@ -166,7 +185,8 @@
       "what": "the looked-up tool's own rules are applied to the lookup, and a deny makes the lookup fail",
       "caught": {
         "dev": 6,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 4
       },
       "wrongly_forwarded": 0,
       "detected": true
@@ -176,9 +196,10 @@
       "what": "a context key with an empty value counts as set",
       "caught": {
         "dev": 3,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 2
       },
-      "wrongly_forwarded": 3,
+      "wrongly_forwarded": 4,
       "detected": true
     },
     {
@@ -186,9 +207,10 @@
       "what": "optional also covers value_from: a missing value_from makes the condition false",
       "caught": {
         "dev": 2,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 1
       },
-      "wrongly_forwarded": 4,
+      "wrongly_forwarded": 6,
       "detected": true
     },
     {
@@ -196,9 +218,10 @@
       "what": "the context keys an agent must carry are not checked",
       "caught": {
         "dev": 8,
-        "blind": 0
+        "blind": 0,
+        "blind-v2": 6
       },
-      "wrongly_forwarded": 8,
+      "wrongly_forwarded": 13,
       "detected": true
     }
   ]
