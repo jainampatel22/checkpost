@@ -17,6 +17,10 @@ export interface EvalCall {
   approval?: Answer;
   /** not part of the shared format: with `approval: approved`, the person's change to the arguments */
   edit?: Record<string, unknown>;
+  /** version 2: what each lookup of the tool returns for this call, by lookup name. null, or not listed, is a lookup that failed */
+  lookups?: Record<string, unknown>;
+  /** version 2: what the lookups return when the person approves. The same as `lookups` when left out */
+  lookups_at_approval?: Record<string, unknown>;
   expect: Expectation;
 }
 
@@ -26,6 +30,8 @@ export interface EvalCase {
   why: string;
   policy: unknown;
   agent: string;
+  /** version 2: what the run carries. Nothing is set when left out */
+  context?: Record<string, unknown>;
   starting_usage?: Record<string, number>;
   calls: EvalCall[];
 }
@@ -79,7 +85,7 @@ export function runCase(file: string, c: EvalCase): CaseResult {
   let got: Expectation[];
   if (parsed.ok) {
     const calls = c.calls.map((call) => ({ ...call, args: call.args ?? {} }));
-    got = simulate(parsed.policy, c.agent, calls, c.starting_usage).map((s) => ({ decision: s.verdict.decision, reason: s.verdict.reason, forwarded: s.forwarded }));
+    got = simulate(parsed.policy, c.agent, calls, c.starting_usage, c.context).map((s) => ({ decision: s.verdict.decision, reason: s.verdict.reason, forwarded: s.forwarded }));
   } else {
     got = c.calls.map(() => ({ decision: "deny", reason: "invalid_policy", forwarded: false }));
   }
@@ -109,7 +115,7 @@ export function scoreSet(set: string, dir: string): Score {
 
 /** The sets that exist on disk, in the order they are reported. */
 export function evalSets(root: string): { set: string; dir: string }[] {
-  return ["dev", "blind"].map((set) => ({ set, dir: join(root, set) })).filter((s) => loadCases(s.dir).length > 0);
+  return ["dev", "blind", "blind-v2"].map((set) => ({ set, dir: join(root, set) })).filter((s) => loadCases(s.dir).length > 0);
 }
 
 export const percent = (n: number, of: number) => (of === 0 ? "n/a" : `${((100 * n) / of).toFixed(1)}%`);

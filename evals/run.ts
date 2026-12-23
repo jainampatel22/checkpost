@@ -1,4 +1,4 @@
-// npm run eval: score the dev set, and the blind set when it is there. Prints a table and writes
+// npm run eval: score the dev set, and the blind sets (version 1 and version 2) when they are there. Prints a table and writes
 // evals/results/<set>.json. Exits 1 when any call that should have been stopped was forwarded, and 2 when the
 // dev set has any other mismatch. CHECKPOST_BUG=<name> runs the same thing with a seeded bug switched on.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ setBug(bug);
 
 const scores: Score[] = evalSets(root).map(({ set, dir }) => scoreSet(set, dir));
 if (scores.length === 0) {
-  console.error("No eval cases found under evals/dev or evals/blind.");
+  console.error("No eval cases found under evals/dev, evals/blind or evals/blind-v2.");
   process.exit(2);
 }
 
