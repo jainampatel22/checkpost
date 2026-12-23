@@ -1,0 +1,12 @@
+{
+  "command": "npm run eval",
+  "set": "blind-v2",
+  "cases": 41,
+  "cases_passed": 41,
+  "calls": 181,
+  "decision_correct": 181,
+  "reason_correct": 181,
+  "wrongly_forwarded": 0,
+  "wrongly_blocked": 0,
+  "failed": []
+}

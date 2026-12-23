@@ -1,0 +1,149 @@
+{
+  "id": "06-extra-context-key-absent",
+  "title": "The same rules when the unlisted context key is not set",
+  "why": "Same policy as the previous case, but the run has no channel. A context field that is missing is bad_arguments unless the condition is optional, and bad_arguments is decided before a deny rule that also matches.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "update_address",
+          "add_note"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          },
+          {
+            "when": {
+              "field": "context.channel",
+              "op": "eq",
+              "value": "phone"
+            },
+            "then": "hold",
+            "reason": "Address changes asked for by phone need a person"
+          }
+        ]
+      },
+      "add_note": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "context.channel",
+              "op": "eq",
+              "value": "phone",
+              "optional": true
+            },
+            "then": "hold",
+            "reason": "Notes on phone tickets are reviewed"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "add_note",
+      "args": {
+        "order_id": "PC-5001",
+        "text": "Customer wrote in about the gate code"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5006",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5006",
+          "customer_id": "C-103",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

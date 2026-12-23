@@ -1,0 +1,173 @@
+{
+  "id": "31-held-calls-and-spend",
+  "title": "Only held calls that were really forwarded cost money",
+  "why": "Three refunds are held. One is approved, one is never answered, one is approved after the order service went down. Only the first was forwarded, so only it counts toward the spend cap. If the others counted, the fourth call would already be over the cap.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_spend": 0.05
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "create_refund"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "cost": 0.02,
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 2000
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": 2200
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5003",
+        "amount": 2300
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5003",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "lookups_at_approval": {
+        "order": null
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5004",
+        "amount": 400
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5004",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5005",
+        "amount": 450
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5005",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

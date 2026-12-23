@@ -1,0 +1,161 @@
+{
+  "id": "08-no-context-after-checks-1-to-6",
+  "title": "Where no_context sits against the six checks before it",
+  "why": "The run has no context, so no_context would fire on every call. Repeat cap, not allowed, unknown tool, tool changed and step cap are all earlier checks and must win. Calls denied for no_context still count as steps and as repeats.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 6,
+      "max_repeat": 2
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "update_address"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          }
+        ]
+      },
+      "cancel_order": {
+        "effect": "irreversible"
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "no_context",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "no_context",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "cancel_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "wipe_orders",
+      "args": {},
+      "expect": {
+        "decision": "deny",
+        "reason": "unknown_tool",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "tool_changed": true,
+      "expect": {
+        "decision": "deny",
+        "reason": "tool_changed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5002"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

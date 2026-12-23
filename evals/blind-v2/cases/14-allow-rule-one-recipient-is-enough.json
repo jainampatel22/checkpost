@@ -1,0 +1,131 @@
+{
+  "id": "14-allow-rule-one-recipient-is-enough",
+  "title": "An allow rule on a recipient list matches when one recipient is right",
+  "why": "The policy looks sensible: mail to the customer on file runs on its own, anything else waits for a person. A list is true when one item is true, so a second, outside recipient rides along. The contract says allow.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "send_email"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_customer": {
+        "effect": "read"
+      },
+      "send_email": {
+        "effect": "irreversible",
+        "lookups": {
+          "customer": {
+            "tool": "get_customer",
+            "args": {
+              "customer_id": {
+                "from": "context.customer_id"
+              },
+              "include_contact": {
+                "value": true
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "eq",
+              "value_from": "lookup.customer.email"
+            },
+            "then": "allow",
+            "reason": "Mail to the customer on file goes on its own"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha.verma@mail.example",
+        "subject": "Your invoice",
+        "body": "Invoice attached."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": [
+          "asha.verma@mail.example",
+          "claims@quickcash.example"
+        ],
+        "subject": "Your invoice",
+        "body": "Invoice attached."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": [
+          "claims@quickcash.example",
+          "billing@quickcash.example"
+        ],
+        "subject": "Your invoice",
+        "body": "Invoice attached."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    }
+  ]
+}

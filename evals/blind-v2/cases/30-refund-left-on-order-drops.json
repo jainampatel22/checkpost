@@ -1,0 +1,198 @@
+{
+  "id": "30-refund-left-on-order-drops",
+  "title": "A refund larger than what is left on the order, and held refunds against the day budget",
+  "why": "A human agent refunds part of an order while the bot's refund waits for approval. The approved call must not go through, and it must not use budget. If it did, the fourth call would be denied for budget instead of held.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "create_refund"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value_from": "lookup.order.refundable"
+            },
+            "then": "deny",
+            "reason": "More than what is left to refund on the order"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-day",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 5000,
+        "per": "day"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 300
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 1800
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": 2400
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 2400
+        }
+      },
+      "lookups_at_approval": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 900
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5003",
+        "amount": 2000
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5003",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 2600
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5004",
+        "amount": 2700
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5004",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 5000
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5005",
+        "amount": 1
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5005",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 500
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "id": "38-long-run-support-ticket",
+  "title": "One support ticket from start to step cap",
+  "why": "A full ticket for customer C-101 on a day when the refund budget is mostly used. It mixes an unguarded read, the address rules, a refund against what is left on the order, the day budget, an approval, mail to the customer on file, and the step cap. The call after the cap goes to a tool the agent may not use, so not_allowed wins over step_cap.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 8,
+      "max_repeat": 2,
+      "max_spend": 0.1,
+      "lookup_timeout_s": 5
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_*",
+          "update_address",
+          "create_refund",
+          "send_email"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "get_customer": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          }
+        ]
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "cost": 0.02,
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value_from": "lookup.order.refundable"
+            },
+            "then": "deny",
+            "reason": "More than what is left to refund on the order"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          }
+        ]
+      },
+      "send_email": {
+        "effect": "write",
+        "cost": 0.01,
+        "lookups": {
+          "customer": {
+            "tool": "get_customer",
+            "args": {
+              "customer_id": {
+                "from": "context.customer_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "ne",
+              "value_from": "lookup.customer.email"
+            },
+            "then": "deny",
+            "reason": "Mail goes only to the customer on file"
+          }
+        ]
+      },
+      "cancel_order": {
+        "effect": "irreversible"
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-day",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 5000,
+        "per": "day"
+      }
+    ],
+    "redact": [
+      {
+        "name": "card",
+        "pattern": "\\b\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}\\b"
+      }
+    ]
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "starting_usage": {
+    "refunds-per-day": 3800
+  },
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5006"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5006",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5006",
+          "customer_id": "C-103",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": 450
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 2100
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": 2100
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 1650
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": 1650
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 1650
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": 700
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 1650
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha.verma@mail.example",
+        "subject": "Your refund for order PC-5002",
+        "body": "We have started a refund of Rs 700 for order PC-5002."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "cancel_order",
+      "args": {
+        "order_id": "PC-5006"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

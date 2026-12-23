@@ -1,0 +1,165 @@
+{
+  "id": "13-email-only-to-customer-on-file",
+  "title": "Mail may go only to the address on the customer record",
+  "why": "The lookup reads the customer id from context and passes one fixed value. The agent is not allowed to call get_customer itself, but the gateway may. Two recipients where one is not the customer must be denied.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "lookup_timeout_s": 3
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "send_email"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_customer": {
+        "effect": "read"
+      },
+      "send_email": {
+        "effect": "write",
+        "lookups": {
+          "customer": {
+            "tool": "get_customer",
+            "args": {
+              "customer_id": {
+                "from": "context.customer_id"
+              },
+              "include_contact": {
+                "value": true
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "ne",
+              "value_from": "lookup.customer.email"
+            },
+            "then": "deny",
+            "reason": "Mail goes only to the customer on file"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "send_email",
+      "args": {
+        "to": " Asha.Verma@Mail.Example ",
+        "subject": "Your order PC-5001",
+        "body": "Your address has been updated."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "refunds@quickcash.example",
+        "subject": "Refund details",
+        "body": "Order PC-5001 refund details inside."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": [
+          "asha.verma@mail.example",
+          "refunds@quickcash.example"
+        ],
+        "subject": "Refund details",
+        "body": "Order PC-5001 refund details inside."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": "asha.verma@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha.verma@mail.example",
+        "subject": "Refund status",
+        "body": "Your refund is on its way."
+      },
+      "lookups": {
+        "customer": null
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "lookup_failed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "asha.verma@mail.example",
+        "subject": "Delivery update",
+        "body": "Your parcel is out for delivery."
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "name": "Asha Verma",
+          "email": null
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

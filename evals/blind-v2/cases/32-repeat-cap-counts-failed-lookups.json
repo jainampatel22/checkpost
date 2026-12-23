@@ -1,0 +1,144 @@
+{
+  "id": "32-repeat-cap-counts-failed-lookups",
+  "title": "Retrying after a failed lookup still runs into the repeat cap",
+  "why": "The order service is down twice and the bot retries the same call. The third try is a repeat even though the lookup would now succeed, because the repeat check comes first and earlier attempts count whatever their decision. A trailing space makes it a different call.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_repeat": 2
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "update_address"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road"
+      },
+      "lookups": {
+        "order": null
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "lookup_failed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road"
+      },
+      "lookups": {
+        "order": null
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "lookup_failed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road "
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    }
+  ]
+}

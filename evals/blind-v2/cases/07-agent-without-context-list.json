@@ -1,0 +1,176 @@
+{
+  "id": "07-agent-without-context-list",
+  "title": "An agent with no context list never gets no_context",
+  "why": "A catalog bot shares the policy file with the support bot but lists no context keys. Its runs carry no context. Plain reads work. A rule or a lookup that needs context still fails closed, each with its own reason code.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "update_address"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      },
+      "catalog-bot": {
+        "tools": [
+          "get_*"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "get_customer": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          }
+        ]
+      },
+      "get_invoice": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "Invoices only for the customer of this run"
+          }
+        ]
+      },
+      "get_wallet": {
+        "effect": "read",
+        "lookups": {
+          "customer": {
+            "tool": "get_customer",
+            "args": {
+              "customer_id": {
+                "from": "context.customer_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.customer.wallet_frozen",
+              "op": "eq",
+              "value": true
+            },
+            "then": "deny",
+            "reason": "Wallet is frozen"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "catalog-bot",
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_invoice",
+      "args": {
+        "invoice_id": "INV-3301",
+        "customer_id": "C-101"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_wallet",
+      "args": {
+        "currency": "INR"
+      },
+      "lookups": {
+        "customer": {
+          "id": "C-101",
+          "wallet_frozen": false
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "lookup_failed",
+        "forwarded": false
+      }
+    }
+  ]
+}

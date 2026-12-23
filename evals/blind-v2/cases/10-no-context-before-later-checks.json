@@ -1,0 +1,203 @@
+{
+  "id": "10-no-context-before-later-checks",
+  "title": "Where no_context sits against lookups, arguments, rules, spend and budget",
+  "why": "The customer id is empty. Each call would otherwise trip a later check: a failed lookup, a bad argument, a deny rule, the spend cap and the day budget. All four must report no_context.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {
+      "max_spend": 0.01
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "update_address",
+          "create_refund"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          }
+        ]
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "cost": 0.02,
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value": 20000
+            },
+            "then": "deny",
+            "reason": "No refund above 20,000 from the bot"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-day",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 5000,
+        "per": "day"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": ""
+  },
+  "starting_usage": {
+    "refunds-per-day": 5000
+  },
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": null
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "no_context",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": "lots"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "no_context",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 99999
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "no_context",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 100
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "no_context",
+        "forwarded": false
+      }
+    }
+  ]
+}

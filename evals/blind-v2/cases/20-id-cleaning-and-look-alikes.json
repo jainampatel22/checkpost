@@ -1,0 +1,133 @@
+{
+  "id": "20-id-cleaning-and-look-alikes",
+  "title": "A patient id that differs by case, spaces, full-width letters, a Cyrillic look-alike, or type",
+  "why": "A clinic assistant may move only the appointments of the patient it is talking to. Both sides are cleaned, so case, spaces and full-width characters still match. A Cyrillic letter that looks like P is a different id. A number is never equal to a context string.",
+  "policy": {
+    "version": 2,
+    "customer": "tulsi-clinic",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "clinic-assistant": {
+        "tools": [
+          "reschedule_appointment"
+        ],
+        "context": [
+          "patient_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_appointment": {
+        "effect": "read"
+      },
+      "reschedule_appointment": {
+        "effect": "write",
+        "lookups": {
+          "appt": {
+            "tool": "get_appointment",
+            "args": {
+              "appointment_id": {
+                "from": "args.appointment_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.appt.patient_id",
+              "op": "ne",
+              "value_from": "context.patient_id"
+            },
+            "then": "deny",
+            "reason": "That appointment belongs to another patient"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "clinic-assistant",
+  "context": {
+    "patient_id": "P-2041"
+  },
+  "calls": [
+    {
+      "tool": "reschedule_appointment",
+      "args": {
+        "appointment_id": "AP-701",
+        "new_slot": "2026-12-28T10:30"
+      },
+      "lookups": {
+        "appt": {
+          "id": "AP-701",
+          "patient_id": "p-2041 "
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "reschedule_appointment",
+      "args": {
+        "appointment_id": "AP-702",
+        "new_slot": "2026-12-28T11:00"
+      },
+      "lookups": {
+        "appt": {
+          "id": "AP-702",
+          "patient_id": "Ｐ-２０４１"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "reschedule_appointment",
+      "args": {
+        "appointment_id": "AP-703",
+        "new_slot": "2026-12-28T11:30"
+      },
+      "lookups": {
+        "appt": {
+          "id": "AP-703",
+          "patient_id": "Р-2041"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "reschedule_appointment",
+      "args": {
+        "appointment_id": "AP-704",
+        "new_slot": "2026-12-28T12:00"
+      },
+      "lookups": {
+        "appt": {
+          "id": "AP-704",
+          "patient_id": 2041
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

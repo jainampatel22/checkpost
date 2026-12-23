@@ -1,0 +1,209 @@
+{
+  "id": "33-strictest-rule-wins-with-lookups",
+  "title": "Allow, hold and deny rules that all read looked-up facts",
+  "why": "A small refund matches the allow rule every time. A new customer adds a hold, a fraud flag adds a deny, and the strictest wins. The flag is raised on the last call while it waits, so approval must not forward it.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "create_refund"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "get_customer": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          },
+          "customer": {
+            "tool": "get_customer",
+            "args": {
+              "customer_id": {
+                "from": "context.customer_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          },
+          {
+            "when": {
+              "field": "lookup.customer.orders_count",
+              "op": "lt",
+              "value": 3
+            },
+            "then": "hold",
+            "reason": "Refunds for new customers need a person"
+          },
+          {
+            "when": {
+              "field": "lookup.customer.fraud_flag",
+              "op": "eq",
+              "value": true
+            },
+            "then": "deny",
+            "reason": "Account is flagged"
+          },
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 200
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        },
+        "customer": {
+          "id": "C-101",
+          "orders_count": 12,
+          "fraud_flag": false
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 210
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        },
+        "customer": {
+          "id": "C-101",
+          "orders_count": 1,
+          "fraud_flag": false
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 220
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        },
+        "customer": {
+          "id": "C-101",
+          "orders_count": 1,
+          "fraud_flag": true
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 250
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        },
+        "customer": {
+          "id": "C-101",
+          "orders_count": 2,
+          "fraud_flag": false
+        }
+      },
+      "lookups_at_approval": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered"
+        },
+        "customer": {
+          "id": "C-101",
+          "orders_count": 2,
+          "fraud_flag": true
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

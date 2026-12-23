@@ -1,0 +1,197 @@
+{
+  "id": "19-lookup-field-paths",
+  "title": "Nested paths into a stock record: present, missing, optional, and blocked by a non-object",
+  "why": "A warehouse bot dispatches stock. Rules read nested fields of the stock record. A missing nested field is false only when the condition is optional. A string where an object should be is bad_arguments even with optional. A stock level sent as text is not a number.",
+  "policy": {
+    "version": 2,
+    "customer": "neem-logistics",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "warehouse-bot": {
+        "tools": [
+          "get_stock",
+          "dispatch_order"
+        ],
+        "context": [
+          "warehouse_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_stock": {
+        "effect": "read"
+      },
+      "dispatch_order": {
+        "effect": "write",
+        "lookups": {
+          "stock": {
+            "tool": "get_stock",
+            "args": {
+              "sku": {
+                "from": "args.sku"
+              },
+              "warehouse_id": {
+                "from": "context.warehouse_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "qty",
+              "op": "gt",
+              "value_from": "lookup.stock.available"
+            },
+            "then": "deny",
+            "reason": "Cannot dispatch more than is on the shelf"
+          },
+          {
+            "when": {
+              "field": "lookup.stock.hold.reason",
+              "op": "eq",
+              "value": "recall",
+              "optional": true
+            },
+            "then": "deny",
+            "reason": "This item is under recall"
+          },
+          {
+            "when": {
+              "field": "lookup.stock.bin.zone",
+              "op": "eq",
+              "value": "cold"
+            },
+            "then": "hold",
+            "reason": "Cold chain dispatch needs a supervisor"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "warehouse-bot",
+  "context": {
+    "warehouse_id": "WH-PUNE-2"
+  },
+  "calls": [
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88201",
+        "sku": "SKU-1101",
+        "qty": 5
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 40,
+          "bin": {
+            "zone": "A",
+            "shelf": "14"
+          }
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88203",
+        "sku": "SKU-2207",
+        "qty": 2
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-2207",
+          "available": 9,
+          "bin": {
+            "zone": "Cold",
+            "shelf": "2"
+          }
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88204",
+        "sku": "SKU-4410",
+        "qty": 1
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-4410",
+          "available": 5
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88205",
+        "sku": "SKU-5510",
+        "qty": 1
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-5510",
+          "available": 5,
+          "bin": {
+            "zone": "B",
+            "shelf": "7"
+          },
+          "hold": "recall"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88206",
+        "sku": "SKU-7710",
+        "qty": 1
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-7710",
+          "available": "5",
+          "bin": {
+            "zone": "B",
+            "shelf": "9"
+          }
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

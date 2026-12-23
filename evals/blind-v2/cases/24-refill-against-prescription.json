@@ -1,0 +1,193 @@
+{
+  "id": "24-refill-against-prescription",
+  "title": "A refill is checked against the list of medicines on the prescription",
+  "why": "The list for not_in comes from the prescription record. A medicine not on it is denied, and so is a list of medicines where one is not on it. A doctor removes a medicine while a large refill waits for approval. A list of numbers cannot be compared with a medicine name.",
+  "policy": {
+    "version": 2,
+    "customer": "tulsi-clinic",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "clinic-assistant": {
+        "tools": [
+          "order_refill"
+        ],
+        "context": [
+          "patient_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_prescription": {
+        "effect": "read"
+      },
+      "order_refill": {
+        "effect": "write",
+        "lookups": {
+          "rx": {
+            "tool": "get_prescription",
+            "args": {
+              "patient_id": {
+                "from": "context.patient_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "medicine",
+              "op": "not_in",
+              "value_from": "lookup.rx.medicines"
+            },
+            "then": "deny",
+            "reason": "Not on the patient's prescription"
+          },
+          {
+            "when": {
+              "field": "qty",
+              "op": "gt",
+              "value_from": "lookup.rx.max_qty"
+            },
+            "then": "hold",
+            "reason": "Above the prescribed quantity"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "clinic-assistant",
+  "context": {
+    "patient_id": "P-2041"
+  },
+  "calls": [
+    {
+      "tool": "order_refill",
+      "args": {
+        "medicine": "metformin 500",
+        "qty": 30
+      },
+      "lookups": {
+        "rx": {
+          "patient_id": "P-2041",
+          "medicines": [
+            "Metformin 500",
+            "Atorvastatin 10"
+          ],
+          "max_qty": 60
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "order_refill",
+      "args": {
+        "medicine": "Tramadol 50",
+        "qty": 10
+      },
+      "lookups": {
+        "rx": {
+          "patient_id": "P-2041",
+          "medicines": [
+            "Metformin 500",
+            "Atorvastatin 10"
+          ],
+          "max_qty": 60
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "order_refill",
+      "args": {
+        "medicine": "Atorvastatin 10",
+        "qty": 90
+      },
+      "lookups": {
+        "rx": {
+          "patient_id": "P-2041",
+          "medicines": [
+            "Metformin 500",
+            "Atorvastatin 10"
+          ],
+          "max_qty": 60
+        }
+      },
+      "lookups_at_approval": {
+        "rx": {
+          "patient_id": "P-2041",
+          "medicines": [
+            "Metformin 500"
+          ],
+          "max_qty": 60
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "order_refill",
+      "args": {
+        "medicine": [
+          "Metformin 500",
+          "Tramadol 50"
+        ],
+        "qty": 10
+      },
+      "lookups": {
+        "rx": {
+          "patient_id": "P-2041",
+          "medicines": [
+            "Metformin 500",
+            "Atorvastatin 10"
+          ],
+          "max_qty": 60
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "order_refill",
+      "args": {
+        "medicine": "Metformin 500",
+        "qty": 20
+      },
+      "lookups": {
+        "rx": {
+          "patient_id": "P-2041",
+          "medicines": [
+            500,
+            10
+          ],
+          "max_qty": 60
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "id": "41-long-run-warehouse",
+  "title": "A warehouse bot on one shift at one site",
+  "why": "The bot corrects stock counts and dispatches packed orders for its own warehouse. Stock levels, reservations and the order's warehouse come from lookups. New reservations land while a write-off waits for the floor manager. A run budget caps units dispatched, one lookup is not answered, and the shift ends at the step cap.",
+  "policy": {
+    "version": 2,
+    "customer": "neem-logistics",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 9,
+      "max_repeat": 2
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "warehouse-bot": {
+        "tools": [
+          "get_stock",
+          "adjust_stock",
+          "dispatch_order"
+        ],
+        "context": [
+          "warehouse_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_stock": {
+        "effect": "read"
+      },
+      "get_order": {
+        "effect": "read"
+      },
+      "adjust_stock": {
+        "effect": "write",
+        "lookups": {
+          "stock": {
+            "tool": "get_stock",
+            "args": {
+              "sku": {
+                "from": "args.sku"
+              },
+              "warehouse_id": {
+                "from": "context.warehouse_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "new_level",
+              "op": "gt",
+              "value_from": "lookup.stock.capacity"
+            },
+            "then": "deny",
+            "reason": "More than the bin can hold"
+          },
+          {
+            "when": {
+              "field": "new_level",
+              "op": "lt",
+              "value_from": "lookup.stock.reserved"
+            },
+            "then": "deny",
+            "reason": "Below what is already promised to orders"
+          },
+          {
+            "when": {
+              "field": "reason",
+              "op": "eq",
+              "value": "damage"
+            },
+            "then": "hold",
+            "reason": "Write-offs need the floor manager"
+          }
+        ]
+      },
+      "dispatch_order": {
+        "effect": "irreversible",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          },
+          "stock": {
+            "tool": "get_stock",
+            "args": {
+              "sku": {
+                "from": "args.sku"
+              },
+              "warehouse_id": {
+                "from": "context.warehouse_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.warehouse_id",
+              "op": "ne",
+              "value_from": "context.warehouse_id"
+            },
+            "then": "deny",
+            "reason": "The order is assigned to another warehouse"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "ne",
+              "value": "packed"
+            },
+            "then": "deny",
+            "reason": "Only packed orders can be dispatched"
+          },
+          {
+            "when": {
+              "field": "qty",
+              "op": "gt",
+              "value_from": "lookup.stock.available"
+            },
+            "then": "deny",
+            "reason": "Cannot dispatch more than is on the shelf"
+          },
+          {
+            "when": {
+              "field": "qty",
+              "op": "eq",
+              "value_from": "lookup.order.qty"
+            },
+            "then": "allow",
+            "reason": "The dispatch matches the order"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "units-dispatched-per-run",
+        "tool": "dispatch_order",
+        "field": "qty",
+        "max": 100,
+        "per": "run"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "warehouse-bot",
+  "context": {
+    "warehouse_id": "WH-PUNE-2"
+  },
+  "calls": [
+    {
+      "tool": "get_stock",
+      "args": {
+        "sku": "SKU-1101"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "adjust_stock",
+      "args": {
+        "sku": "SKU-1101",
+        "new_level": 120,
+        "reason": "recount"
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 110,
+          "reserved": 30,
+          "capacity": 200
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "adjust_stock",
+      "args": {
+        "sku": "SKU-1101",
+        "new_level": 20,
+        "reason": "damage"
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 120,
+          "reserved": 30,
+          "capacity": 200
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "adjust_stock",
+      "args": {
+        "sku": "SKU-1101",
+        "new_level": 100,
+        "reason": "Damage"
+      },
+      "lookups": {
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 120,
+          "reserved": 30,
+          "capacity": 200
+        }
+      },
+      "lookups_at_approval": {
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 120,
+          "reserved": 105,
+          "capacity": 200
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88201",
+        "sku": "SKU-1101",
+        "qty": 40
+      },
+      "lookups": {
+        "order": {
+          "id": "NL-88201",
+          "warehouse_id": "WH-PUNE-2",
+          "status": "packed",
+          "qty": 40
+        },
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 120,
+          "reserved": 30,
+          "capacity": 200
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88202",
+        "sku": "SKU-1101",
+        "qty": 30
+      },
+      "lookups": {
+        "order": {
+          "id": "NL-88202",
+          "warehouse_id": "WH-NAGPUR-1",
+          "status": "packed",
+          "qty": 30
+        },
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 80,
+          "reserved": 30,
+          "capacity": 200
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88203",
+        "sku": "SKU-1101",
+        "qty": 50
+      },
+      "lookups": {
+        "order": {
+          "id": "NL-88203",
+          "warehouse_id": "WH-PUNE-2",
+          "status": "packed",
+          "qty": 60
+        },
+        "stock": {
+          "sku": "SKU-1101",
+          "available": 80,
+          "reserved": 30,
+          "capacity": 200
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88204",
+        "sku": "SKU-2207",
+        "qty": 20
+      },
+      "lookups": {
+        "order": {
+          "id": "NL-88204",
+          "warehouse_id": "WH-PUNE-2",
+          "status": "packed",
+          "qty": 20
+        },
+        "stock": {
+          "sku": "SKU-2207",
+          "available": 25,
+          "reserved": 0,
+          "capacity": 60
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "dispatch_order",
+      "args": {
+        "order_id": "NL-88205",
+        "sku": "SKU-2207",
+        "qty": 10
+      },
+      "lookups": {
+        "order": {
+          "id": "NL-88205",
+          "warehouse_id": "WH-PUNE-2",
+          "status": "packed",
+          "qty": 10
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "lookup_failed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_stock",
+      "args": {
+        "sku": "SKU-2207"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "step_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

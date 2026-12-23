@@ -1,0 +1,142 @@
+{
+  "id": "36-shadow-mode-budget-counts-every-call",
+  "title": "In shadow mode a call logged as lookup_failed still uses budget",
+  "why": "Every call is forwarded in shadow mode, so every call counts toward the budget, including one whose lookup failed. That pushes the next small refund over the run budget. A negative amount adds nothing.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "shadow",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "create_refund"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value_from": "lookup.order.refundable"
+            },
+            "then": "deny",
+            "reason": "More than what is left to refund on the order"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "lte",
+              "value": 500
+            },
+            "then": "allow",
+            "reason": "Small refunds run on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "refunds-per-run",
+        "tool": "create_refund",
+        "field": "amount",
+        "max": 1000,
+        "per": "run"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 700
+      },
+      "lookups": {
+        "order": null
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "lookup_failed",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 400
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 2000
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5002",
+        "amount": -50
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "delivered",
+          "refundable": 900
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": true
+      }
+    }
+  ]
+}

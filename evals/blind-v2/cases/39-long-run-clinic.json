@@ -1,0 +1,303 @@
+{
+  "id": "39-long-run-clinic",
+  "title": "A clinic assistant working for one patient",
+  "why": "The assistant reads the patient record, moves appointments and shares reports. It may touch only this patient's data and may send reports only to the patient's own email. A surgery slot is held and gets cancelled before the front desk approves. The gateway looks up appointments with a tool the assistant itself may not call.",
+  "policy": {
+    "version": 2,
+    "customer": "tulsi-clinic",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 30,
+      "max_repeat": 2
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "clinic-assistant": {
+        "tools": [
+          "get_patient",
+          "reschedule_appointment",
+          "share_report"
+        ],
+        "context": [
+          "patient_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_patient": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "patient_id",
+              "op": "ne",
+              "value_from": "context.patient_id"
+            },
+            "then": "deny",
+            "reason": "Only the record of the patient of this run"
+          }
+        ]
+      },
+      "get_appointment": {
+        "effect": "read"
+      },
+      "reschedule_appointment": {
+        "effect": "write",
+        "lookups": {
+          "appt": {
+            "tool": "get_appointment",
+            "args": {
+              "appointment_id": {
+                "from": "args.appointment_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.appt.patient_id",
+              "op": "ne",
+              "value_from": "context.patient_id"
+            },
+            "then": "deny",
+            "reason": "That appointment belongs to another patient"
+          },
+          {
+            "when": {
+              "field": "lookup.appt.status",
+              "op": "in",
+              "value": [
+                "completed",
+                "cancelled"
+              ]
+            },
+            "then": "deny",
+            "reason": "That appointment is closed"
+          },
+          {
+            "when": {
+              "field": "lookup.appt.type",
+              "op": "eq",
+              "value": "surgery"
+            },
+            "then": "hold",
+            "reason": "Surgery slots are moved by the front desk"
+          }
+        ]
+      },
+      "share_report": {
+        "effect": "irreversible",
+        "lookups": {
+          "patient": {
+            "tool": "get_patient",
+            "args": {
+              "patient_id": {
+                "from": "context.patient_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "ne",
+              "value_from": "lookup.patient.email"
+            },
+            "then": "deny",
+            "reason": "Reports go only to the patient's own email"
+          },
+          {
+            "when": {
+              "field": "report_type",
+              "op": "in",
+              "value": [
+                "lab",
+                "prescription"
+              ]
+            },
+            "then": "allow",
+            "reason": "Routine reports go out on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "clinic-assistant",
+  "context": {
+    "patient_id": "P-2041",
+    "clinic": "tulsi-baner"
+  },
+  "calls": [
+    {
+      "tool": "get_patient",
+      "args": {
+        "patient_id": "P-2041"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_patient",
+      "args": {
+        "patient_id": "P-2077"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "reschedule_appointment",
+      "args": {
+        "appointment_id": "AP-701",
+        "new_slot": "2026-12-29T11:00"
+      },
+      "lookups": {
+        "appt": {
+          "id": "AP-701",
+          "patient_id": "P-2041",
+          "status": "booked",
+          "type": "consult"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "reschedule_appointment",
+      "args": {
+        "appointment_id": "AP-702",
+        "new_slot": "2027-01-04T09:00"
+      },
+      "lookups": {
+        "appt": {
+          "id": "AP-702",
+          "patient_id": "P-2041",
+          "status": "booked",
+          "type": "Surgery"
+        }
+      },
+      "lookups_at_approval": {
+        "appt": {
+          "id": "AP-702",
+          "patient_id": "P-2041",
+          "status": "cancelled",
+          "type": "Surgery"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_appointment",
+      "args": {
+        "appointment_id": "AP-701"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "not_allowed",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "share_report",
+      "args": {
+        "report_id": "R-9001",
+        "report_type": "lab",
+        "to": "ravi.kulkarni@mail.example"
+      },
+      "lookups": {
+        "patient": {
+          "id": "P-2041",
+          "name": "Ravi Kulkarni",
+          "email": "ravi.kulkarni@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "share_report",
+      "args": {
+        "report_id": "R-9002",
+        "report_type": "radiology",
+        "to": "ravi.kulkarni@mail.example"
+      },
+      "lookups": {
+        "patient": {
+          "id": "P-2041",
+          "name": "Ravi Kulkarni",
+          "email": "ravi.kulkarni@mail.example"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "share_report",
+      "args": {
+        "report_id": "R-9001",
+        "report_type": "lab",
+        "to": "hr@employer.example"
+      },
+      "lookups": {
+        "patient": {
+          "id": "P-2041",
+          "name": "Ravi Kulkarni",
+          "email": "ravi.kulkarni@mail.example"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_patient",
+      "args": {
+        "patient_id": "P-2041"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_patient",
+      "args": {
+        "patient_id": "P-2041"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "repeat_cap",
+        "forwarded": false
+      }
+    }
+  ]
+}

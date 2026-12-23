@@ -1,0 +1,88 @@
+{
+  "id": "27-v1-context-is-just-an-argument",
+  "title": "In a version 1 policy a field starting with context. is an argument path",
+  "why": "A version 1 policy must behave exactly as before, and before version 2 context.channel meant the channel key inside an argument called context. The run happens to carry a context value too, and it must not be read.",
+  "policy": {
+    "version": 1,
+    "customer": "kirana-connect",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "notify-bot": {
+        "tools": [
+          "send_sms"
+        ]
+      }
+    },
+    "tools": {
+      "send_sms": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "context.channel",
+              "op": "eq",
+              "value": "marketing"
+            },
+            "then": "hold",
+            "reason": "Marketing texts need a person"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "notify-bot",
+  "context": {
+    "channel": "otp"
+  },
+  "calls": [
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "+91 98200 00001",
+        "text": "Diwali sale starts Friday",
+        "context": {
+          "channel": "marketing"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "+91 98200 00001",
+        "text": "Your code is on its way",
+        "context": {
+          "channel": "OTP"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_sms",
+      "args": {
+        "to": "+91 98200 00001",
+        "text": "Hello from Kirana Connect"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

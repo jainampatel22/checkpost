@@ -1,0 +1,77 @@
+{
+  "id": "37-context-limit-is-a-string",
+  "title": "A number passed through context is still a string",
+  "why": "Someone puts a refund limit for the ticket into context and compares the amount against it. Context values are strings and nothing is converted, so the comparison can never be evaluated. Every refund is bad_arguments. Other tools are not affected.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "create_refund"
+        ],
+        "context": [
+          "customer_id",
+          "refund_limit"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "create_refund": {
+        "effect": "irreversible",
+        "rules": [
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value_from": "context.refund_limit"
+            },
+            "then": "deny",
+            "reason": "Above the limit set for this ticket"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101",
+    "refund_limit": "2000"
+  },
+  "calls": [
+    {
+      "tool": "get_order",
+      "args": {
+        "order_id": "PC-5001"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "create_refund",
+      "args": {
+        "order_id": "PC-5001",
+        "amount": 100
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

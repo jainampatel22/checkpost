@@ -1,0 +1,429 @@
+{
+  "id": "40-long-run-bank",
+  "title": "A bank bot serving one account holder",
+  "why": "The bot reads balances, pulls a statement, moves money and blocks a card. Every tool checks the owner against the customer of the run through a lookup. The day budget already holds 30,000 from the morning. The run ends up against the transfer budget and then the spend cap, and a free tool still works after that.",
+  "policy": {
+    "version": 2,
+    "customer": "kaveri-bank",
+    "mode": "enforce",
+    "limits": {
+      "max_steps": 25,
+      "max_repeat": 2,
+      "max_spend": 1
+    },
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "bank-bot": {
+        "tools": [
+          "get_account",
+          "get_statement",
+          "transfer_funds",
+          "block_card"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_account": {
+        "effect": "read",
+        "lookups": {
+          "self": {
+            "tool": "get_account",
+            "args": {
+              "account_id": {
+                "from": "args.account_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.self.owner_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "Only the caller's own accounts"
+          }
+        ]
+      },
+      "get_card": {
+        "effect": "read"
+      },
+      "get_statement": {
+        "effect": "read",
+        "cost": 0.05,
+        "lookups": {
+          "acct": {
+            "tool": "get_account",
+            "args": {
+              "account_id": {
+                "from": "args.account_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.acct.owner_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "Only the caller's own accounts"
+          }
+        ]
+      },
+      "transfer_funds": {
+        "effect": "irreversible",
+        "cost": 0.25,
+        "lookups": {
+          "source": {
+            "tool": "get_account",
+            "args": {
+              "account_id": {
+                "from": "args.from_account"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.source.owner_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "Money can only leave the caller's own account"
+          },
+          {
+            "when": {
+              "field": "to_account",
+              "op": "eq",
+              "value_from": "args.from_account"
+            },
+            "then": "deny",
+            "reason": "Source and destination are the same account"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value_from": "lookup.source.balance"
+            },
+            "then": "deny",
+            "reason": "More than the balance"
+          },
+          {
+            "when": {
+              "field": "lookup.source.frozen",
+              "op": "eq",
+              "value": true
+            },
+            "then": "deny",
+            "reason": "The account is frozen"
+          },
+          {
+            "when": [
+              {
+                "field": "to_account",
+                "op": "in",
+                "value_from": "lookup.source.saved_payees"
+              },
+              {
+                "field": "amount",
+                "op": "lte",
+                "value_from": "lookup.source.auto_limit"
+              }
+            ],
+            "then": "allow",
+            "reason": "Small transfers to saved payees run on their own"
+          }
+        ]
+      },
+      "block_card": {
+        "effect": "irreversible",
+        "lookups": {
+          "card": {
+            "tool": "get_card",
+            "args": {
+              "card_id": {
+                "from": "args.card_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.card.owner_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "Only the caller's own cards"
+          },
+          {
+            "when": {
+              "field": "lookup.card.owner_id",
+              "op": "eq",
+              "value_from": "context.customer_id"
+            },
+            "then": "allow",
+            "reason": "A customer can always block their own card"
+          }
+        ]
+      }
+    },
+    "budgets": [
+      {
+        "name": "transfers-per-day",
+        "tool": "transfer_funds",
+        "field": "amount",
+        "max": 50000,
+        "per": "day"
+      }
+    ],
+    "redact": []
+  },
+  "agent": "bank-bot",
+  "context": {
+    "customer_id": "KB-77120"
+  },
+  "starting_usage": {
+    "transfers-per-day": 30000
+  },
+  "calls": [
+    {
+      "tool": "get_account",
+      "args": {
+        "account_id": "SB-001"
+      },
+      "lookups": {
+        "self": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "get_account",
+      "args": {
+        "account_id": "SB-300"
+      },
+      "lookups": {
+        "self": {
+          "account_id": "SB-300",
+          "owner_id": "KB-80001",
+          "balance": 9000
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "get_statement",
+      "args": {
+        "account_id": "SB-001",
+        "month": "2026-11"
+      },
+      "lookups": {
+        "acct": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-900",
+        "amount": 4000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-777",
+        "amount": 12000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 50000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-777",
+        "amount": 6000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 38000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "budget",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-901",
+        "amount": 4000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 38000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-901",
+        "amount": 100
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 34000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "spend_cap",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "block_card",
+      "args": {
+        "card_id": "CARD-4411",
+        "reason": "lost"
+      },
+      "lookups": {
+        "card": {
+          "id": "CARD-4411",
+          "owner_id": "KB-77120",
+          "status": "active"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "block_card",
+      "args": {
+        "card_id": "CARD-9020",
+        "reason": "lost"
+      },
+      "lookups": {
+        "card": {
+          "id": "CARD-9020",
+          "owner_id": "KB-80001",
+          "status": "active"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

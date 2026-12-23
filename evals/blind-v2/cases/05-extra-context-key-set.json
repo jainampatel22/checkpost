@@ -1,0 +1,133 @@
+{
+  "id": "05-extra-context-key-set",
+  "title": "Rules read a context key the agent does not list, and it is set",
+  "why": "A run may carry keys the agent does not list and rules can read them. Here the helpdesk passes channel=Phone and two rules hold on it.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "get_order",
+          "update_address",
+          "add_note"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          },
+          {
+            "when": {
+              "field": "context.channel",
+              "op": "eq",
+              "value": "phone"
+            },
+            "then": "hold",
+            "reason": "Address changes asked for by phone need a person"
+          }
+        ]
+      },
+      "add_note": {
+        "effect": "write",
+        "rules": [
+          {
+            "when": {
+              "field": "context.channel",
+              "op": "eq",
+              "value": "phone",
+              "optional": true
+            },
+            "then": "hold",
+            "reason": "Notes on phone tickets are reviewed"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101",
+    "channel": "Phone"
+  },
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "add_note",
+      "args": {
+        "order_id": "PC-5001",
+        "text": "Customer called about the gate code"
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "id": "29-order-ships-while-waiting",
+  "title": "A held address change is checked again when the person approves",
+  "why": "Packed orders wait for the warehouse to confirm. While they wait the order may ship, the order service may go down, or the record may come back without a status. Approval only forwards the call if the lookups and deny checks still pass at that moment.",
+  "policy": {
+    "version": 2,
+    "customer": "peepal-cart",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "support-bot": {
+        "tools": [
+          "update_address"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_order": {
+        "effect": "read"
+      },
+      "update_address": {
+        "effect": "write",
+        "lookups": {
+          "order": {
+            "tool": "get_order",
+            "args": {
+              "order_id": {
+                "from": "args.order_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.order.customer_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "That order belongs to another customer"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "not_in",
+              "value": [
+                "placed",
+                "packed"
+              ]
+            },
+            "then": "deny",
+            "reason": "The order has already left the warehouse"
+          },
+          {
+            "when": {
+              "field": "lookup.order.status",
+              "op": "eq",
+              "value": "packed"
+            },
+            "then": "hold",
+            "reason": "Packed orders need the warehouse to confirm"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "support-bot",
+  "context": {
+    "customer_id": "C-101"
+  },
+  "calls": [
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5001",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "packed"
+        }
+      },
+      "lookups_at_approval": {
+        "order": {
+          "id": "PC-5001",
+          "customer_id": "C-101",
+          "status": "packed"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5002",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "packed"
+        }
+      },
+      "lookups_at_approval": {
+        "order": {
+          "id": "PC-5002",
+          "customer_id": "C-101",
+          "status": "shipped"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5003",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5003",
+          "customer_id": "C-101",
+          "status": "packed"
+        }
+      },
+      "lookups_at_approval": {
+        "order": null
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5004",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5004",
+          "customer_id": "C-101",
+          "status": "packed"
+        }
+      },
+      "lookups_at_approval": {
+        "order": {
+          "id": "PC-5004",
+          "customer_id": "C-101"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "update_address",
+      "args": {
+        "order_id": "PC-5007",
+        "address": "14 Lake Road, Pune 411001"
+      },
+      "lookups": {
+        "order": {
+          "id": "PC-5007",
+          "customer_id": "C-101",
+          "status": "packed"
+        }
+      },
+      "lookups_at_approval": {
+        "order": {
+          "id": "PC-5007",
+          "customer_id": "C-101",
+          "status": "placed"
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "rule",
+        "forwarded": true
+      }
+    }
+  ]
+}

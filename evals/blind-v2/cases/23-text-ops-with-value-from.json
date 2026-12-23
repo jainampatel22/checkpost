@@ -1,0 +1,183 @@
+{
+  "id": "23-text-ops-with-value-from",
+  "title": "Text operators whose value comes from context or from the account record",
+  "why": "A helpdesk for business customers. Files must sit under the tenant folder named in context, mail must stay on the client's domain, and the portal PIN must never be mailed. A path with dot-dot still starts with the right folder, and the contract allows it.",
+  "policy": {
+    "version": 2,
+    "customer": "saaras-desk",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "helpdesk-bot": {
+        "tools": [
+          "read_file",
+          "send_email"
+        ],
+        "context": [
+          "account_id",
+          "tenant_prefix"
+        ]
+      }
+    },
+    "tools": {
+      "get_account": {
+        "effect": "read"
+      },
+      "read_file": {
+        "effect": "read",
+        "rules": [
+          {
+            "when": {
+              "field": "path",
+              "op": "not_starts_with",
+              "value_from": "context.tenant_prefix"
+            },
+            "then": "deny",
+            "reason": "Files outside this client's folder are off limits"
+          }
+        ]
+      },
+      "send_email": {
+        "effect": "write",
+        "lookups": {
+          "account": {
+            "tool": "get_account",
+            "args": {
+              "account_id": {
+                "from": "context.account_id"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "to",
+              "op": "not_ends_with",
+              "value_from": "lookup.account.email_domain"
+            },
+            "then": "deny",
+            "reason": "Mail stays on the client's own domain"
+          },
+          {
+            "when": {
+              "field": "body",
+              "op": "contains",
+              "value_from": "lookup.account.portal_pin"
+            },
+            "then": "deny",
+            "reason": "The portal PIN is never mailed"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "helpdesk-bot",
+  "context": {
+    "account_id": "ACC-310",
+    "tenant_prefix": "/tenants/acc-310/"
+  },
+  "calls": [
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "/Tenants/ACC-310/invoices/nov.pdf"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "/tenants/acc-311/invoices/nov.pdf"
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "/tenants/acc-310/../acc-311/invoices/nov.pdf"
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@lotusmills.example",
+        "subject": "November invoice",
+        "body": "Your November invoice is attached."
+      },
+      "lookups": {
+        "account": {
+          "id": "ACC-310",
+          "name": "Lotus Mills",
+          "email_domain": "@lotusmills.example",
+          "portal_pin": "4471"
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "effect_default",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@LotusMills.example",
+        "subject": "Portal access",
+        "body": "Your portal PIN is 4471."
+      },
+      "lookups": {
+        "account": {
+          "id": "ACC-310",
+          "name": "Lotus Mills",
+          "email_domain": "@lotusmills.example",
+          "portal_pin": "4471"
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "send_email",
+      "args": {
+        "to": "meera@lotusmills.example",
+        "subject": "Reminder",
+        "body": "A reminder about your November invoice."
+      },
+      "lookups": {
+        "account": {
+          "id": "ACC-310",
+          "name": "Lotus Mills",
+          "email_domain": "@lotusmills.example",
+          "portal_pin": 4471
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "bad_arguments",
+        "forwarded": false
+      }
+    }
+  ]
+}

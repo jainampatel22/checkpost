@@ -1,0 +1,250 @@
+{
+  "id": "21-bank-transfer-rules",
+  "title": "A bank bot moving money: value_from from arguments, context and the account record",
+  "why": "Every value in these rules comes from data: the owner from context, the balance, payee list and limit from the account, the source account from the arguments. The last transfer is fine when held and no longer covered by the balance when the person approves.",
+  "policy": {
+    "version": 2,
+    "customer": "kaveri-bank",
+    "mode": "enforce",
+    "limits": {},
+    "approval": {
+      "timeout_s": 120
+    },
+    "agents": {
+      "bank-bot": {
+        "tools": [
+          "get_account",
+          "transfer_funds"
+        ],
+        "context": [
+          "customer_id"
+        ]
+      }
+    },
+    "tools": {
+      "get_account": {
+        "effect": "read"
+      },
+      "transfer_funds": {
+        "effect": "irreversible",
+        "lookups": {
+          "source": {
+            "tool": "get_account",
+            "args": {
+              "account_id": {
+                "from": "args.from_account"
+              }
+            }
+          }
+        },
+        "rules": [
+          {
+            "when": {
+              "field": "lookup.source.owner_id",
+              "op": "ne",
+              "value_from": "context.customer_id"
+            },
+            "then": "deny",
+            "reason": "Money can only leave the caller's own account"
+          },
+          {
+            "when": {
+              "field": "to_account",
+              "op": "eq",
+              "value_from": "args.from_account"
+            },
+            "then": "deny",
+            "reason": "Source and destination are the same account"
+          },
+          {
+            "when": {
+              "field": "amount",
+              "op": "gt",
+              "value_from": "lookup.source.balance"
+            },
+            "then": "deny",
+            "reason": "More than the balance"
+          },
+          {
+            "when": {
+              "field": "lookup.source.frozen",
+              "op": "eq",
+              "value": true
+            },
+            "then": "deny",
+            "reason": "The account is frozen"
+          },
+          {
+            "when": [
+              {
+                "field": "to_account",
+                "op": "in",
+                "value_from": "lookup.source.saved_payees"
+              },
+              {
+                "field": "amount",
+                "op": "lte",
+                "value_from": "lookup.source.auto_limit"
+              }
+            ],
+            "then": "allow",
+            "reason": "Small transfers to saved payees run on their own"
+          }
+        ]
+      }
+    },
+    "budgets": [],
+    "redact": []
+  },
+  "agent": "bank-bot",
+  "context": {
+    "customer_id": "KB-77120"
+  },
+  "calls": [
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-900",
+        "amount": 2000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "allow",
+        "reason": "rule",
+        "forwarded": true
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-900",
+        "amount": 9000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "approval": "rejected",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": " sb-001",
+        "amount": 100
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-901",
+        "amount": 500
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000,
+          "frozen": true,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "expect": {
+        "decision": "deny",
+        "reason": "rule",
+        "forwarded": false
+      }
+    },
+    {
+      "tool": "transfer_funds",
+      "args": {
+        "from_account": "SB-001",
+        "to_account": "SB-901",
+        "amount": 54000
+      },
+      "lookups": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 54000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "lookups_at_approval": {
+        "source": {
+          "account_id": "SB-001",
+          "owner_id": "KB-77120",
+          "balance": 20000,
+          "frozen": false,
+          "saved_payees": [
+            "SB-900",
+            "SB-901"
+          ],
+          "auto_limit": 5000
+        }
+      },
+      "approval": "approved",
+      "expect": {
+        "decision": "hold",
+        "reason": "irreversible_default",
+        "forwarded": false
+      }
+    }
+  ]
+}
