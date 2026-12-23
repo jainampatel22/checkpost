@@ -1,11 +1,12 @@
 // One run of one agent: every tool call comes through call(), which decides it, logs it, waits for a person
 // when it is held, and only then lets it reach the real tool. No MCP wiring here (see proxy.ts), so every
 // failure path can be tested with a plain function standing in for the tool.
-import { addMoney, afterAttempt, afterForward, checkCaps, decide, newRunState, type Call, type RunState, type Verdict } from "./engine.ts";
-import type { Policy } from "./policy.ts";
+import { addMoney, afterAttempt, afterForward, beforeLookups, checkCaps, decide, newRunState, planLookups, type Call, type Facts, type LookupOutcome, type RunState, type Verdict } from "./engine.ts";
+import { readLookupAnswer } from "./lookup.ts";
+import { DEFAULT_LOOKUP_TIMEOUT_S, type Policy } from "./policy.ts";
 import { makeRedactor, type Redactor } from "./redact.ts";
-import { onApproval } from "./run.ts";
-import { dayOf, type ApprovalRow, type CallStatus, type Store } from "./store.ts";
+import { applyEdit, onApproval } from "./run.ts";
+import { dayOf, type ApprovalRow, type CallStatus, type LookupRecord, type Store } from "./store.ts";
 
 /** An MCP tool result. Only the parts the gateway itself writes are spelled out. */
 export interface ToolResult {
@@ -26,7 +27,15 @@ export interface GatewayOptions {
   agent: string;
   store: Store;
   runId: string;
-  /** send the call to the real tool */
+  /**
+   * What the run is about: named strings from the program that started it (a ticket's customer id, say). Fixed
+   * for the run. The agent cannot read or change it. Give the same object to `store.startRun`.
+   */
+  context?: Record<string, string>;
+  /**
+   * Send a call to the real tool. The gateway also uses this for the lookups of a version 2 policy: read calls
+   * it makes itself before it decides. Those carry a signal that aborts at `limits.lookup_timeout_s`.
+   */
   forward: (call: Call, ctx: CallContext) => Promise<ToolResult>;
   /** has this tool's definition changed since it was pinned? */
   toolChanged?: (tool: string) => boolean;
@@ -56,28 +65,98 @@ export class Gateway {
   async call(call: Call, ctx: CallContext = {}): Promise<ToolResult> {
     const { policy, agent, store, runId } = this.o;
     const shadow = policy.mode === "shadow";
+    const context = this.o.context ?? {};
     let verdict: Verdict;
     let callId: string;
+    let changed: boolean;
+    let early: Verdict | null;
     const stale = this.stalePolicy();
     if (stale) return this.failClosed(call, stale);
+    // The run as it stood when this call arrived. Lookups take time and other calls may arrive meanwhile, so the
+    // step and the repeat count of this call are fixed now.
+    const arrived = this.state;
     try {
-      this.loadDayBudgets();
-      verdict = decide(policy, agent, this.state, call, this.o.toolChanged?.(call.tool) ?? false);
+      changed = this.o.toolChanged?.(call.tool) ?? false;
+      early = beforeLookups(policy, agent, arrived, call, changed, context);
     } catch (e) {
       return this.failClosed(call, `it could not check the call (${message(e)})`);
     }
     this.state = afterAttempt(this.state, call);
+    const step = arrived.steps + 1;
+
+    // Checks 1 to 7 passed: fetch the facts this tool's rules read. Each lookup is logged as soon as it is back.
+    let lookups: LookupRecord[] = [];
     try {
-      const status: CallStatus = !shadow && verdict.decision === "deny" ? "blocked" : "decided";
-      callId = store.recordCall({ runId, step: this.state.steps, tool: call.tool, args: call.args, verdict, status });
+      callId = store.newCallId();
+      if (!early) lookups = await this.lookUp(callId, step, call, "decision");
     } catch (e) {
       return this.failClosed(call, `it could not write its log (${message(e)})`);
     }
-    this.o.log?.(`#${this.state.steps} ${call.tool}: ${verdict.decision} (${verdict.reason})${shadow && verdict.decision !== "allow" ? " [shadow: forwarded anyway]" : ""}`);
+    try {
+      this.loadDayBudgets();
+      const then: RunState = { ...this.state, steps: arrived.steps, repeats: arrived.repeats };
+      verdict = decide(policy, agent, then, call, changed, { context, lookups: outcomes(lookups) });
+    } catch (e) {
+      return this.failClosed(call, `it could not check the call (${message(e)})`);
+    }
+    try {
+      const status: CallStatus = !shadow && verdict.decision === "deny" ? "blocked" : "decided";
+      const kept = lookups.map((l) => (l.result === undefined ? l : { ...l, result: forLog(l.result) }));
+      store.recordCall({ id: callId, runId, step, tool: call.tool, args: call.args, verdict, status, lookups: kept });
+    } catch (e) {
+      return this.failClosed(call, `it could not write its log (${message(e)})`);
+    }
+    this.o.log?.(`#${step} ${call.tool}: ${verdict.decision} (${verdict.reason})${shadow && verdict.decision !== "allow" ? " [shadow: forwarded anyway]" : ""}`);
 
     if (shadow || verdict.decision === "allow") return this.send(callId, call, verdict, ctx);
     if (verdict.decision === "deny") return blocked(because(verdict));
-    return this.hold(callId, call, verdict, ctx);
+    return this.hold(callId, step, call, verdict, ctx);
+  }
+
+  /**
+   * Make the lookups a call of this tool needs, in the order they are written, and stop at the first one that
+   * fails. They go to the tool server through the same `forward` as any call, but they are the gateway's own:
+   * not a step, not a repeat, no cost, and the agent never sees the answer. Nothing is kept for the next call.
+   * Throws only when the log cannot be written.
+   */
+  private async lookUp(callId: string, step: number, call: Call, at: LookupRecord["at"]): Promise<LookupRecord[]> {
+    const { policy, store, runId } = this.o;
+    const made: LookupRecord[] = [];
+    for (const plan of planLookups(policy, call, this.o.context ?? {})) {
+      let record: LookupRecord;
+      if (!plan.ok) record = { name: plan.name, tool: plan.tool, ok: false, why: plan.why, at };
+      else if (this.o.toolChanged?.(plan.tool)) {
+        record = { name: plan.name, tool: plan.tool, args: plan.args, ok: false, why: `the definition of "${plan.tool}" changed since it was pinned`, at };
+      } else record = { name: plan.name, tool: plan.tool, args: plan.args, ...(await this.ask({ tool: plan.tool, args: plan.args })), at };
+      store.logLookup(runId, callId, step, { ...record, ...(record.result === undefined ? {} : { result: forLog(record.result) }) });
+      this.o.log?.(`#${step} lookup ${plan.name} (${plan.tool}): ${record.ok ? "ok" : `failed, ${record.why}`}`);
+      made.push(record);
+      if (!record.ok) break;
+    }
+    return made;
+  }
+
+  /** One lookup call, with the timeout. Never throws: every way it can go wrong is a failed lookup. */
+  private async ask(call: Call): Promise<{ ok: true; result: Record<string, unknown> } | { ok: false; why: string; result?: unknown }> {
+    const timeoutS = this.o.policy.limits.lookup_timeout_s ?? DEFAULT_LOOKUP_TIMEOUT_S;
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<"late">((resolve) => (timer = setTimeout(() => resolve("late"), timeoutS * 1000)));
+    try {
+      const asked = Promise.resolve().then(() => this.o.forward(call, { signal: abort.signal }));
+      asked.catch(() => {}); // an answer or an error that comes after the timeout is dropped
+      const answer = await Promise.race([asked, late]);
+      if (answer === "late") {
+        abort.abort();
+        return { ok: false, why: `"${call.tool}" did not answer within ${timeoutS} seconds` };
+      }
+      const outcome = readLookupAnswer(answer);
+      return outcome.ok ? outcome : { ...outcome, result: answer };
+    } catch (e) {
+      return { ok: false, why: "the call to the tool failed", result: { error: message(e) } };
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /** `per: day` budgets are shared by every run on the same store, so they are read fresh each time. */
@@ -109,7 +188,7 @@ export class Gateway {
   }
 
   /** Park the call, wait for a person, and act on the answer. Anything but a clean approval is not forwarded. */
-  private async hold(callId: string, call: Call, verdict: Verdict, ctx: CallContext): Promise<ToolResult> {
+  private async hold(callId: string, step: number, call: Call, verdict: Verdict, ctx: CallContext): Promise<ToolResult> {
     const { policy, store, runId, agent } = this.o;
     const timeoutS = policy.approval.timeout_s;
     let row: ApprovalRow;
@@ -126,8 +205,14 @@ export class Gateway {
       return this.finish(callId, row.status as CallStatus, `"${call.tool}" needed approval and ${why}`);
     }
     try {
+      // The world may have moved while the call waited. The lookups are made again, for the arguments that would
+      // be sent, and checks 8 to 12 run again on what they say now.
+      const edit = store.takeEdit(row.id) ?? undefined;
+      const final = edit ? { tool: call.tool, args: applyEdit(call.args, edit) } : call;
+      const lookups = await this.lookUp(callId, step, final, "approval");
       this.loadDayBudgets();
-      const answer = onApproval(policy, this.state, call, store.takeEdit(row.id) ?? undefined);
+      const facts: Facts = { context: this.o.context ?? {}, lookups: outcomes(lookups) };
+      const answer = onApproval(policy, this.state, call, edit, facts);
       if (!answer.ok) return this.finish(callId, "refused", `"${call.tool}" was approved, but it can no longer go through: ${because(answer.verdict)}`);
       return await this.send(callId, answer.call, verdict, ctx, answer.call !== call);
     } catch (e) {
@@ -225,6 +310,11 @@ export class Gateway {
   }
 }
 
+/** The lookups that were made, as the engine reads them. One that was not made is simply absent, and counts as failed. */
+function outcomes(made: LookupRecord[]): Record<string, LookupOutcome> {
+  return Object.fromEntries(made.map((l): [string, LookupOutcome] => [l.name, l.ok ? { ok: true, result: l.result as Record<string, unknown> } : { ok: false, why: l.why ?? "it failed" }]));
+}
+
 function blocked(why: string): ToolResult {
   return errorResult(`Blocked by checkpost: ${why}. The call was not run. Do not retry it.`);
 }
@@ -234,7 +324,7 @@ function errorResult(text: string): ToolResult {
 }
 
 /** Results can be large; the log keeps the start of the big ones. */
-function forLog(result: ToolResult): unknown {
+function forLog(result: unknown): unknown {
   const text = JSON.stringify(result);
   return text.length <= MAX_LOGGED_RESULT ? result : { truncated: true, bytes: text.length, start: text.slice(0, 2000) };
 }
