@@ -36,3 +36,5 @@ export type { BugName } from "./bugs.ts";
 
 export { DEMO_SCENARIOS, PEEPAL_TOOLS, makePeepalCart } from "./demo.ts";
 export type { DemoScenario, DemoStep, PeepalCart, PeepalSummary } from "./demo.ts";
+export { DEMO_SCENARIOS_V2, PEEPAL_TOOLS_V2, makePeepalCartV2, readPeepalFixture } from "./demo-v2.ts";
+export type { DemoScenarioV2, DemoStepV2, PeepalCartV2, PeepalCustomer, PeepalFixture, PeepalOrder, PeepalSummaryV2 } from "./demo-v2.ts";
