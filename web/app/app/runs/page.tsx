@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { History } from "lucide-react";
 import { ContextChips } from "@/components/Facts";
-import { PageHeader } from "@/components/app/Shell";
-import { Badge, Card, EmptyState, TD, TH, TR } from "@/components/ui";
+import { PageHeader } from "@/components/app/PageHeader";
+import { EmptyState, LINK, NUM, Panel, TABLE, TD, TH, TR, Tag } from "@/components/ui";
 import { listRuns } from "@/lib/data";
 import { clock, n } from "@/lib/format";
 import { ready } from "@/lib/runtime";
@@ -14,15 +13,16 @@ export default async function RunsPage() {
   return (
     <>
       <PageHeader crumb="Runs" title="Runs" description="One run is one session of one agent, about one thing: its context says what. Open a run to replay it call by call, with the facts behind each decision." />
-      <Card flush>
+      <Panel label={`${runs.length} ${runs.length === 1 ? "run" : "runs"}, newest first`} flush>
         {runs.length === 0 ? (
-          <EmptyState icon={History}>No runs yet. Run a scripted agent on the Try it page.</EmptyState>
+          <EmptyState>No runs yet. Run a scripted agent on the Try it page.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1040px] text-sm">
+            <table className={`${TABLE} min-w-[1080px]`}>
               <thead>
                 <tr>
                   <th className={TH}>Run</th>
+                  <th className={TH}>What it was</th>
                   <th className={TH}>Agent</th>
                   <th className={TH}>Context</th>
                   <th className={TH}>Mode</th>
@@ -35,40 +35,40 @@ export default async function RunsPage() {
                   <th className={TH}>Started</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="font-mono text-xs">
                 {runs.map(({ run, label, counts, calls, rules }) => (
                   <tr key={run.id} className={TR}>
-                    <td className={TD}>
-                      <Link href={`/app/runs/${run.id}`} className="font-mono text-xs text-teal-700 hover:underline">
+                    <td className={`${TD} whitespace-nowrap`}>
+                      <Link href={`/app/runs/${run.id}`} className={LINK}>
                         {run.id}
                       </Link>
-                      {label && <div className="mt-0.5 max-w-[240px] text-xs text-body">{label}</div>}
                     </td>
-                    <td className={`${TD} whitespace-nowrap font-mono text-xs`}>{run.agent}</td>
+                    <td className={`${TD} max-w-[280px] font-sans text-[13px] text-body`}>{label ?? <span className="font-mono text-xs text-muted">not scripted</span>}</td>
+                    <td className={`${TD} whitespace-nowrap text-body`}>{run.agent}</td>
                     <td className={TD}>
                       <ContextChips context={run.context} empty="none" short />
                     </td>
                     <td className={TD}>
                       <div className="flex flex-wrap gap-1.5">
-                        <Badge tone={run.mode === "shadow" ? "neutral" : "accent"}>{run.mode}</Badge>
-                        {rules === "v1" && <Badge>version 1 rules</Badge>}
-                        {!run.ended_at && <Badge tone="amber">open</Badge>}
+                        <Tag>{run.mode}</Tag>
+                        {rules === "v1" && <Tag>version 1 rules</Tag>}
+                        {!run.ended_at && <Tag>open</Tag>}
                       </div>
                     </td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums`}>{counts.calls}</td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums text-emerald-700`}>{counts.allowed}</td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums text-amber-700`}>{counts.held}</td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums text-red-700`}>{counts.denied}</td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums`}>{counts.forwarded}</td>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums`}>{n(calls.reduce((sum, c) => sum + c.facts.decision.length + c.facts.approval.length, 0))}</td>
-                    <td className={`${TD} whitespace-nowrap font-mono text-xs text-muted`}>{clock(run.started_at)}</td>
+                    <td className={`${TD} ${NUM} text-bright`}>{counts.calls}</td>
+                    <td className={`${TD} ${NUM} ${counts.allowed ? "text-allow" : "text-muted"}`}>{counts.allowed}</td>
+                    <td className={`${TD} ${NUM} ${counts.held ? "text-hold" : "text-muted"}`}>{counts.held}</td>
+                    <td className={`${TD} ${NUM} ${counts.denied ? "text-deny" : "text-muted"}`}>{counts.denied}</td>
+                    <td className={`${TD} ${NUM} text-bright`}>{counts.forwarded}</td>
+                    <td className={`${TD} ${NUM} text-info`}>{n(calls.reduce((sum, c) => sum + c.facts.decision.length + c.facts.approval.length, 0))}</td>
+                    <td className={`${TD} whitespace-nowrap text-muted`}>{clock(run.started_at)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </Card>
+      </Panel>
     </>
   );
 }

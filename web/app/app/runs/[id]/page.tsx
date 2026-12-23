@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Link2, ListOrdered, Tag } from "lucide-react";
 import { ChangedValues, ContextChips, LookupList, ReadValues } from "@/components/Facts";
-import { PageHeader } from "@/components/app/Shell";
-import { Badge, Card, DecisionBadge, Json, StatusBadge, TD, TH, TR, buttonClass } from "@/components/ui";
+import { PageHeader } from "@/components/app/PageHeader";
+import { DecisionTag, HazardStripe, Json, KpiRail, Label, Note, NUM, Panel, StatusTag, TABLE, TD, TH, TR, Tag, Timeline, TimelineItem, buttonClass, decisionTone } from "@/components/ui";
 import { CHECKS } from "@/lib/checks";
 import { runDetail } from "@/lib/data";
 import { clock, n, shortHash } from "@/lib/format";
@@ -24,28 +23,26 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         crumb="Runs"
         title={label ?? "Run"}
         description={
-          <>
-            <span className="font-mono text-xs text-ink">{run.id}</span> · {run.agent} · {run.mode} mode · started {clock(run.started_at)}
+          <span className="font-mono text-xs">
+            <span className="text-bright">{run.id}</span> · {run.agent} · {run.mode} mode · started {clock(run.started_at)}
             {run.ended_at ? ` · ended ${clock(run.ended_at)}` : " · still open"}
             {label && " · scripted agent"}
             {rules && ` · version ${rules === "v1" ? 1 : 2} rules`}
-          </>
+          </span>
         }
         action={
           <Link href="/app/runs" className={buttonClass("secondary")}>
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> All runs
+            All runs
           </Link>
         }
       />
 
-      <div className="mb-4 rounded-2xl border border-line bg-white px-5 py-4 shadow-soft" data-run-context>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <span className="inline-flex items-center gap-2 text-ink">
-            <Tag className="h-4 w-4 text-muted" aria-hidden /> What this run is about
-          </span>
+      <div className="rounded-sm border border-hairline bg-panel px-4 py-3" data-run-context>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Label>What this run is about</Label>
           <ContextChips context={run.context} needed={contextNeeded} empty="No context was given when this run started." />
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted">
+        <p className="mt-2 max-w-5xl text-xs leading-relaxed text-muted">
           Context is set by the program that starts the run, for example the helpdesk that opened the ticket. It is fixed for the run. The agent cannot read it or change it.{" "}
           {policyVersion < 2
             ? "This run was decided by a version 1 policy, whose rules read only the arguments of each call, so nothing below used it."
@@ -53,148 +50,155 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          ["Calls", counts.calls, `${counts.forwarded} reached a tool`],
-          ["Allowed", counts.allowed, "by a rule or by default"],
-          ["Held", counts.held, "waited for a person"],
-          ["Denied", counts.denied, run.mode === "shadow" ? "would be, in enforce mode" : "never reached a tool"],
-        ].map(([k, v, hint]) => (
-          <div key={k} className="rounded-2xl border border-line bg-white px-5 py-4 shadow-soft">
-            <div className="text-xs text-muted">{k}</div>
-            <div className="mt-1 text-3xl font-normal tabular-nums tracking-[-0.03em]">{v}</div>
-            <div className="mt-1 text-xs text-muted">{hint}</div>
-          </div>
-        ))}
+      <div className="mt-4">
+        <KpiRail
+          columns="grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
+          cells={[
+            { label: "Calls", value: counts.calls, hint: `${counts.forwarded} reached a tool` },
+            { label: "Allowed", value: counts.allowed, hint: "by a rule or by default", tone: "allow" },
+            { label: "Held", value: counts.held, hint: "waited for a person", tone: "hold" },
+            { label: "Denied", value: counts.denied, hint: run.mode === "shadow" ? "would be, in enforce mode" : "never reached a tool", tone: "deny" },
+            { label: "Lookups", value: lookupsMade, hint: "made by the gateway itself", tone: "info" },
+            { label: "Spend", value: n(spend), hint: "on forwarded calls" },
+          ]}
+        />
       </div>
 
-      <div className="mt-6 rounded-2xl border border-line bg-white px-5 py-4 shadow-soft">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="inline-flex items-center gap-2 text-ink">
-            <Link2 className="h-4 w-4 text-muted" aria-hidden /> Audit hash chain
-          </span>
-          <Badge tone={chain.ok ? "green" : "red"}>{chain.ok ? "intact" : "broken"}</Badge>
-          <span className="text-body">
-            {n(chain.entries)} entries in the log, {audit.length} from this run
-          </span>
-          <span className="font-mono text-xs text-muted">head {shortHash(chain.head)}</span>
-          <span className="text-body">Spend in this run: {n(spend)}</span>
-        </div>
-        {!chain.ok && <p className="mt-2 text-xs text-red-700">Entries {chain.problems.map((p) => p.seq).join(", ")} do not verify. Run `checkpost verify` for the details.</p>}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-sm border border-hairline bg-panel px-4 py-2.5 font-mono text-xs text-body">
+        <Label>Audit hash chain</Label>
+        <Tag>{chain.ok ? "intact" : "broken"}</Tag>
+        <span>
+          {n(chain.entries)} entries in the log, {audit.length} from this run
+        </span>
+        <span className="text-muted">head {shortHash(chain.head)}</span>
+        {!chain.ok && <span className="basis-full text-bright">Entries {chain.problems.map((p) => p.seq).join(", ")} do not verify. Run `checkpost verify` for the details.</span>}
       </div>
 
-      <h2 className="mb-3 mt-10 flex items-center gap-2 text-[15px] font-medium tracking-tight">
-        <ListOrdered className="h-4 w-4 text-muted" aria-hidden /> Replay, call by call
-      </h2>
-      <ol className="space-y-3">
+      <Label className="mb-1 mt-8">Replay, call by call</Label>
+      <Timeline>
         {calls.map((c) => {
           const check = CHECKS.find((k) => k.n === c.check_no);
           const meanwhile = events.filter((e) => c.decision === "hold" && e.ts >= c.created_at && (!c.finished_at || e.ts <= c.finished_at));
           return (
-            <li key={c.id} id={`step-${c.step}`} className="scroll-mt-20 rounded-2xl border border-line bg-white p-5 shadow-soft">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-canvas px-1.5 font-mono text-xs text-body ring-1 ring-inset ring-line">{c.step}</span>
-                <span className="font-mono text-sm font-medium">{c.tool}</span>
-                <DecisionBadge decision={c.decision} />
-                <StatusBadge status={c.status} />
-                {run.mode === "shadow" && c.decision !== "allow" && <Badge>shadow: forwarded anyway</Badge>}
-                <span className="ml-auto font-mono text-[11px] text-muted">{clock(c.created_at)}</span>
-              </div>
-              <p className="mt-3 text-sm text-ink">{c.detail}</p>
-              <p className="mt-1 text-xs text-muted">
-                Decided by check {c.check_no} of 16{check ? `: ${check.label.toLowerCase()}` : ""} <span className="font-mono">({c.reason})</span>
-                {c.facts.ruleText && (
-                  <>
-                    {" "}
-                    · rule {c.rule!.index + 1}: <span className="font-mono">{c.facts.ruleText}</span>
-                  </>
-                )}
-              </p>
-              {(c.facts.decision.length > 0 || c.facts.read.length > 0) && (
-                <div className="mt-3 space-y-2 rounded-xl border border-line bg-canvas/60 px-3 py-2.5" data-call-facts>
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-muted">The facts behind this decision</div>
-                  <LookupList lookups={c.facts.decision} label="The gateway fetched" />
-                  {c.facts.rule && (
-                    <p className="text-xs leading-relaxed text-body">
-                      <span className="text-muted">The rule that decided reads:</span> {c.facts.rule}
+            <TimelineItem key={c.id} id={`step-${c.step}`} n={c.step} tone={decisionTone(c.decision)} className="pb-3">
+              <div className="flex overflow-hidden rounded-sm border border-hairline bg-panel">
+                {c.decision === "hold" && <HazardStripe className="w-1.5 self-stretch" />}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-hairline px-4 py-2.5">
+                    <span className="font-mono text-sm font-medium text-bright">{c.tool}</span>
+                    <DecisionTag decision={c.decision} />
+                    <StatusTag status={c.status} />
+                    {run.mode === "shadow" && c.decision !== "allow" && <Tag>shadow: forwarded anyway</Tag>}
+                    <span className="label !text-body">
+                      check {c.check_no} · {c.reason}
+                    </span>
+                    <span className="ml-auto font-mono text-[11px] text-muted">{clock(c.created_at)}</span>
+                  </div>
+                  <div className="space-y-2.5 px-4 py-3">
+                    <p className="text-sm text-bright">{c.detail}</p>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Decided by check {c.check_no} of 16{check ? `: ${check.label.toLowerCase()}` : ""}
+                      {c.facts.ruleText && (
+                        <>
+                          {" "}
+                          · rule {c.rule!.index + 1}: <span className="font-mono text-body">{c.facts.ruleText}</span>
+                        </>
+                      )}
                     </p>
-                  )}
-                  <ReadValues read={c.facts.read} />
-                </div>
-              )}
-              {meanwhile.map((e) => (
-                <p key={e.ts} className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-inset ring-slate-200" data-event>
-                  <span className="text-muted">Meanwhile, in the shop ({clock(e.ts)}):</span> {e.what}
-                </p>
-              ))}
-              {c.approval && (
-                <p className="mt-2 text-xs text-body">
-                  Approval <span className="font-mono">{c.approval.id}</span>: <StatusBadge status={c.approval.status} />
-                  {c.approval.decided_by && ` by ${c.approval.decided_by}`}
-                  {c.approval.note && `, note: "${c.approval.note}"`}
-                </p>
-              )}
-              {c.facts.approval.length > 0 && (
-                <div className="mt-2 space-y-2 rounded-xl border border-line bg-canvas/60 px-3 py-2.5" data-approval-facts>
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-muted">Checked again when the person approved</div>
-                  <LookupList lookups={c.facts.approval} label="The gateway fetched again" />
-                  {c.facts.changed.length > 0 ? <ChangedValues changed={c.facts.changed} /> : <p className="text-xs text-body">The looked-up facts were the same as when the call was held.</p>}
-                </div>
-              )}
-              {c.error && <p className="mt-2 text-xs leading-relaxed text-red-700">{c.error}</p>}
-              <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
-                <div className="min-w-0">
-                  <div className="mb-1.5 text-[11px] uppercase tracking-[0.08em] text-muted">Arguments</div>
-                  <Json value={c.args} />
-                  {c.sent_args != null && (
-                    <>
-                      <div className="mb-1.5 mt-3 text-[11px] uppercase tracking-[0.08em] text-muted">Sent to the tool after the edit</div>
-                      <Json value={c.sent_args} />
-                    </>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="mb-1.5 text-[11px] uppercase tracking-[0.08em] text-muted">Result, as stored after redaction</div>
-                  {c.result != null ? <Json value={c.result} className="max-h-56 overflow-y-auto" /> : <p className="rounded-xl bg-canvas px-3 py-2.5 text-xs text-muted ring-1 ring-inset ring-line">No result. The call did not reach the tool.</p>}
+                    {(c.facts.decision.length > 0 || c.facts.read.length > 0) && (
+                      <div className="space-y-2" data-call-facts>
+                        <LookupList lookups={c.facts.decision} label="gateway fetched" />
+                        {c.facts.rule && (
+                          <p className="text-xs leading-relaxed text-body">
+                            <span className="text-muted">The rule that decided reads:</span> {c.facts.rule}
+                          </p>
+                        )}
+                        <ReadValues read={c.facts.read} />
+                      </div>
+                    )}
+                    {meanwhile.map((e) => (
+                      <Note key={e.ts} className="text-xs text-bright" data-event="">
+                        <span className="text-muted">Meanwhile, in the shop ({clock(e.ts)}):</span> {e.what}
+                      </Note>
+                    ))}
+                    {c.approval && (
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-body">
+                        <span>
+                          Approval <span className="font-mono text-muted">{c.approval.id}</span>
+                        </span>
+                        <StatusTag status={c.approval.status} />
+                        <span>
+                          {c.approval.decided_by && `by ${c.approval.decided_by}`}
+                          {c.approval.note && `, note: "${c.approval.note}"`}
+                        </span>
+                      </p>
+                    )}
+                    {c.facts.approval.length > 0 && (
+                      <div className="space-y-2" data-approval-facts>
+                        <Label>Checked again when the person approved</Label>
+                        <LookupList lookups={c.facts.approval} label="gateway fetched again" />
+                        {c.facts.changed.length > 0 ? <ChangedValues changed={c.facts.changed} /> : <p className="text-xs text-body">The looked-up facts were the same as when the call was held.</p>}
+                      </div>
+                    )}
+                    {c.error && (
+                      <Note tone="deny" className="text-xs text-bright">
+                        {c.error}
+                      </Note>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-px border-t border-hairline bg-hairline lg:grid-cols-2">
+                    <div className="min-w-0 bg-panel px-4 py-3">
+                      <Label className="mb-2">Arguments</Label>
+                      <Json value={c.args} />
+                      {c.sent_args != null && (
+                        <>
+                          <Label className="mb-2 mt-3">Sent to the tool after the edit</Label>
+                          <Json value={c.sent_args} />
+                        </>
+                      )}
+                    </div>
+                    <div className="min-w-0 bg-panel px-4 py-3">
+                      <Label className="mb-2">Result, as stored after redaction</Label>
+                      {c.result != null ? <Json value={c.result} className="max-h-56 overflow-y-auto" /> : <p className="rounded-xs border border-hairline bg-inset px-3 py-2.5 font-mono text-xs text-muted">No result. The call did not reach the tool.</p>}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </li>
+            </TimelineItem>
           );
         })}
-      </ol>
+      </Timeline>
 
-      <div className="mt-10">
-        <Card title="Audit entries of this run" description="Each entry stores the hash of the one before it. A changed or deleted row breaks every hash after it." icon={Link2} flush>
-          <div className="max-h-[420px] overflow-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead>
-                <tr>
-                  <th className={`${TH} text-right`}>Seq</th>
-                  <th className={TH}>Time</th>
-                  <th className={TH}>Entry</th>
-                  <th className={TH}>Previous hash</th>
-                  <th className={TH}>Hash</th>
-                  <th className={TH}>Verified</th>
+      <Panel label="Audit entries of this run" description="Each entry stores the hash of the one before it. A changed or deleted row breaks every hash after it." flush className="mt-6">
+        <div className="max-h-[420px] overflow-auto">
+          <table className={`${TABLE} min-w-[640px]`}>
+            <thead>
+              <tr>
+                <th className={`${TH} w-16 text-right`}>Seq</th>
+                <th className={TH}>Time</th>
+                <th className={TH}>Entry</th>
+                <th className={TH}>Previous hash</th>
+                <th className={TH}>Hash</th>
+                <th className={TH}>Verified</th>
+              </tr>
+            </thead>
+            <tbody className="font-mono text-xs">
+              {audit.map((e) => (
+                <tr key={e.seq} className={TR}>
+                  <td className={`${TD} ${NUM} text-muted`}>{e.seq}</td>
+                  <td className={`${TD} whitespace-nowrap text-muted`}>{clock(e.ts)}</td>
+                  <td className={`${TD} text-bright`}>{e.kind}</td>
+                  <td className={`${TD} text-muted`}>{shortHash(e.prev_hash)}</td>
+                  <td className={`${TD} text-body`}>{shortHash(e.hash)}</td>
+                  <td className={TD}>
+                    <Tag>{broken.has(e.seq) ? "broken" : "ok"}</Tag>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {audit.map((e) => (
-                  <tr key={e.seq} className={TR}>
-                    <td className={`${TD} text-right font-mono text-xs tabular-nums`}>{e.seq}</td>
-                    <td className={`${TD} whitespace-nowrap font-mono text-xs text-muted`}>{clock(e.ts)}</td>
-                    <td className={`${TD} font-mono text-xs`}>{e.kind}</td>
-                    <td className={`${TD} font-mono text-xs text-muted`}>{shortHash(e.prev_hash)}</td>
-                    <td className={`${TD} font-mono text-xs text-muted`}>{shortHash(e.hash)}</td>
-                    <td className={TD}>
-                      <Badge tone={broken.has(e.seq) ? "red" : "green"}>{broken.has(e.seq) ? "broken" : "ok"}</Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
     </>
   );
 }
