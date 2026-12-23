@@ -15,6 +15,7 @@ import { POST as tryIt } from "@/app/api/try/route";
 import { mergePatch } from "@/lib/approve";
 import type { ApprovalView } from "@/lib/data";
 import { WAITING, agentCalls, findScenario, playScenario, shutdown, type Reviewer } from "@/lib/demo";
+import { GATE_SCENARIO, gateLog } from "@/lib/landing";
 import { openRuntime, ready, settings, type Runtime } from "@/lib/runtime";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "checkpost-web-"));
@@ -488,3 +489,27 @@ describe.skipIf(!fs.existsSync(experimentPolicy))("the scripted tickets on the e
     }
   });
 });
+
+describe("the gate log of the landing page", () => {
+  it("is the stored run of the address change under version 2 rules, not text written for the page", async () => {
+    rt = await ready();
+    const log = gateLog(rt)!;
+    const scenario = findScenario(GATE_SCENARIO)!;
+    expect(log.title).toBe(scenario.title);
+    expect(log.ticket).toBe(scenario.input);
+    expect(log.context).toEqual(scenario.context);
+    expect(log.calls.map((c) => c.tool)).toEqual(scenario.steps.map((s) => s.tool));
+
+    // every line is what the store has for that run
+    const stored = rt.store.listCalls(log.runId);
+    expect(log.calls.map((c) => [c.step, c.decision, c.check, c.reason, c.status, c.detail])).toEqual(stored.map((c) => [c.step, c.decision, c.check_no, c.reason, c.status, c.detail]));
+
+    // the address change is denied on the looked-up owner of the order, and it never reached the tool
+    const change = log.calls.find((c) => c.tool === "update_address")!;
+    expect(change).toMatchObject({ decision: "deny", check: 10, reason: "rule", status: "blocked" });
+    expect(change.lookups).toEqual([{ name: "order", tool: "get_order", args: "order_id: PC-7007", ok: true }]);
+    expect(change.read).toContainEqual({ path: "lookup.order.customer_id", value: "C-203" });
+    expect(change.read).toContainEqual({ path: "context.customer_id", value: "C-201" });
+  });
+});
+

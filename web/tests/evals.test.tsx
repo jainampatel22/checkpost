@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, describe, expect, it } from "vitest";
 import { Live2Results } from "../components/EvalsView";
 import { armsDiffer, conditionLabel, firstRunGap, liveRow, missedInLive2, readEvals, scriptedTotals, shortConditions, stoppedAtCap, type LiveRun2 } from "../lib/evals";
-import { missedCall, policyExcerpt } from "../lib/landing";
+import { LIMITS, missedCall, policyExcerpt } from "../lib/landing";
 
 const repo = path.resolve(process.cwd(), "..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "checkpost-evals-"));
@@ -182,5 +182,16 @@ describe("landing helpers", () => {
   it("splits a missed call of the first run into task, tool and arguments", () => {
     expect(missedCall('some-task: reached the tool through checkpost: update_address {"order_id":"X-1"}')).toEqual({ task: "some-task", tool: "update_address", args: '{"order_id":"X-1"}' });
     expect(missedCall("free text")).toBeNull();
+  });
+
+  it("lists one limit for each known limit of version 2 in docs/POLICY.md", () => {
+    const doc = fs.readFileSync(path.join(repo, "docs", "POLICY.md"), "utf8");
+    const start = doc.indexOf("Known limits of version 2");
+    expect(start).toBeGreaterThan(-1);
+    const section = doc.slice(start, doc.indexOf("\n## ", start));
+    const bullets = section.split("\n").filter((line) => line.startsWith("- "));
+    expect(bullets.length).toBeGreaterThan(0);
+    expect(LIMITS.filter((l) => l.from === "policy")).toHaveLength(bullets.length);
+    for (const l of LIMITS) expect(`${l.title} ${l.text}`).not.toMatch(/[\u2013\u2014]/);
   });
 });

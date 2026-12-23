@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { buttonClass } from "@/components/ui";
 
 const TABS: { id: string; label: string; lines: { cmd: string; note?: string }[] }[] = [
   {
@@ -14,7 +14,7 @@ const TABS: { id: string; label: string; lines: { cmd: string; note?: string }[]
   },
   {
     id: "gateway",
-    label: "Gateway",
+    label: "Add it to an agent",
     lines: [
       { cmd: "npx tsx src/bin.ts check config/peepal-cart-v2.yaml", note: "validate a policy" },
       {
@@ -39,14 +39,6 @@ const TABS: { id: string; label: string; lines: { cmd: string; note?: string }[]
       { cmd: "npm run bench", note: "what the gateway adds to one call" },
     ],
   },
-  {
-    id: "docker",
-    label: "Docker",
-    lines: [
-      { cmd: "cp .env.example .env", note: "optional settings" },
-      { cmd: "docker compose up --build", note: "see the README for what the compose file starts" },
-    ],
-  },
 ];
 
 export default function RunTabs() {
@@ -63,28 +55,35 @@ export default function RunTabs() {
     }
   };
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
-      <div className="flex items-center justify-between border-b border-line bg-[#fbfbfc]">
+    <div className="rounded-sm border border-hairline bg-panel">
+      <div className="flex items-stretch justify-between border-b border-hairline">
         <div className="flex overflow-x-auto" role="tablist" aria-label="Run commands">
           {TABS.map((t) => (
-            <button key={t.id} role="tab" aria-selected={t.id === tab} onClick={() => setTab(t.id)} className={`relative px-3 py-3 text-sm transition-colors sm:px-5 ${t.id === tab ? "bg-white text-ink" : "text-body hover:text-ink"}`}>
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={t.id === tab}
+              onClick={() => setTab(t.id)}
+              className={`relative h-10 shrink-0 border-r border-hairline px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors ${t.id === tab ? "bg-inset text-bright" : "text-muted hover:text-bright"}`}
+            >
               {t.label}
-              {t.id === tab && <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-rose to-teal" aria-hidden />}
+              {t.id === tab && <span className="absolute inset-x-0 top-0 h-0.5 bg-hold" aria-hidden />}
             </button>
           ))}
         </div>
-        <button onClick={copy} className="mr-3 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-body hover:bg-canvas hover:text-ink">
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
-          {copied ? "Copied" : "Copy"}
-        </button>
+        <span className="flex items-center px-2">
+          <button onClick={copy} className={buttonClass("ghost", "sm")} aria-live="polite">
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </span>
       </div>
-      <div className="space-y-2.5 overflow-x-auto px-5 py-5 font-mono text-[13px] leading-6 sm:px-6">
+      <div className="space-y-3 bg-inset px-4 py-4 font-mono text-[13px] leading-6" role="tabpanel">
         {active.lines.map((l) => (
           <div key={l.cmd}>
-            {l.note && <div className="select-none text-teal-700"># {l.note}</div>}
+            {l.note && <div className="select-none text-muted"># {l.note}</div>}
             <div className="whitespace-pre-wrap break-words">
-              <span className="select-none text-muted">$ </span>
-              <span className="text-ink">{l.cmd}</span>
+              <span className="select-none text-hold">$ </span>
+              <span className="text-bright">{l.cmd}</span>
             </div>
           </div>
         ))}
