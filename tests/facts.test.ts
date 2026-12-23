@@ -185,7 +185,9 @@ describe("lookups: facts fetched before the decision", () => {
       // even when a result is on the table, the call is denied: the lookup could not have been made
       expect(judge(p, call, facts())).toMatchObject({ decision: "deny", reason: "lookup_failed", check: 8 });
     }
-    for (const order_id of ["PC-5006", "", 5006, 0, true, false]) expect(planLookups(p, { tool: "update_address", args: { order_id } }, MINE)[0]!.ok).toBe(true);
+    for (const order_id of ["PC-5006", 5006, 0, true, false]) expect(planLookups(p, { tool: "update_address", args: { order_id } }, MINE)[0]!.ok).toBe(true);
+    // an empty string is a string, but nothing can be looked up by it: read the strict way (see "open points" below)
+    expect(planLookups(p, { tool: "update_address", args: { order_id: "" } }, MINE)[0]!.ok).toBe(false);
   });
 
   test("a from path through something that is not an object, or into context that is not set, fails too", () => {
@@ -586,5 +588,81 @@ describe("a version 1 policy gets the same answers as before", () => {
     expect(missingContext(v1, "bot", {})).toEqual([]);
     expect(beforeLookups(v1, "bot", fresh, { tool: "pay", args: {} })).toBeNull();
     expect(planLookups(v1, { tool: "pay", args: {} })).toEqual([]);
+  });
+});
+
+// Points the page leaves open, each settled the strict way. They are listed as questions in the phase report.
+describe("open points, read the strict way", () => {
+  const stock = { stock: { tool: "get_order", args: { order_id: { from: "args.order_id" } } } };
+  const reads = (cond: Json) => policy({
+    version: 2,
+    agents: { "support-bot": { tools: ["*"] } },
+    tools: { get_order: { effect: "read" }, reserve: { effect: "write", lookups: stock, rules: [{ when: cond, then: "deny", reason: "held back" }] } },
+  });
+  const reserve = (args: Json = { order_id: "PC-5006", path: "/tenants/acc-310/a.txt" }): Call => ({ tool: "reserve", args });
+  const withStock = (result: Json): Facts => ({ lookups: { stock: ok(result) } });
+
+  test("a looked-up path that has to step into a null is bad_arguments, with or without optional", () => {
+    for (const optional of [false, true]) {
+      const p = reads({ field: "lookup.stock.hold.reason", op: "eq", value: "recall", optional });
+      expect(brief(judge(p, reserve(), withStock({ hold: null })))).toBe("deny/bad_arguments");
+      expect(judge(p, reserve(), withStock({ hold: null })).detail).toContain("cannot be reached");
+    }
+  });
+  test("the last key being null or absent is still just missing: optional makes the condition false", () => {
+    const p = reads({ field: "lookup.stock.hold.reason", op: "eq", value: "recall", optional: true });
+    expect(brief(judge(p, reserve(), withStock({ hold: { reason: null } })))).toBe("allow/effect_default");
+    expect(brief(judge(p, reserve(), withStock({ hold: {} })))).toBe("allow/effect_default");
+    expect(brief(judge(p, reserve(), withStock({})))).toBe("allow/effect_default");
+    const must = reads({ field: "lookup.stock.hold.reason", op: "eq", value: "recall" });
+    expect(brief(judge(must, reserve(), withStock({ hold: {} })))).toBe("deny/bad_arguments");
+  });
+  test("an argument path keeps what version 1 does: a null on the way is missing", () => {
+    const p = reads({ field: "args.hold.reason", op: "eq", value: "recall", optional: true });
+    expect(brief(judge(p, reserve({ order_id: "PC-5006", hold: null }), withStock({})))).toBe("allow/effect_default");
+  });
+  test("a value_from that points through a null in a lookup is bad_arguments too", () => {
+    const p = reads({ field: "args.path", op: "eq", value_from: "lookup.stock.hold.reason" });
+    expect(brief(judge(p, reserve(), withStock({ hold: null })))).toBe("deny/bad_arguments");
+  });
+
+  test("an empty value_from cannot be used with the text ops: every text starts with nothing", () => {
+    for (const op of ["starts_with", "not_starts_with", "ends_with", "not_ends_with", "contains", "not_contains"]) {
+      for (const empty of ["", "   ", "\u3000"]) {
+        const p = reads({ field: "args.path", op, value_from: "lookup.stock.root" });
+        const v = judge(p, reserve(), withStock({ root: empty }));
+        expect(brief(v), `${op} ${JSON.stringify(empty)}`).toBe("deny/bad_arguments");
+        expect(v.detail).toContain('value_from "lookup.stock.root" is empty');
+      }
+    }
+    const allow = policy({
+      version: 2, agents: { "support-bot": { tools: ["*"] } },
+      tools: { get_order: { effect: "read" }, reserve: { effect: "irreversible", lookups: stock, rules: [{ when: { field: "args.path", op: "starts_with", value_from: "lookup.stock.root" }, then: "allow" }] } },
+    });
+    expect(brief(judge(allow, reserve(), withStock({ root: "" })))).toBe("deny/bad_arguments"); // not allow/rule
+    expect(brief(judge(allow, reserve(), withStock({ root: "/tenants/acc-310/" })))).toBe("allow/rule");
+  });
+  test("an empty string is still a value for eq, ne, in and not_in", () => {
+    const eq = reads({ field: "args.path", op: "eq", value_from: "lookup.stock.root" });
+    expect(brief(judge(eq, reserve({ order_id: "PC-5006", path: "" }), withStock({ root: " " })))).toBe("deny/rule");
+    expect(brief(judge(eq, reserve(), withStock({ root: "" })))).toBe("allow/effect_default");
+    const among = reads({ field: "args.path", op: "in", value_from: "lookup.stock.roots" });
+    expect(brief(judge(among, reserve({ order_id: "PC-5006", path: "" }), withStock({ roots: ["", "/a"] })))).toBe("deny/rule");
+  });
+  test("a value written in the file is not touched by this: version 1 files keep their meaning", () => {
+    const p = policy({ agents: { "support-bot": { tools: ["*"] } }, tools: { reserve: { effect: "write", rules: [{ when: { field: "path", op: "starts_with", value: "" }, then: "deny" }] } } });
+    expect(brief(decide(p, "support-bot", fresh, reserve()))).toBe("deny/rule");
+  });
+
+  test("a from value that is an empty string, or only spaces, cannot be looked up", () => {
+    const p = reads({ field: "lookup.stock.count", op: "lt", value: 1 });
+    for (const id of ["", "  ", "\u3000"]) {
+      const [plan] = planLookups(p, reserve({ order_id: id }));
+      expect(plan).toEqual({ name: "stock", tool: "get_order", ok: false, why: 'its argument "order_id" comes from args.order_id, which is empty' });
+      expect(brief(simulate(p, "support-bot", [{ ...reserve({ order_id: id }), lookups: { stock: { count: 5 } } }])[0]!.verdict)).toBe("deny/lookup_failed");
+    }
+    expect(planLookups(p, reserve({ order_id: " PC-5006 " }))[0]).toMatchObject({ ok: true, args: { order_id: " PC-5006 " } }); // sent as given
+    expect(planLookups(p, reserve({ order_id: 0 }))[0]).toMatchObject({ ok: true, args: { order_id: 0 } });
+    expect(planLookups(p, reserve({ order_id: false }))[0]).toMatchObject({ ok: true, args: { order_id: false } });
   });
 });

@@ -3,7 +3,7 @@
 // facts; nothing here does I/O.
 // The checks run in the order of the table in docs/POLICY.md and the first one that fires decides.
 import { bug } from "./bugs.ts";
-import { evaluate, locate, readPath, setContext, type Scope } from "./conditions.ts";
+import { clean, evaluate, locate, readPath, setContext, type Scope } from "./conditions.ts";
 import { has, patternMatches, splitPath, type Budget, type Policy, type Rule } from "./policy.ts";
 
 export type Decision = "allow" | "hold" | "deny";
@@ -137,6 +137,8 @@ export function planLookups(policy: Policy, call: Call, context: Facts["context"
       const at = locate(source.from, call.args, scope);
       const usable = at.found && (typeof at.value === "string" || typeof at.value === "boolean" || (typeof at.value === "number" && Number.isFinite(at.value)));
       if (!usable) return { name, tool: lookup.tool, ok: false, why: `its argument "${key}" comes from ${source.from}, which is ${at.found ? "not a string, a number or a boolean" : "missing"}` };
+      // nothing can be looked up by an empty id, so a string that is empty once cleaned is not asked about
+      if (typeof at.value === "string" && clean(at.value) === "") return { name, tool: lookup.tool, ok: false, why: `its argument "${key}" comes from ${source.from}, which is empty` };
       args[key] = at.value as string | number | boolean;
     }
     if (bug("lookup_rules_applied") && wouldBeDenied(policy, { tool: lookup.tool, args })) {

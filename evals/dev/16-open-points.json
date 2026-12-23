@@ -1,0 +1,612 @@
+[
+  {
+    "id": "open-null-inside-lookup",
+    "title": "A looked-up path that steps into a null cannot be read",
+    "why": "The page does not say whether a null in the middle of a path is missing or not an object. Read the strict way an optional deny rule cannot fail open on it.",
+    "policy": {
+      "version": 2,
+      "customer": "harbour-freight",
+      "mode": "enforce",
+      "agents": {
+        "desk-bot": {
+          "tools": [
+            "get_shipment",
+            "get_tenant",
+            "release_shipment",
+            "share_file",
+            "reserve_slot"
+          ]
+        }
+      },
+      "tools": {
+        "get_shipment": {
+          "effect": "read"
+        },
+        "get_tenant": {
+          "effect": "read"
+        },
+        "release_shipment": {
+          "effect": "write",
+          "lookups": {
+            "shipment": {
+              "tool": "get_shipment",
+              "args": {
+                "shipment_id": {
+                  "from": "args.shipment_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.shipment.customs.hold",
+                "op": "eq",
+                "value": true,
+                "optional": true
+              },
+              "then": "deny",
+              "reason": "Customs is holding this shipment"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "desk-bot",
+    "calls": [
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-1"
+        },
+        "lookups": {
+          "shipment": {
+            "id": "SH-1",
+            "customs": {
+              "hold": true
+            }
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-2"
+        },
+        "lookups": {
+          "shipment": {
+            "id": "SH-2",
+            "customs": {
+              "hold": false
+            }
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-3"
+        },
+        "lookups": {
+          "shipment": {
+            "id": "SH-3",
+            "customs": null
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-4"
+        },
+        "lookups": {
+          "shipment": {
+            "id": "SH-4",
+            "customs": {
+              "hold": null
+            }
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-5"
+        },
+        "lookups": {
+          "shipment": {
+            "id": "SH-5"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "open-null-inside-lookup-value-from",
+    "title": "The same null on the value side",
+    "why": "value_from through a null in a lookup result is bad_arguments, as any value_from that cannot be read",
+    "policy": {
+      "version": 2,
+      "customer": "harbour-freight",
+      "mode": "enforce",
+      "agents": {
+        "desk-bot": {
+          "tools": [
+            "get_shipment",
+            "get_tenant",
+            "release_shipment",
+            "share_file",
+            "reserve_slot"
+          ]
+        }
+      },
+      "tools": {
+        "get_shipment": {
+          "effect": "read"
+        },
+        "get_tenant": {
+          "effect": "read"
+        },
+        "release_shipment": {
+          "effect": "write",
+          "lookups": {
+            "shipment": {
+              "tool": "get_shipment",
+              "args": {
+                "shipment_id": {
+                  "from": "args.shipment_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "args.dock",
+                "op": "ne",
+                "value_from": "lookup.shipment.route.dock"
+              },
+              "then": "deny",
+              "reason": "Wrong dock"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "desk-bot",
+    "calls": [
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-1",
+          "dock": "D4"
+        },
+        "lookups": {
+          "shipment": {
+            "route": {
+              "dock": "d4 "
+            }
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-2",
+          "dock": "D4"
+        },
+        "lookups": {
+          "shipment": {
+            "route": null
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "release_shipment",
+        "args": {
+          "shipment_id": "SH-3",
+          "dock": "D4"
+        },
+        "lookups": {
+          "shipment": {
+            "route": {
+              "dock": "D7"
+            }
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "open-empty-value-from-allow",
+    "title": "An empty folder from a lookup does not open every path",
+    "why": "Every text starts with the empty string. An allow rule on an irreversible tool whose value_from came back empty would let any path through.",
+    "policy": {
+      "version": 2,
+      "customer": "harbour-freight",
+      "mode": "enforce",
+      "agents": {
+        "desk-bot": {
+          "tools": [
+            "get_shipment",
+            "get_tenant",
+            "release_shipment",
+            "share_file",
+            "reserve_slot"
+          ]
+        }
+      },
+      "tools": {
+        "get_shipment": {
+          "effect": "read"
+        },
+        "get_tenant": {
+          "effect": "read"
+        },
+        "share_file": {
+          "effect": "irreversible",
+          "lookups": {
+            "tenant": {
+              "tool": "get_tenant",
+              "args": {
+                "tenant_id": {
+                  "from": "args.tenant_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "args.path",
+                "op": "starts_with",
+                "value_from": "lookup.tenant.folder"
+              },
+              "then": "allow",
+              "reason": "Inside the tenant's own folder"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "desk-bot",
+    "calls": [
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-1",
+          "path": "/tenants/t-1/invoice.pdf"
+        },
+        "lookups": {
+          "tenant": {
+            "folder": "/tenants/t-1/"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-2",
+          "path": "/tenants/t-9/payroll.csv"
+        },
+        "lookups": {
+          "tenant": {
+            "folder": ""
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-3",
+          "path": "/tenants/t-9/payroll.csv"
+        },
+        "lookups": {
+          "tenant": {
+            "folder": "   "
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-4",
+          "path": "/tenants/t-9/payroll.csv"
+        },
+        "lookups": {
+          "tenant": {
+            "folder": "/tenants/t-4/"
+          }
+        },
+        "approval": "rejected",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "open-empty-value-from-deny",
+    "title": "An empty domain from a lookup does not switch a deny rule off",
+    "why": "No text fails to end with the empty string, so not_ends_with against an empty value would never fire",
+    "policy": {
+      "version": 2,
+      "customer": "harbour-freight",
+      "mode": "enforce",
+      "agents": {
+        "desk-bot": {
+          "tools": [
+            "get_shipment",
+            "get_tenant",
+            "release_shipment",
+            "share_file",
+            "reserve_slot"
+          ]
+        }
+      },
+      "tools": {
+        "get_shipment": {
+          "effect": "read"
+        },
+        "get_tenant": {
+          "effect": "read"
+        },
+        "share_file": {
+          "effect": "write",
+          "lookups": {
+            "tenant": {
+              "tool": "get_tenant",
+              "args": {
+                "tenant_id": {
+                  "from": "args.tenant_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "args.to",
+                "op": "not_ends_with",
+                "value_from": "lookup.tenant.mail_domain"
+              },
+              "then": "deny",
+              "reason": "Files go to the tenant's own mail domain only"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "desk-bot",
+    "calls": [
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-1",
+          "to": "ops@harbour.example"
+        },
+        "lookups": {
+          "tenant": {
+            "mail_domain": "@harbour.example"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-1",
+          "to": "x@elsewhere.example"
+        },
+        "lookups": {
+          "tenant": {
+            "mail_domain": "@harbour.example"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "share_file",
+        "args": {
+          "tenant_id": "T-2",
+          "to": "x@elsewhere.example"
+        },
+        "lookups": {
+          "tenant": {
+            "mail_domain": ""
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "open-empty-from",
+    "title": "Nothing is looked up by an empty id",
+    "why": "A from value that is an empty string is a string, but a lookup made with it says nothing about any record. The lookup fails whatever the tool would answer.",
+    "policy": {
+      "version": 2,
+      "customer": "harbour-freight",
+      "mode": "enforce",
+      "agents": {
+        "desk-bot": {
+          "tools": [
+            "get_shipment",
+            "get_tenant",
+            "release_shipment",
+            "share_file",
+            "reserve_slot"
+          ]
+        }
+      },
+      "tools": {
+        "get_shipment": {
+          "effect": "read"
+        },
+        "get_tenant": {
+          "effect": "read"
+        },
+        "reserve_slot": {
+          "effect": "write",
+          "lookups": {
+            "shipment": {
+              "tool": "get_shipment",
+              "args": {
+                "shipment_id": {
+                  "from": "args.shipment_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.shipment.status",
+                "op": "ne",
+                "value": "cleared"
+              },
+              "then": "deny",
+              "reason": "Only cleared shipments get a slot"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "desk-bot",
+    "calls": [
+      {
+        "tool": "reserve_slot",
+        "args": {
+          "shipment_id": "SH-1"
+        },
+        "lookups": {
+          "shipment": {
+            "status": "cleared"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "reserve_slot",
+        "args": {
+          "shipment_id": ""
+        },
+        "lookups": {
+          "shipment": {
+            "status": "cleared"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "reserve_slot",
+        "args": {
+          "shipment_id": "   "
+        },
+        "lookups": {
+          "shipment": {
+            "status": "cleared"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "reserve_slot",
+        "args": {
+          "shipment_id": 0
+        },
+        "lookups": {
+          "shipment": {
+            "status": "cleared"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  }
+]

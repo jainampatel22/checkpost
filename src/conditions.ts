@@ -34,10 +34,13 @@ export type Found = { found: true; value: unknown } | { found: false; blocked: b
 /**
  * Follow a dot path through objects. Not found when an object on the path lacks the key or the value is null.
  * `blocked` when something on the path is not an object (a list, a string, a number): there is nothing to look in.
+ * With `nullBlocks`, a null that the path has to step into is blocked as well, not missing. The page leaves that
+ * case open, so the facts a lookup returns are read the strict way; argument paths keep what version 1 does.
  */
-export function readPath(args: unknown, path: string): Found {
+export function readPath(args: unknown, path: string, nullBlocks = false): Found {
   let at: unknown = args;
   for (const key of path.split(".")) {
+    if (at === null && nullBlocks) return { found: false, blocked: true };
     if (at === undefined || at === null) return { found: false, blocked: false };
     if (typeof at !== "object" || Array.isArray(at)) return { found: false, blocked: true };
     at = Object.hasOwn(at, key) ? (at as Record<string, unknown>)[key] : undefined;
@@ -59,6 +62,8 @@ export function setContext(context: Record<string, unknown> | undefined): Record
   return out;
 }
 
+const EMPTY_MEANS_NOTHING: ReadonlySet<Op> = new Set<Op>(["contains", "not_contains", "starts_with", "not_starts_with", "ends_with", "not_ends_with"]);
+
 /** Read a `field`, a `value_from` or a lookup's `from` path, wherever it points. */
 export function locate(path: string, args: unknown, scope: Scope = {}): Found {
   const where = splitPath(scope.version ?? 1, path);
@@ -72,7 +77,7 @@ export function locate(path: string, args: unknown, scope: Scope = {}): Found {
     return readPath(setContext(scope.context), where.path);
   }
   const results = scope.lookup ?? {};
-  return readPath(Object.hasOwn(results, where.lookup) ? results[where.lookup] : undefined, where.path);
+  return readPath(Object.hasOwn(results, where.lookup) ? results[where.lookup] : undefined, where.path, true);
 }
 
 /** How a path is named in a message: `argument "amount"` for an argument path with nothing in front, as before. */
@@ -103,6 +108,11 @@ export function evaluate(cond: Condition, args: unknown, scope: Scope = {}): Eva
       return { ok: false, problem: `value_from "${cond.value_from}" is missing` };
     }
     if (valueProblem(cond.op, from.value)) return { ok: false, problem: `value_from "${cond.value_from}" has the wrong type for "${cond.op}"` };
+    // Every text starts with, ends with and contains the empty string. An empty value that arrives from data would
+    // make such a condition true (or its negative false) for every call, so it cannot be used.
+    if (EMPTY_MEANS_NOTHING.has(cond.op) && typeof from.value === "string" && clean(from.value) === "") {
+      return { ok: false, problem: `value_from "${cond.value_from}" is empty, and "${cond.op}" cannot be judged against nothing` };
+    }
     value = from.value;
   }
 
