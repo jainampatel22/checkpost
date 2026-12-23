@@ -55,17 +55,30 @@ export interface TaskResult {
 
 /** The real model with the ledger attached: every HTTP request is counted before it is sent, and the cap is hard. */
 export function meteredModel(provider: Provider, ledger: Ledger, cacheDir: string, at: { run: string; turn: number }, o: LiveOptions = {}): Model {
+  const send = o.fetch ?? fetch;
+  let sent = "";
+  const logged = (status: number) => {
+    ledger.log.push({ n: ledger.requests, at: new Date().toISOString(), sent, run: at.run, turn: at.turn, status });
+    saveLedger(cacheDir, ledger);
+  };
   return liveModel(provider, {
     ...o,
     beforeRequest: () => {
       if (ledger.requests >= ledger.cap) throw new CapError(`the hard cap of ${ledger.cap} model requests is reached`);
       ledger.requests++;
+      sent = new Date().toISOString();
       saveLedger(cacheDir, ledger); // counted before it is sent, so a crash cannot undercount
     },
-    afterRequest: (status) => {
-      ledger.log.push({ n: ledger.requests, at: new Date().toISOString(), run: at.run, turn: at.turn, status });
-      saveLedger(cacheDir, ledger);
-    },
+    afterRequest: logged,
+    // a request that gets no answer at all (the network failed) was still sent and still counts
+    fetch: (async (...args: Parameters<typeof fetch>) => {
+      try {
+        return await send(...args);
+      } catch (e) {
+        logged(0);
+        throw e;
+      }
+    }) as typeof fetch,
   });
 }
 

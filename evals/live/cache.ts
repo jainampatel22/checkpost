@@ -18,7 +18,8 @@ export interface Ledger {
   model: string;
   /** HTTP requests sent to the model so far, whatever came back */
   requests: number;
-  log: { n: number; at: string; run: string; turn: number; status: number }[];
+  /** `at` is when the answer came back. `sent` is when the request left (recorded from the second experiment on). Status 0: no answer at all. */
+  log: { n: number; at: string; sent?: string; run: string; turn: number; status: number }[];
 }
 
 export function loadLedger(dir: string): Ledger | null {
