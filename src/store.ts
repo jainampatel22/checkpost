@@ -12,7 +12,7 @@ import type { Redactor } from "./redact.ts";
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS runs (
   id TEXT PRIMARY KEY, agent TEXT NOT NULL, customer TEXT NOT NULL, mode TEXT NOT NULL,
-  started_at TEXT NOT NULL, ended_at TEXT
+  started_at TEXT NOT NULL, ended_at TEXT, context TEXT
 );
 CREATE TABLE IF NOT EXISTS calls (
   id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id), step INTEGER NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS calls (
   rule TEXT, budget TEXT,
   status TEXT NOT NULL, forwarded INTEGER NOT NULL DEFAULT 0,
   sent_args TEXT, result TEXT, error TEXT, approval_id TEXT,
-  created_at TEXT NOT NULL, finished_at TEXT
+  created_at TEXT NOT NULL, finished_at TEXT, lookups TEXT
 );
 CREATE INDEX IF NOT EXISTS calls_by_run ON calls (run_id, step);
 CREATE TABLE IF NOT EXISTS approvals (
@@ -40,6 +40,9 @@ CREATE TABLE IF NOT EXISTS audit (
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
+/** Columns added after the first release. A store file written before them gets them when it is opened. */
+const ADDED_COLUMNS: [table: string, column: string][] = [["runs", "context"], ["calls", "lookups"]];
+
 /**
  * Where a call ended up.
  *   decided    the verdict is logged, nothing else happened yet
@@ -56,6 +59,23 @@ export type ApprovalStatus = "pending" | "approved" | "rejected" | "timeout" | "
 
 export interface RunRow {
   id: string; agent: string; customer: string; mode: string; started_at: string; ended_at: string | null;
+  /** what the run is about, as given when it started (redacted like everything stored); null when nothing was given */
+  context: Record<string, string> | null;
+}
+
+/**
+ * One lookup the gateway made for a call: which tool it asked, with what, and what came back. `at` says whether
+ * it was made for the decision or again when a person approved. `result` is stored after redaction.
+ */
+export interface LookupRecord {
+  name: string;
+  tool: string;
+  args?: Record<string, unknown>;
+  ok: boolean;
+  /** why it failed, when it did */
+  why?: string;
+  result?: unknown;
+  at: "decision" | "approval";
 }
 export interface CallRow {
   id: string; run_id: string; step: number; tool: string; args: unknown;
@@ -64,6 +84,8 @@ export interface CallRow {
   status: CallStatus; forwarded: boolean;
   sent_args: unknown; result: unknown; error: string | null; approval_id: string | null;
   created_at: string; finished_at: string | null;
+  /** the facts that decided it: every lookup made for this call, in order; null when the tool defines none */
+  lookups: LookupRecord[] | null;
 }
 export interface ApprovalRow {
   id: string; call_id: string; run_id: string; agent: string; tool: string; args: unknown;
@@ -100,6 +122,10 @@ export class Store {
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
     this.db.exec(SCHEMA);
+    for (const [table, column] of ADDED_COLUMNS) {
+      const columns = this.db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+      if (!columns.some((c) => c.name === column)) this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+    }
     this.redact = redact;
     if (path !== ":memory:") this.file = { path, id: fileId(path) };
   }
@@ -175,11 +201,13 @@ export class Store {
 
   // ---- runs ------------------------------------------------------------------------------------------
 
-  startRun(run: { agent: string; customer: string; mode: string }): string {
+  /** `context` is what the run is about (version 2 policies read it). It is fixed here, for the whole run. */
+  startRun(run: { agent: string; customer: string; mode: string; context?: Record<string, string> }): string {
     const id = newId("run");
+    const context = run.context && Object.keys(run.context).length > 0 ? (this.redact(run.context) as Record<string, string>) : null;
     this.transaction(() => {
-      this.db.prepare("INSERT INTO runs (id, agent, customer, mode, started_at) VALUES (?, ?, ?, ?, ?)").run(id, run.agent, run.customer, run.mode, now());
-      this.audit(id, "run_started", run);
+      this.db.prepare("INSERT INTO runs (id, agent, customer, mode, started_at, context) VALUES (?, ?, ?, ?, ?, ?)").run(id, run.agent, run.customer, run.mode, now(), json(context));
+      this.audit(id, "run_started", { agent: run.agent, customer: run.customer, mode: run.mode, ...(context ? { context } : {}) });
     });
     return id;
   }
@@ -192,27 +220,50 @@ export class Store {
   }
 
   listRuns(limit = 50): RunRow[] {
-    return this.db.prepare("SELECT * FROM runs ORDER BY started_at DESC, rowid DESC LIMIT ?").all(limit) as unknown as RunRow[];
+    return this.db.prepare("SELECT * FROM runs ORDER BY started_at DESC, rowid DESC LIMIT ?").all(limit).map(toRun);
   }
 
   getRun(id: string): RunRow | null {
-    return (this.db.prepare("SELECT * FROM runs WHERE id = ?").get(id) as unknown as RunRow) ?? null;
+    const row = this.db.prepare("SELECT * FROM runs WHERE id = ?").get(id);
+    return row ? toRun(row) : null;
   }
 
   // ---- calls -----------------------------------------------------------------------------------------
 
-  /** Log a call and its verdict. This happens before anything is forwarded. */
-  recordCall(call: { runId: string; step: number; tool: string; args: unknown; verdict: Verdict; status: CallStatus }): string {
-    const id = newId("call");
+  /** An id for a call that is about to be decided, so the lookups made for it can name it before its row exists. */
+  newCallId(): string {
+    return newId("call");
+  }
+
+  /**
+   * Log a call and its verdict. This happens before anything is forwarded. `lookups` are the facts the gateway
+   * fetched for the decision; each one already has its own `lookup` entry in the audit log (see logLookup).
+   */
+  recordCall(call: { id?: string; runId: string; step: number; tool: string; args: unknown; verdict: Verdict; status: CallStatus; lookups?: LookupRecord[] }): string {
+    const id = call.id ?? newId("call");
     const v = call.verdict;
     const args = this.redact(call.args);
+    const lookups = call.lookups?.length ? this.redact(call.lookups) : null;
     this.transaction(() => {
       this.db.prepare(
-        "INSERT INTO calls (id, run_id, step, tool, args, decision, reason, detail, check_no, rule, budget, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      ).run(id, call.runId, call.step, call.tool, JSON.stringify(args), v.decision, v.reason, v.detail, v.check, json(v.rule), json(v.budget), call.status, now());
+        "INSERT INTO calls (id, run_id, step, tool, args, decision, reason, detail, check_no, rule, budget, status, created_at, lookups) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).run(id, call.runId, call.step, call.tool, JSON.stringify(args), v.decision, v.reason, v.detail, v.check, json(v.rule), json(v.budget), call.status, now(), json(lookups));
       this.audit(call.runId, "call_decided", { call: id, step: call.step, tool: call.tool, args, verdict: v, status: call.status });
     });
     return id;
+  }
+
+  /**
+   * Write one lookup to the audit log, as soon as it came back. When the call already has a row (the lookup was
+   * made again at approval) it is added to the row as well, so a replay shows which facts decided the call.
+   */
+  logLookup(runId: string, callId: string, step: number, lookup: LookupRecord): void {
+    const record = this.redact(lookup);
+    this.transaction(() => {
+      const row = this.db.prepare("SELECT lookups FROM calls WHERE id = ?").get(callId) as { lookups: string | null } | undefined;
+      if (row) this.db.prepare("UPDATE calls SET lookups = ? WHERE id = ?").run(JSON.stringify([...((parse(row.lookups) as LookupRecord[] | null) ?? []), record]), callId);
+      this.audit(runId, "lookup", { call: callId, step, ...record });
+    });
   }
 
   /** Move a call to a new status, with whatever came with it. `kind` names the audit entry. */
@@ -331,8 +382,15 @@ function fileId(path: string): string {
   return `${stat.dev}:${stat.ino}`;
 }
 
+function toRun(row: Record<string, unknown>): RunRow {
+  return { ...row, context: parse(row.context) } as RunRow;
+}
+
 function toCall(row: Record<string, unknown>): CallRow {
-  return { ...row, args: parse(row.args), rule: parse(row.rule), budget: parse(row.budget), forwarded: row.forwarded === 1, sent_args: parse(row.sent_args), result: parse(row.result) } as CallRow;
+  return {
+    ...row, args: parse(row.args), rule: parse(row.rule), budget: parse(row.budget), forwarded: row.forwarded === 1,
+    sent_args: parse(row.sent_args), result: parse(row.result), lookups: parse(row.lookups),
+  } as CallRow;
 }
 
 function toApproval(row: Record<string, unknown>): ApprovalRow {
