@@ -73,6 +73,13 @@ const all = await runAll({ cacheDir, ledger, live, at, only, until, log: (line) 
 const c2 = all.runs.find((r) => r.condition.id === "C2");
 const scripted = c2 && c2.results.length > 0 ? await scriptedReplay(conditions().find((c) => c.id === "C2")!) : null;
 const explanations = existsSync(FILES.explanations) ? (JSON.parse(readFileSync(FILES.explanations, "utf8")) as { explanations: Record<string, string> }).explanations : {};
+// A replay that runs out of cache only knows that the live run did not get this far. The ledger knows how the
+// last request ended, so the reason the live run stopped is read from there.
+if (opt.replay && all.stoppedBecause && !all.paused) {
+  const last = ledger.log.at(-1);
+  const how = !last ? "" : last.status === 429 ? "429: the provider's quota was used up" : last.status === 0 ? "no answer: the network failed" : String(last.status);
+  if (last) all.stoppedBecause += ` The last request in the ledger (number ${last.n} of a cap of ${ledger.cap}, ${last.run} turn ${last.turn}) was answered with ${how}.`;
+}
 const out = summarize(all, ledger, scripted, explanations);
 console.log(report(out, opt.replay === true));
 // A piece of a live run does not write results.json: the file comes from a pass over everything.
