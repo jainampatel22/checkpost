@@ -295,6 +295,39 @@ Each is settled the strict way.
   to spend (zero for a tool the policy does not name) and its budget value to the budget (zero when the value is not
   a usable number).
 
+## Edge cases of version 2, pinned
+
+The person who wrote the second held-out set listed what the version 2 section left open. None of their cases
+depends on these. Each is settled the strict way.
+
+- **Context values.** A value that is empty, only spaces, or not a string counts as not set, for every key.
+- **A `from` path** that is empty, only spaces, or runs through something that is not an object makes the lookup
+  fail (`lookup_failed`). Numbers and booleans are sent to the looked-up tool as they are, not as text.
+- **A null inside a looked-up path** (`lookup.stock.hold.reason` when `hold` is null) is `bad_arguments`, with or
+  without `optional`. A lookup answer such as `{}` or `{"error": "not found"}` is one JSON object, so the lookup
+  succeeded; the fields a rule then fails to find are `bad_arguments`.
+- **An empty `value_from`** for a text op is `bad_arguments`: every text contains the empty string.
+- **Lists** found by a lookup follow the list rule on the field side: true when true for at least one item.
+- **Budget fields** in a version 2 policy may be written `args.amount`. `context.` and `lookup.` there are policy
+  errors. A lookup name cannot contain a dot. `lookup.order` with nothing after it is a policy error.
+- **Pinned tools.** A lookup through a tool whose definition changed fails.
+- **Edits.** An edit a person makes goes through checks 8 to 12. If the edited call would now match a different
+  hold rule it is still forwarded: a person is already looking at it.
+- **Shadow mode** forwards a call whose lookup failed or whose context is missing, logs what would have happened,
+  and counts it.
+
+Known limits of version 2, also from that list. They are limits of the design, not bugs:
+
+- For a list argument a condition is true when one item makes it true. So write list checks as `ne` or `not_in`
+  rules that deny or hold. An `eq ... then allow` rule is satisfied by one good recipient among bad ones.
+- Only the arguments a rule names are checked. An extra argument the real tool honours is not seen.
+- A read is open unless a rule guards it. Guarding a read by owner needs the tool to look itself up.
+- `optional: true` on a deny rule fails open when the field is missing. Use it on allow rules only.
+- The reason a call was denied can tell the agent that an order exists and belongs to someone else.
+- Lookups are not counted against any cap, and the gateway trusts the `effect: read` label on the looked-up tool.
+- A fact can change between the lookup and the write. The gap is small, and it is not zero.
+- Rules cannot add or subtract, and cannot pick one entry out of a list (the price of the item the customer named).
+
 ## Fail closed
 
 If the gateway cannot read the policy, cannot write to its log, or cannot reach a person, the call does not go
