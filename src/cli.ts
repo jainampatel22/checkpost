@@ -1,11 +1,12 @@
 // The command line. `main` takes its arguments, environment and output streams as parameters, so it can be
 // called from a test. Only bin.ts touches the real process.
 import { parseArgs } from "node:util";
-import { decide, newRunState } from "./engine.ts";
+import { decide, newRunState, planLookups } from "./engine.ts";
 import { compareWithLock, lockReader, makeLock, readLock, writeLock } from "./pin.ts";
 import { PolicyError, loadPolicyFile, patternMatches, type Policy } from "./policy.ts";
 import { connectUpstream, listAllTools, startProxy } from "./proxy.ts";
 import { makeRedactor } from "./redact.ts";
+import { lookupFacts } from "./run.ts";
 import { Store } from "./store.ts";
 import { policyWatcher } from "./watch.ts";
 
@@ -19,7 +20,7 @@ export interface Io {
 
 const USAGE = `checkpost: a gateway between an agent and its MCP tools
 
-  checkpost --agent <name> --policy <file> [--lock <file>] -- <command that starts a stdio MCP server>
+  checkpost --agent <name> --policy <file> [--lock <file>] [--context key=value ...] -- <command that starts a stdio MCP server>
   checkpost check <policy>                      validate a policy and print a summary
   checkpost pin [--accept] -- <command>         write checkpost.lock.json from the server's tool definitions
   checkpost approvals                           list held calls waiting for a person
@@ -28,6 +29,11 @@ const USAGE = `checkpost: a gateway between an agent and its MCP tools
   checkpost log [--run <id>]                    list runs, or replay one run step by step
   checkpost verify                              check the audit log's hash chain
   checkpost explain --policy <file> --agent <a> --tool <t> [--args '<json>'] [--changed]
+                    [--context key=value ...] [--lookup name='<json object>' ...]
+
+  --context says what the run is about (repeatable). CHECKPOST_CONTEXT can hold the same as one JSON object of
+  strings; a --context flag wins over it. --lookup gives explain the answer of one lookup, so a call can be
+  dry-run without a tool server; a lookup with no answer given counts as failed.
 
   --db <file> or CHECKPOST_DB sets the store (default ./var/checkpost.db). --lock defaults to ./checkpost.lock.json.`;
 
@@ -35,6 +41,7 @@ const OPTIONS = {
   agent: { type: "string" }, policy: { type: "string" }, lock: { type: "string" }, db: { type: "string" },
   accept: { type: "boolean" }, edit: { type: "string" }, by: { type: "string" }, note: { type: "string" },
   run: { type: "string" }, tool: { type: "string" }, args: { type: "string" }, changed: { type: "boolean" },
+  context: { type: "string", multiple: true }, lookup: { type: "string", multiple: true },
   help: { type: "boolean", short: "h" },
 } as const;
 
@@ -80,12 +87,13 @@ export async function main(argv: string[], io: Io): Promise<number> {
     const policyPath = need(opt.policy, "--policy is required");
     const { policy, warnings } = loadPolicyFile(policyPath);
     for (const w of warnings) io.err(`[checkpost] warning: ${w.path}: ${w.message}`);
+    const context = readContext(opt.context, io.env.CHECKPOST_CONTEXT);
     const lock = lockReader(lockPath);
     lock(); // a lock file that cannot be read stops us here, before anything is started
     const store = openStore(policy);
     try {
       const proxy = await startProxy({
-        policy, agent, store, lock,
+        policy, agent, store, lock, context,
         policyProblem: policyWatcher(policyPath, policy),
         upstream: { command: upstream[0]!, args: upstream.slice(1) },
         pollMs: Number(io.env.CHECKPOST_POLL_MS) || undefined,
@@ -106,9 +114,12 @@ export async function main(argv: string[], io: Io): Promise<number> {
     io.out(`limits: ${JSON.stringify(policy.limits)}`);
     for (const [name, agent] of Object.entries(policy.agents)) {
       const tools = Object.keys(policy.tools).filter((t) => agent.tools.some((p) => patternMatches(p, t)));
-      io.out(`agent ${name}: ${tools.join(", ") || "(no tools)"}`);
+      io.out(`agent ${name}: ${tools.join(", ") || "(no tools)"}${agent.context?.length ? `; every run must carry ${agent.context.join(", ")}` : ""}`);
     }
-    for (const [name, tool] of Object.entries(policy.tools)) io.out(`tool ${name}: ${tool.effect}, ${tool.rules.length} rule(s), cost ${tool.cost}`);
+    for (const [name, tool] of Object.entries(policy.tools)) {
+      const lookups = Object.entries(tool.lookups ?? {}).map(([lookup, l]) => `${lookup} from ${l.tool}`);
+      io.out(`tool ${name}: ${tool.effect}, ${tool.rules.length} rule(s), cost ${tool.cost}${lookups.length ? `, looks up ${lookups.join(", ")}` : ""}`);
+    }
     for (const b of policy.budgets) io.out(`budget ${b.name}: ${b.tool}.${b.field} at most ${b.max} per ${b.per}${b.per === "day" ? ` (the day in ${policy.timezone})` : ""}`);
     io.out(`redact: ${policy.redact.map((r) => r.name).join(", ") || "(nothing)"}`);
     for (const w of warnings) io.out(`warning: ${w.path}: ${w.message}`);
@@ -190,9 +201,15 @@ export async function main(argv: string[], io: Io): Promise<number> {
   function explain(): number {
     const { policy } = loadPolicyFile(need(opt.policy, "--policy is required"));
     const call = { tool: need(opt.tool, "--tool is required"), args: jsonObject(opt.args ?? "{}", "--args") };
-    const v = decide(policy, need(opt.agent, "--agent is required"), newRunState(), call, opt.changed ?? false);
-    io.out(`${v.decision.toUpperCase()}  reason: ${v.reason}  (check ${v.check} of 14)`);
+    const context = readContext(opt.context, io.env.CHECKPOST_CONTEXT);
+    const given = readLookups(opt.lookup);
+    const defined = planLookups(policy, call, context).map((l) => l.name);
+    for (const name of Object.keys(given)) if (!defined.includes(name)) throw new Error(`--lookup ${name}: "${call.tool}" defines no lookup called "${name}"${defined.length ? ` (it defines ${defined.join(", ")})` : ""}`);
+    const facts = { context, lookups: lookupFacts(policy, call, given, context) };
+    const v = decide(policy, need(opt.agent, "--agent is required"), newRunState(), call, opt.changed ?? false, facts);
+    io.out(`${v.decision.toUpperCase()}  reason: ${v.reason}  (check ${v.check} of 16)`);
     io.out(v.detail);
+    if (v.check >= 8) for (const [name, l] of Object.entries(facts.lookups)) io.out(`lookup ${name}: ${l.ok ? JSON.stringify(l.result) : `failed, ${l.why}`}`);
     if (v.rule) io.out(`rule ${v.rule.index + 1} of ${call.tool}: then ${v.rule.then}`);
     if (v.budget) io.out(`budget ${v.budget.name}: used ${v.budget.used}, this call ${v.budget.value}, max ${v.budget.max}`);
     if (policy.mode === "shadow") io.out("The policy is in shadow mode: the call would be forwarded anyway.");
@@ -203,6 +220,41 @@ export async function main(argv: string[], io: Io): Promise<number> {
 function need<T>(value: T | undefined, message: string): T {
   if (value === undefined || value === "") throw new Error(message);
   return value;
+}
+
+/**
+ * What the run is about. CHECKPOST_CONTEXT is one JSON object of strings; each --context is key=value and wins
+ * over it. Anything else stops the command: a run must not start on context that was half understood.
+ */
+export function readContext(flags: string[] | undefined, env: string | undefined): Record<string, string> {
+  const context: Record<string, string> = {};
+  if (env !== undefined && env.trim() !== "") {
+    for (const [key, value] of Object.entries(jsonObject(env, "CHECKPOST_CONTEXT"))) {
+      if (typeof value !== "string") throw new Error(`CHECKPOST_CONTEXT must be a JSON object of strings ("${key}" is not a string)`);
+      context[key] = value;
+    }
+  }
+  for (const flag of flags ?? []) {
+    const cut = flag.indexOf("=");
+    if (cut <= 0) throw new Error(`--context must be key=value (got "${flag}")`);
+    context[flag.slice(0, cut)] = flag.slice(cut + 1);
+  }
+  return context;
+}
+
+/** `--lookup name='<json>'`: the answer one lookup would get. An object is a result; null is a lookup that failed. */
+function readLookups(flags: string[] | undefined): Record<string, unknown> {
+  const given: Record<string, unknown> = {};
+  for (const flag of flags ?? []) {
+    const cut = flag.indexOf("=");
+    if (cut <= 0) throw new Error(`--lookup must be name='<json object>' (got "${flag}")`);
+    try {
+      given[flag.slice(0, cut)] = JSON.parse(flag.slice(cut + 1));
+    } catch {
+      throw new Error(`--lookup ${flag.slice(0, cut)} is not valid JSON`);
+    }
+  }
+  return given;
 }
 
 function jsonObject(text: string, flag: string): Record<string, unknown> {

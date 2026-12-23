@@ -1,23 +1,24 @@
 // The library. Everything the CLI does goes through these, and a dashboard can do the same.
 // Importing this file starts nothing and reads nothing.
-export { OPS, PolicyError, loadPolicyFile, parsePolicy, parsePolicyText, patternMatches } from "./policy.ts";
-export type { Budget, Condition, Op, Policy, PolicyProblem, PolicyResult, RedactRule, Rule, Tool } from "./policy.ts";
+export { DEFAULT_LOOKUP_TIMEOUT_S, OPS, PolicyError, loadPolicyFile, parsePolicy, parsePolicyText, patternMatches, splitPath } from "./policy.ts";
+export type { Budget, Condition, Lookup, Op, Policy, PolicyPath, PolicyProblem, PolicyResult, RedactRule, Rule, Tool } from "./policy.ts";
 
-export { clean, evaluate, readPath } from "./conditions.ts";
-export type { Evaluation, Found } from "./conditions.ts";
+export { clean, evaluate, locate, readPath, setContext } from "./conditions.ts";
+export type { Evaluation, Found, Scope } from "./conditions.ts";
 export { isReadOnlySql } from "./sql.ts";
 
-export { afterAttempt, afterForward, budgetValue, callKey, canonical, checkArguments, checkCaps, decide, newRunState } from "./engine.ts";
-export type { Call, Decision, Reason, RunState, Verdict } from "./engine.ts";
+export { afterAttempt, afterForward, beforeLookups, budgetValue, callKey, canonical, checkArguments, checkCaps, decide, missingContext, newRunState, planLookups } from "./engine.ts";
+export type { Call, Decision, Facts, LookupOutcome, PlannedLookup, Reason, RunState, Verdict } from "./engine.ts";
+export { readLookupAnswer } from "./lookup.ts";
 
-export { applyEdit, onApproval, simulate } from "./run.ts";
-export type { Answer, SimCall, SimStep } from "./run.ts";
+export { applyEdit, lookupFacts, onApproval, simulate } from "./run.ts";
+export type { Answer, GivenLookups, SimCall, SimStep } from "./run.ts";
 
 export { makeRedactor } from "./redact.ts";
 export type { Redactor } from "./redact.ts";
 
 export { SCHEMA, Store, dayOf } from "./store.ts";
-export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, RunRow } from "./store.ts";
+export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, LookupRecord, RunRow } from "./store.ts";
 export { GENESIS, entryHash, verifyEntries } from "./audit.ts";
 export type { AuditEntry, ChainReport } from "./audit.ts";
 

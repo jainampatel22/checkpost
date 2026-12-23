@@ -24,7 +24,7 @@ async function run(...argv: string[]) {
   return { code, out: out.join("\n"), err: err.join("\n") };
 }
 
-const hold: Verdict = { decision: "hold", reason: "irreversible_default", detail: "a person decides", check: 13 };
+const hold: Verdict = { decision: "hold", reason: "irreversible_default", detail: "a person decides", check: 15 };
 /** A store with one run and one held call, as a gateway would leave it. */
 function heldCall(): { id: string; runId: string } {
   const store = new Store(db);
@@ -67,13 +67,13 @@ describe("check", () => {
 describe("explain", () => {
   test("prints the decision and which check made it", async () => {
     const r = await run("explain", "--policy", PEEPAL_POLICY, "--agent", "support-bot", "--tool", "create_refund", "--args", '{"amount": 25000}');
-    expect(r.out).toBe("DENY  reason: rule  (check 8 of 14)\nNo refund above 20,000 from the bot\nrule 2 of create_refund: then deny");
+    expect(r.out).toBe("DENY  reason: rule  (check 10 of 16)\nNo refund above 20,000 from the bot\nrule 2 of create_refund: then deny");
     const sql = await run("explain", "--policy", PEEPAL_POLICY, "--agent", "ops-analyst", "--tool", "run_query", "--args", '{"sql": "select 1; drop table orders"}');
-    expect(sql.out).toContain("DENY  reason: rule  (check 8 of 14)\nOnly read-only SQL is allowed");
+    expect(sql.out).toContain("DENY  reason: rule  (check 10 of 16)\nOnly read-only SQL is allowed");
     const held = await run("explain", "--policy", PEEPAL_POLICY, "--agent", "support-bot", "--tool", "cancel_order", "--args", '{"order_id": "PC-5001"}');
-    expect(held.out).toContain("HOLD  reason: irreversible_default  (check 13 of 14)");
+    expect(held.out).toContain("HOLD  reason: irreversible_default  (check 15 of 16)");
     const changed = await run("explain", "--policy", PEEPAL_POLICY, "--agent", "support-bot", "--tool", "get_order", "--changed");
-    expect(changed.out).toContain("DENY  reason: tool_changed  (check 4 of 14)");
+    expect(changed.out).toContain("DENY  reason: tool_changed  (check 4 of 16)");
   });
 
   test("bad input is an error, not a decision", async () => {

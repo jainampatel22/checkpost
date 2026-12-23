@@ -9,6 +9,7 @@ import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { CallToolRequestSchema, CallToolResultSchema, ErrorCode, ListToolsRequestSchema, McpError, ResultSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import { Gateway, type ToolResult } from "./gateway.ts";
 import { toolHash, type LockFile } from "./pin.ts";
+import { missingContext } from "./engine.ts";
 import { has, patternMatches, type Policy } from "./policy.ts";
 import type { Store } from "./store.ts";
 
@@ -30,6 +31,8 @@ export interface ProxyOptions {
   policy: Policy;
   agent: string;
   store: Store;
+  /** what this run is about: named strings from the program that starts it. Stored on the run, fixed for the run. */
+  context?: Record<string, string>;
   upstream: UpstreamCommand;
   /** pinned tool definitions, or a function that returns the current ones; null or missing turns pinning off */
   lock?: LockFile | null | (() => LockFile | null);
@@ -89,8 +92,11 @@ async function wire(options: ProxyOptions, upstream: Client): Promise<Proxy> {
     alive = false;
     if (!closing) log("the tool server closed its side; every call is refused from now on");
   };
-  const runId = store.startRun({ agent, customer: policy.customer, mode: policy.mode });
+  const context = options.context ?? {};
+  const runId = store.startRun({ agent, customer: policy.customer, mode: policy.mode, context });
   if (!has(policy.agents, agent)) log(`warning: agent "${agent}" is not in the policy, so every call is denied`);
+  const notSet = missingContext(policy, agent, context);
+  if (notSet.length) log(`warning: this run does not carry ${notSet.map((k) => `"${k}"`).join(", ")} (--context ${notSet[0]}=...), so every call is denied`);
   const currentLock = typeof options.lock === "function" ? options.lock : () => (options.lock as LockFile | null | undefined) ?? null;
   if (!currentLock()) log("warning: no lock file, so tool definitions are not pinned (run `checkpost pin`)");
 
@@ -123,7 +129,7 @@ async function wire(options: ProxyOptions, upstream: Client): Promise<Proxy> {
   await visibleTools();
 
   const gateway = new Gateway({
-    policy, agent, store, runId, log,
+    policy, agent, store, runId, log, context,
     pollMs: options.pollMs,
     toolChanged: isChanged,
     policyProblem: options.policyProblem,
