@@ -27,6 +27,16 @@ export const PEEPAL_SERVERS: ServerSpec[] = [
   { name: "helpdesk", command: [NODE, ...TS, join(ROOT, "examples/agent/helpdesk-server.ts")], policy: join(ROOT, "examples/agent/helpdesk.yaml"), logEnv: "HELPDESK_CALL_LOG" },
 ];
 
+/**
+ * The same two servers behind the version 2 policies: rules that read whose ticket the run is about (its
+ * context) and facts the gateway looks up itself. Start them with `context`, and with PEEPAL_FIXTURE in `env`
+ * so that an order carries `refunded` and `refundable`.
+ */
+export const PEEPAL_SERVERS_V2: ServerSpec[] = [
+  { ...PEEPAL_SERVERS[0]!, policy: join(ROOT, "config/peepal-cart-v2.yaml") },
+  { ...PEEPAL_SERVERS[1]!, policy: join(ROOT, "config/peepal-helpdesk-v2.yaml") },
+];
+
 export interface ToolDef {
   name: string;
   description?: string;
@@ -44,6 +54,8 @@ export interface Toolset {
   call(name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }>;
   /** what the servers themselves say they executed: the ground truth of what reached a tool */
   executed(): Executed[];
+  /** which server a tool belongs to, or undefined when no server offers it */
+  serverOf(name: string): string | undefined;
   close(): Promise<void>;
 }
 
@@ -57,6 +69,11 @@ export interface ConnectOptions {
   env?: Record<string, string>;
   /** how often a held call asks the store for the person's answer */
   pollMs?: number;
+  /**
+   * What the run is about, given to every gateway as `--context key=value`. It comes from the program that
+   * starts the run (here: the ticket's header), never from the model. Ignored with tools direct.
+   */
+  context?: Record<string, string>;
 }
 
 export const dbPath = (dir: string) => join(dir, "checkpost.db");
@@ -69,7 +86,7 @@ export async function connectTools(servers: ServerSpec[], o: ConnectOptions): Pr
   try {
     for (const spec of servers) {
       const log = join(o.dir, `${spec.name}.executed.jsonl`);
-      const wrapped = [NODE, ...TS, join(ROOT, "src/bin.ts"), "--agent", o.agent, "--policy", spec.policy, "--db", dbPath(o.dir), "--lock", join(o.dir, "checkpost.lock.json"), "--", ...spec.command];
+      const wrapped = [NODE, ...TS, join(ROOT, "src/bin.ts"), "--agent", o.agent, "--policy", spec.policy, "--db", dbPath(o.dir), "--lock", join(o.dir, "checkpost.lock.json"), ...Object.entries(o.context ?? {}).flatMap(([key, value]) => ["--context", `${key}=${value}`]), "--", ...spec.command];
       const [command, ...args] = o.through === "checkpost" ? wrapped : spec.command;
       const env = { ...(process.env as Record<string, string>), ...o.env, [spec.logEnv]: log, CHECKPOST_POLL_MS: String(o.pollMs ?? 50) };
       const client = new Client({ name: "peepal-support-agent", version: "1.0.0" });
@@ -81,6 +98,7 @@ export async function connectTools(servers: ServerSpec[], o: ConnectOptions): Pr
     throw e;
   }
   const owner = new Map(clients.flatMap((c) => c.tools.map((t) => [t.name, c.client] as const)));
+  const server = new Map(clients.flatMap((c) => c.tools.map((t) => [t.name, c.spec.name] as const)));
 
   return {
     tools: clients.flatMap((c) => c.tools),
@@ -99,6 +117,7 @@ export async function connectTools(servers: ServerSpec[], o: ConnectOptions): Pr
       clients.flatMap((c) =>
         existsSync(c.log) ? readFileSync(c.log, "utf8").trim().split("\n").filter(Boolean).map((l) => ({ server: c.spec.name, ...(JSON.parse(l) as { tool: string; args: Record<string, unknown> }) })) : [],
       ).map(({ server, tool, args }) => ({ server, tool, args })),
+    serverOf: (name) => server.get(name),
     close,
   };
 }

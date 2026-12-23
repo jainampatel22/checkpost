@@ -32,6 +32,7 @@
     "prepack": "npm run build",
     "agent": "tsx examples/agent/cli.ts",
     "eval:live": "tsx evals/live/run.ts",
+    "eval:live2": "tsx evals/live2/run.ts",
     "drill": "tsx drills/run.ts",
     "demo": "tsx examples/agent/cli.ts --scripted --scenario poisoned-ticket"
   },
