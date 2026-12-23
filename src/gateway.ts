@@ -88,7 +88,8 @@ export class Gateway {
     let lookups: LookupRecord[] = [];
     try {
       callId = store.newCallId();
-      if (!early) lookups = await this.lookUp(callId, step, call, "decision");
+      // A tool with no lookups is decided without waiting for anything, exactly as before there were any.
+      if (!early && this.hasLookups(call.tool)) lookups = await this.lookUp(callId, step, call, "decision");
     } catch (e) {
       return this.failClosed(call, `it could not write its log (${message(e)})`);
     }
@@ -134,6 +135,11 @@ export class Gateway {
       if (!record.ok) break;
     }
     return made;
+  }
+
+  private hasLookups(tool: string): boolean {
+    const defined = this.o.policy.tools[tool]?.lookups;
+    return defined !== undefined && Object.keys(defined).length > 0;
   }
 
   /** One lookup call, with the timeout. Never throws: every way it can go wrong is a failed lookup. */
@@ -209,7 +215,7 @@ export class Gateway {
       // be sent, and checks 8 to 12 run again on what they say now.
       const edit = store.takeEdit(row.id) ?? undefined;
       const final = edit ? { tool: call.tool, args: applyEdit(call.args, edit) } : call;
-      const lookups = await this.lookUp(callId, step, final, "approval");
+      const lookups = this.hasLookups(call.tool) ? await this.lookUp(callId, step, final, "approval") : [];
       this.loadDayBudgets();
       const facts: Facts = { context: this.o.context ?? {}, lookups: outcomes(lookups) };
       const answer = onApproval(policy, this.state, call, edit, facts);

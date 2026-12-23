@@ -446,3 +446,26 @@ describe("calls that arrive while a lookup is out", () => {
     expect(store.listCalls(runId).map((c) => [c.step, c.reason])).toEqual([[1, "effect_default"], [2, "rule"], [3, "step_cap"]]);
   });
 });
+
+describe("a tool with no lookups", () => {
+  test("is decided before call() gives control back, as it was before there were lookups", async () => {
+    const g = gateway(shop({ tools: { cancel_order: { effect: "irreversible" } }, agent: { tools: ["cancel_order", "ship_order"] } }));
+    const waiting = g.call({ tool: "cancel_order", args: { order_id: "PC-5002" } });
+    // no await yet: the call is already on record and already in the approval queue
+    expect(store.listCalls(runId).map((c) => [c.tool, c.decision, c.lookups])).toEqual([["cancel_order", "hold", null]]);
+    const [approval] = store.listApprovals("pending");
+    expect(approval).toMatchObject({ tool: "cancel_order" });
+    store.decideApproval(approval!.id, { approve: false, by: "meera" });
+    expect((await waiting).isError).toBe(true);
+    expect(reached).toEqual([]); // nothing was looked up and nothing was sent
+  });
+
+  test("a version 1 policy never sends a call of its own to the tool server", async () => {
+    const p = policy({ agents: { bot: { tools: ["*"] } }, tools: { get_order: { effect: "read" }, ship_order: { effect: "write" } } });
+    const g = gateway(p, {});
+    await g.call({ tool: "ship_order", args: { order_id: "PC-5002" } });
+    await g.call({ tool: "get_order", args: { order_id: "PC-5002" } });
+    expect(reached.map((c) => c.tool)).toEqual(["ship_order", "get_order"]);
+    expect(kinds()).not.toContain("lookup");
+  });
+});
