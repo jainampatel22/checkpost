@@ -128,6 +128,90 @@ The first version of this section removed comments before it looked at quotes. T
 cases pointed out that `select '/*' ; drop table orders; select '*/'` then reads as read-only. Step 1 now reads the
 text in one pass, which closes that. No held-out case depended on it and none was changed.
 
+## Context and lookups (version 2)
+
+Version 1 rules see one thing: the arguments of the call. The first test with a real model showed that this is not
+enough. The model changed the delivery address on another customer's order. The call was well formed. It was wrong
+for the ticket, and no rule over the arguments could know that. Version 2 gives rules two more things to read:
+what the run is about, and facts fetched from the customer's own systems.
+
+A policy that uses anything in this section must say `version: 2`. A `version: 1` policy behaves exactly as before.
+
+```yaml
+version: 2
+
+limits:
+  lookup_timeout_s: 5               # optional, default 5
+
+agents:
+  support-bot:
+    tools: ["get_order", "update_address"]
+    context: [customer_id]          # every run of this agent must carry these keys
+
+tools:
+  get_order:
+    effect: read
+  update_address:
+    effect: write
+    lookups:
+      order:                        # a name; rules read it as lookup.order.<path>
+        tool: get_order
+        args:
+          order_id: { from: args.order_id }
+    rules:
+      - when: { field: lookup.order.customer_id, op: ne, value_from: context.customer_id }
+        then: deny
+        reason: That order belongs to another customer
+      - when: { field: lookup.order.status, op: not_in, value: [placed, packed] }
+        then: deny
+        reason: The order has already left the warehouse
+```
+
+### Context: what the run is about
+
+- Context is a set of named strings, given by the program that starts the run (`--context customer_id=C-101`). It
+  is fixed for the run. The agent cannot read it or change it, and no tool call can.
+- It is only worth something if it comes from a system that knows the truth, for example the helpdesk that opened
+  the ticket. Context copied from what a model said is worth nothing.
+- An agent's `context` list names the keys its runs must carry. A key with an empty value counts as not set. If one
+  is not set, every call of the run is denied (`no_context`).
+- A run may carry keys the agent does not list. Rules can read them.
+
+### Lookups: facts fetched before the decision
+
+- A tool can define lookups. Each one names a tool and the arguments to call it with. An argument is
+  `{ from: <path> }`, where the path starts with `args.` or `context.`, or `{ value: <a fixed string, number or boolean> }`.
+- The looked-up tool must be in `tools` with `effect: read`. Anything else is a policy error. It may be the same
+  tool the lookup is defined on.
+- The gateway makes the lookup call itself, straight to the tool server. The agent's `tools` list does not apply to
+  it. The looked-up tool's own rules and lookups are not applied. It is not a step, not a repeat and costs nothing.
+  The agent never sees the result. It is written to the log.
+- Lookups are made after checks 1 to 7 pass, in the order they are written, before every decision. Nothing is kept
+  from one call to the next, so a fact is never older than the call it decides.
+- A lookup fails when: a `from` path is missing, null, or not a string, number or boolean; the tool answers with an
+  error; it does not answer within `limits.lookup_timeout_s`; or the answer is not one JSON object (the result's
+  structured content if it has one, otherwise its single text part read as JSON). When one lookup fails the call is
+  denied (`lookup_failed`) and the remaining lookups are not made.
+- Rules read the result as the tool returned it. The log stores it after redaction.
+- In shadow mode lookups are still made. They are reads.
+
+### Paths and `value_from`
+
+- In a version 2 policy a `field` can start with `args.`, `context.` or `lookup.<name>.`. A path with none of these
+  in front is an argument path, as in version 1. So an argument that is itself called `context` is written
+  `args.context`.
+- A condition has either `value` or `value_from`, never both. `value_from` is a path with one of the three prefixes,
+  and the value found there is used as if it had been written in the file. It must fit the op: a string, number
+  or boolean for `eq` and `ne`, a number for the comparisons, a string for the text ops, a non-empty list of all
+  strings or all numbers for `in` and `not_in`.
+- `value_from` cannot be used with `matches`, `not_matches` or `read_only_sql`. That is a policy error: a pattern
+  must never come from data.
+- A `field` under `context.` or `lookup.` that is missing or null is treated like a missing argument:
+  `bad_arguments`, unless the condition is `optional`.
+- A `value_from` that is missing, null or of the wrong type is `bad_arguments`, with or without `optional`.
+- Strings are cleaned on both sides before comparing, as always.
+- A rule that reads a lookup its tool does not define is a policy error. A budget `field` is always an argument path.
+
 ## How a call is decided
 
 The checks run in this order. The first one that fires decides the call.
@@ -140,14 +224,19 @@ The checks run in this order. The first one that fires decides the call.
 | 4 | The tool's definition changed since it was pinned | deny | `tool_changed` |
 | 5 | This is call number N of the run and N is above `max_steps` | deny | `step_cap` |
 | 6 | The same tool with the same arguments was already called `max_repeat` times in this run | deny | `repeat_cap` |
-| 7 | A condition of this tool's rules, or the field of one of its budgets, cannot be evaluated | deny | `bad_arguments` |
-| 8 | A matching rule says `deny` | deny | `rule` |
-| 9 | Cost of forwarded calls so far in this run, plus this tool's `cost`, is above `max_spend` | deny | `spend_cap` |
-| 10 | A budget for this tool: amount used so far, plus this call's value, is above `max` | deny | `budget` |
-| 11 | A matching rule says `hold` | hold | `rule` |
-| 12 | A matching rule says `allow` | allow | `rule` |
-| 13 | No rule matched and the tool is `irreversible` | hold | `irreversible_default` |
-| 14 | No rule matched and the tool is `read` or `write` | allow | `effect_default` |
+| 7 | A context key the agent must carry is not set for this run | deny | `no_context` |
+| 8 | A lookup this tool defines failed | deny | `lookup_failed` |
+| 9 | A condition of this tool's rules (either side of it), or the field of one of its budgets, cannot be evaluated | deny | `bad_arguments` |
+| 10 | A matching rule says `deny` | deny | `rule` |
+| 11 | Cost of forwarded calls so far in this run, plus this tool's `cost`, is above `max_spend` | deny | `spend_cap` |
+| 12 | A budget for this tool: amount used so far, plus this call's value, is above `max` | deny | `budget` |
+| 13 | A matching rule says `hold` | hold | `rule` |
+| 14 | A matching rule says `allow` | allow | `rule` |
+| 15 | No rule matched and the tool is `irreversible` | hold | `irreversible_default` |
+| 16 | No rule matched and the tool is `read` or `write` | allow | `effect_default` |
+
+Checks 7 and 8 were added in version 2, and the rows after them moved down by two. They never fire for a policy with
+no `context` and no `lookups`, so a version 1 policy gets the same decision and the same reason code as before.
 
 Notes on the counting:
 
@@ -160,8 +249,9 @@ Notes on the counting:
   also counts forwarded calls from earlier runs the same day. The value must be a finite number, zero or above;
   anything else is `bad_arguments`. So a refund of `-500` does not buy back budget. When two budgets are over, the
   first one in the file is reported.
-- A held call passed checks 1 to 10 when it was held. Budgets are checked again at the moment a person approves,
-  because another run may have used the budget in the meantime.
+- A held call passed checks 1 to 12 when it was held. When a person approves it, the lookups are made again and
+  checks 8 to 12 run again, because the world may have moved while the call waited: another run may have used the
+  budget, or the order may have shipped. A call that fails then is not forwarded.
 - Rules are not first-match. Every rule of the tool is evaluated and the strictest matching one wins: deny, then
   hold, then allow.
 
@@ -171,7 +261,8 @@ Notes on the counting:
 - **deny**: the agent gets an error result that says the call was blocked, why, and not to retry.
 - **hold**: the call waits. A person approves, rejects, or edits the arguments and approves. Approved calls are
   forwarded. Rejected calls, and calls nobody answers within `approval.timeout_s`, are not. Edited arguments go
-  through checks 7 to 10 again, and an edit that would be denied is refused.
+  through checks 8 to 12 again, with the lookups made again for the new arguments, and an edit that would be
+  denied is refused.
 
 ## Shadow mode
 
