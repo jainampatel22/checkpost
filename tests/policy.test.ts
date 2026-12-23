@@ -52,7 +52,7 @@ describe("policy shape", () => {
   });
 
   test.each([
-    ["wrong version", { ...base(), version: 2 }, "version"],
+    ["wrong version", { ...base(), version: 3 }, "version"],
     ["missing agents", { version: 1, tools: {} }, "agents"],
     ["unknown top-level key", { ...base(), limts: {} }, "limts"],
     ["unknown mode", { ...base(), mode: "audit" }, "mode"],
