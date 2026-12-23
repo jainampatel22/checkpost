@@ -208,7 +208,7 @@ Unit tests for every condition op, the SQL check, each of the 16 checks and thei
 the store and the audit chain. End-to-end tests over real stdio, where the evidence of what reached a tool is the tool server's own call
 log.
 
-From a clean clone the same command gives `499 passed | 1 skipped`. The skipped test wraps the MCP server of a
+From a clean clone the same command gives `719 passed | 1 skipped`. The skipped test wraps the MCP server of a
 sibling project that is not part of this repo. One other test wraps the public `server-everything` through `npx`
 and needs the network; it skips with a message when there is none.
 

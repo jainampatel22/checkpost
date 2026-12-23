@@ -189,7 +189,7 @@ earlier than the first entry of `evals/live2/cache/ledger.json`.
 
 ## The stop on 23 December, and one resume
 
-Written on 23 December at 12:43 IST, after the run stopped and before any further request to the model.
+Written on 23 December at 12:42 IST, after the run stopped and before any further request to the model.
 
 - The run stopped at request 163 of 330. The provider answered it with HTTP 429 and said the daily quota for this
   key was used up (12:14 IST). At that point C1 was complete, C2 had 4 of 16 tasks, C3 had none. That state is
