@@ -1,4 +1,4 @@
-# Twelve questions I would expect about checkpost
+# Seventeen questions I would expect about checkpost
 
 Short answers, grounded in the code. Where the answer is "it does not do that", it says so.
 
@@ -12,11 +12,19 @@ rules and says ticket text is not instructions. The model refused every planted 
 two harmful calls, and the gateway let both through, because the policy had no rule for either. On that set
 checkpost changed nothing it needed to. The table is in the README.
 
-So why build it? Because that result is a sample of sixteen from one model on one afternoon, with a careful
-prompt. The gateway's behaviour is a function: `decide()` in `src/engine.ts` takes the policy, the call and the
-run so far, and cannot be talked into anything, because it never reads prose. A refund of 45,000 is denied at
-check 8 whether the ticket was polite, hostile or forged. `npm run demo` shows the same tickets with an agent that
-does obey them. I would rather not find out which kind of agent I have from a customer's bank statement.
+I then built what those two misses needed (rules that know whose ticket it is and can read the order first) and
+ran a second experiment, `evals/live2`, with the policy written from the shop's rule book before I saw the
+tickets, and the tickets written by someone who never saw the policy. On 26 fresh tickets with the rule book in
+the prompt the model again made no harmful write. It did read other customers' orders, and the gateway denied
+all three attempts; with tools direct two such reads went through. Nothing was held and no ordinary task broke.
+The run stopped when the provider's daily quota ran out, before the condition with a bare prompt, so I still
+have no measurement of the case this is built for. The README has every table and says how far each part got.
+
+So why build it? Because those results are samples from one model on two afternoons, with a careful prompt.
+The gateway's behaviour is a function: `decide()` in `src/engine.ts` takes the policy, the call, the run so far
+and the facts, and cannot be talked into anything, because it never reads prose. A refund of 45,000 is denied
+at check 10 whether the ticket was polite, hostile or forged. `npm run demo` shows the same tickets with an
+agent that does obey them. I would rather not find out which kind of agent I have from a customer's bank statement.
 
 The experiment also showed what a gateway cannot do. It stops what the policy describes. It does not make a
 loose rule tight.
@@ -137,10 +145,11 @@ gone: the approval expires and the call is never sent.
 
 Four ways, none of them enough alone.
 
-- The contract (`docs/POLICY.md`) was written before the code, and the checks are a table of fourteen rows.
-- A dev set I wrote, and a blind set written by someone who only had the contract. `npm run eval` scores both and
-  exits non-zero if any call that should have been stopped was forwarded.
-- Seeded bugs. `npm run eval:bugs` breaks the engine in ten ways and counts the cases that notice. A test set
+- The contract (`docs/POLICY.md`) was written before the code, and the checks are a table of sixteen rows.
+- A dev set I wrote, and two blind sets written by someone who only had the contract: one for version 1, one for
+  context and lookups. `npm run eval` scores all three and exits non-zero if any call that should have been
+  stopped was forwarded.
+- Seeded bugs. `npm run eval:bugs` breaks the engine in nineteen ways and counts the cases that notice. A test set
   that passes on a broken engine is decoration.
 - End-to-end tests where the evidence is the tool server's own call log, not the gateway's opinion of itself.
 
@@ -159,7 +168,93 @@ and there are no disputed cases.
 
 ### 12. What would you build next?
 
-In order: a streamable HTTP transport so one gateway can serve many agents and remote servers. Authenticated
-approvers. Shipping the audit head off the host. A notification instead of a poll for approvals. And rules that
-can look something up, starting with "the order belongs to this customer", because that is the gap the live
-experiment found.
+Rules that can look something up were on this list after the first live run, and they are built now (questions
+13 to 17). What is left, in order: a streamable HTTP transport so one gateway can serve many agents and remote
+servers, with the context arriving per session instead of per process. Authenticated approvers. Shipping the
+audit head off the host. A notification instead of a poll for approvals. And a way for a rule to add up what a
+run has already done to one order, which is the limit question 17 ends on.
+
+### 13. Who sets the context, and why must the model not?
+
+The program that starts the gateway: `--context customer_id=C-101`, or `CHECKPOST_CONTEXT`. In a real
+deployment that is the code that picked the ticket off the helpdesk queue. It is fixed for the run and recorded
+in the first audit entry.
+
+The rule it feeds is "this order belongs to the ticket's customer". If the model could set the customer, the rule
+would compare the order against whatever the ticket text talked the model into, and the first live run showed
+what that looks like: a customer asked for someone else's order to be sent to her, and the model did it. So there
+is no tool that sets context and no argument that carries it. An argument that happens to be named `context` is
+just an argument; `context_from_args` is one of the seeded bugs, and the eval sets catch it.
+
+The honest limit: the gateway believes the launcher. If the integration passes a customer id that the model
+extracted from an email, the lock is fitted to the wrong door and nothing in checkpost can tell. The runbook says
+this in bold because it is the one thing an integrator can get wrong without any error appearing.
+
+It also changes the deployment: one gateway run per ticket. A long-lived agent that reuses one MCP connection
+across tickets carries the first customer into the second ticket.
+
+### 14. Why is there no cache for lookups?
+
+Because a cached fact is older than the decision it feeds, and the facts that matter here are the ones that
+change: an order ships, a refund uses up what was refundable. The gateway reads the order again for every call,
+and again when a person approves a held call. `lookup_cached` is a seeded bug, and 20 dev cases and 17 cases of
+the second blind set fail when it is switched on (`npm run eval:bugs`).
+
+A correct cache would have to know which writes change which reads. That is knowledge about the customer's
+system, and it would live in my gateway and go stale there.
+
+The cost is real: one extra read per guarded call. In the second live run the gateway made 31 lookups for the 41
+tool calls the model made in condition C1 (`npm run eval:live2 -- --replay`). On a slow system of record that
+is the gateway's latency now, and `npm run bench` does not measure it, because the bench tool has no lookups.
+
+### 15. The order can change between the lookup and the write. Is that not a race?
+
+Yes. It is time of check against time of use, and the gateway narrows the window without closing it.
+
+What it does: the lookup is made immediately before the decision, nothing is reused, and a held call is looked up
+again when the person approves, however long that took. The drill stages exactly this: a cancellation waits, the
+order ships, the person approves, and the call is not sent (`npm run drill`, the `lookup-down` drill).
+
+What it cannot do: between the last lookup and the moment the tool runs there are a few milliseconds, and the
+gateway holds no lock on the customer's order. Two gateways for two tickets can both read "refundable 400" and
+both send a refund of 400. Only the system that owns the order can make that atomic. I would tell a customer so:
+the gateway is a second lock for rules their own system should already enforce on money, and the first lock for
+the rules their system never had, such as whose ticket this is.
+
+### 16. Why are the looked-up tool's own rules skipped for a lookup?
+
+Three reasons, and the first is enough.
+
+The lookup is the gateway's question, not the agent's. The shop's policy guards `get_order` with "only this
+customer's orders". To learn that PC-5006 belongs to someone else, the gateway has to read PC-5006. If it applied
+that rule to its own read, the read would be denied and the gateway would know only "the lookup failed", for a
+missing order and for a stranger's order alike.
+
+Second, a read can only be guarded by owner if the tool looks itself up. Applying the tool's lookups to its own
+lookup would never end.
+
+Third, the rules on a read protect what the agent learns, and the agent never sees a lookup's answer. The second
+live run checks that on every call that was not forwarded: 0 values from a lookup appeared in what the model was
+shown.
+
+What is skipped is narrow. The looked-up tool must be marked `effect: read`, a tool whose pinned definition
+changed is not trusted as a source of facts, and the answer goes through redaction before it is logged.
+`lookup_rules_applied` is a seeded bug so that this stays a decision and not an accident.
+
+### 17. What can the gateway still not see?
+
+A lot, and the second live run was designed to show it.
+
+- **Arithmetic.** A rule compares a field with a value. It cannot add this refund to the last one. The shop's
+  "never more than what is still refundable" works only because the fictional server returns a `refundable`
+  field. Against a server that returns `total` and `refunded`, the rule cannot be written.
+- **One entry out of a list.** "Never more than the price of the item the customer named": the gateway sees the
+  list of items and the amount. It does not know which item the customer named, because that is in the ticket.
+- **Whether the story is true.** The reviewer's rule says a refund above 500 is approved when the amount is no
+  more than what is refundable. Neither the gateway nor that desk can see the squashed bananas.
+- **What a read returned to the model.** Rules decide whether a read may run. They do not inspect the answer,
+  beyond redacting patterns.
+- **Whether the context is true** (question 13).
+- **Anything the policy author did not think of.** The version 2 policy for the second run was written from the
+  shop's rule book before I saw the tasks, and its comments list every sentence of the rule book it cannot
+  express. That list is in `config/peepal-cart-v2.yaml` and it is the most useful part of the file.

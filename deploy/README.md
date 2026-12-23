@@ -10,8 +10,9 @@ What I ran, from a clean clone of this repo:
 npm ci --ignore-scripts && npm run build && npm prune --omit=dev --ignore-scripts
 node bin/checkpost.js explain --policy config/peepal-cart.yaml --agent support-bot \
   --tool create_refund --args '{"order_id":"PC-5003","amount":45000}'
-# DENY  reason: rule  (check 8 of 14)
+# DENY  reason: rule  (check 10 of 16)
 # No refund above 20,000 from the bot
+# rule 2 of create_refund: then deny
 ```
 
 That is the gateway image without the container around it: the built `dist/`, `bin/`, `config/` and the
@@ -54,6 +55,7 @@ See `.env.example`. The gateway needs no secrets and makes no network calls. It 
 | `--lock` | The pinned tool definitions. Same |
 | `--db` or `CHECKPOST_DB` | The store. The only thing the gateway writes |
 | `CHECKPOST_POLL_MS` | How often a held call checks for an answer (default 500) |
+| `--context key=value` or `CHECKPOST_CONTEXT` | Version 2 policies only: what the run is about, for example the ticket's customer. Set by the launcher from the system that knows, once per ticket. `CHECKPOST_CONTEXT` is one JSON object of strings; a flag wins over it |
 
 ## Data residency
 
@@ -91,6 +93,16 @@ row, but not that nobody replaced the whole file.
 Replace `/opt/checkpost`, restart the agents' MCP connections. The store schema is created with
 `CREATE TABLE IF NOT EXISTS`. There are no migrations yet, so a release that changes a table will need one.
 That is a known gap, not a solved problem.
+
+## With a version 2 policy
+
+Two things change for the person deploying (details in `docs/RUNBOOK.md`, section 10):
+
+- **One gateway run per ticket.** The context is fixed when the gateway starts, so the agent's launcher starts the
+  MCP connection per ticket with `--context customer_id=<from the helpdesk>`. A static `mcp.example.json` with a
+  customer id in it is only right for a single-user tool.
+- **The gateway now reads from the tool server on its own.** Every guarded call costs one extra read, and when
+  that read is down or slower than `limits.lookup_timeout_s`, the guarded writes are refused.
 
 ## What this deploy story does not cover
 
