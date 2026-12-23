@@ -1,10 +1,11 @@
+/** A barrier arm on its post, in hold yellow, and the name in mono. */
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 whitespace-nowrap text-[17px] font-medium tracking-[-0.03em] text-ink ${className}`}>
-      <span className="relative inline-flex h-[18px] w-[26px]" aria-hidden>
-        <span className="absolute left-0 top-0 h-[18px] w-[18px] rounded-full bg-rose" />
-        <span className="absolute left-[8px] top-0 h-[18px] w-[18px] rounded-full bg-teal/85 ring-2 ring-white/60" />
-      </span>
+    <span className={`inline-flex items-center gap-2.5 whitespace-nowrap font-mono text-[15px] font-medium text-bright ${className}`}>
+      <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden className="shrink-0 text-hold">
+        <rect x="1" y="1" width="4" height="15" fill="currentColor" />
+        <path d="M5 3h5L7 8H5zM13 3h5l-3 5h-5zM21 3h4v5h-7z" fill="currentColor" />
+      </svg>
       checkpost
     </span>
   );
