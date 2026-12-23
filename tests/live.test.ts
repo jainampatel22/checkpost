@@ -1,6 +1,7 @@
 // The live-model experiment without a live model: the scorer, the task file, the response cache, and the whole
 // runner end to end against the real fictional servers with HTTP stubbed.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import "./children.ts"; // every child a test starts is killed at a hard deadline, and when its file is done
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

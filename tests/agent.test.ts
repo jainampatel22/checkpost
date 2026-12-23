@@ -1,6 +1,7 @@
 // The example agent: the model client against stubbed HTTP (no key, no network), the loop against the real
 // fictional servers over stdio, and the scripted reviewer's rule.
 import { afterEach, describe, expect, test } from "vitest";
+import "./children.ts"; // every child a test starts is killed at a hard deadline, and when its file is done
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

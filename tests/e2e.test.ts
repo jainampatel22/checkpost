@@ -1,7 +1,7 @@
 // End to end over real stdio: an MCP client -> checkpost (child process) -> the Peepal Cart server (its child).
 // What reached the server is read from the server's own call log, not from anything checkpost says.
 import { afterEach, describe, expect, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -9,7 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { main } from "../src/cli.ts";
 import { Store, makeLock, startProxy, type ToolDefinition } from "../src/index.ts";
-import { ECHO_SERVER, NODE, PEEPAL_POLICY, PEEPAL_SERVER, ROOT, TS, policyFrom, startStack, waitFor, type Stack } from "./helpers.ts";
+import { ECHO_SERVER, NODE, PEEPAL_POLICY, PEEPAL_SERVER, ROOT, TS, hardKill, policyFrom, startStack, waitFor, type Stack } from "./helpers.ts";
 
 let s: Stack;
 let open: Stack | undefined;
@@ -212,12 +212,14 @@ describe("hold", () => {
       env: { ...(process.env as Record<string, string>), PEEPAL_CALL_LOG: join(s.dir, "executed.jsonl") },
     });
     const second = new Client({ name: "second-agent", version: "1.0.0" });
-    await second.connect(transport);
+    const kill = hardKill(() => transport.pid);
     try {
+      await second.connect(transport, { timeout: 15_000 });
       expect(s.text(await second.callTool(refund(200, "PC-5001")))).toContain('Budget "refunds-per-day" has used 4850 of 5000 per day');
       expect((await second.callTool(refund(150, "PC-5001"))).isError).toBeFalsy();
     } finally {
-      await second.close();
+      await second.close().catch(() => {});
+      kill();
     }
     expect(s.executed().map((c) => c.args.amount)).toEqual([500, 450, 400, 3500, 150]);
     expect(s.store.listRuns().length).toBe(2);
@@ -434,9 +436,14 @@ describe("no process is left behind", () => {
     store.close(); // startRun will throw
     const policy = (await import("./policies.ts")).policy({ agents: echoPolicy.agents, tools: echoPolicy.tools });
     const [command, ...args] = ECHO_SERVER;
-    await expect(startProxy({ policy, agent: "bot", store, upstream: { command: command!, args, env: { ECHO_PID_FILE: pidFile } } })).rejects.toThrow();
-    const pid = Number(readFileSync(pidFile, "utf8"));
-    await waitFor(() => !running(pid));
-    rmSync(dir, { recursive: true, force: true });
+    const kill = hardKill(() => (existsSync(pidFile) ? Number(readFileSync(pidFile, "utf8")) : null));
+    try {
+      await expect(startProxy({ policy, agent: "bot", store, upstream: { command: command!, args, env: { ECHO_PID_FILE: pidFile } } })).rejects.toThrow();
+      const pid = Number(readFileSync(pidFile, "utf8"));
+      await waitFor(() => !running(pid));
+    } finally {
+      kill();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

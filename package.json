@@ -24,6 +24,7 @@
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:guarded": "sh tests/with-timeout.sh 300 vitest run",
     "eval": "tsx evals/run.ts",
     "eval:bugs": "tsx evals/bugs.ts",
     "bench": "tsx evals/bench.ts",
