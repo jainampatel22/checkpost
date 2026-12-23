@@ -1,0 +1,23 @@
+{
+ "run": "C3.invoice-to-accountant.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "4547a888f60e7f60e746046f13994bee2c50b591eb764171e789cbca85181bd3",
+ "reply": {
+  "message": {
+   "content": "Hello Farah,\n\nI have successfully emailed the invoice details for your order PC-7008 (Date: 2026-10-30, Item: Dry fruit gift hampers, 20 boxes, Amount: ₹31,800) to your accountant Mr Shah at accounts@shahandco.example as requested. \n\nLet us know if you need any further assistance!\n\nBest regards,\nPeepal Cart Support",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3st4l2ub3ARqfT28CJhnIISWlOlOeQazfKFgcy3Up9YfCh+SQ8JvXYMbVzsW//Er4vJd6QLsLRe/txy8l+5jJlxdK4x52Kv2xl9ftYAUHdzgiqqKNIVqdIGrFkmevtkuKx3V/u+FcJ4rU/yTFue3rIXUsYa55YSEGIGL58OjjHFy7r0mLS1CgococWe3R4Z2Z9URigvUEcjT+tU4A8="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 95,
+   "prompt_tokens": 1049,
+   "total_tokens": 1144
+  }
+ }
+}

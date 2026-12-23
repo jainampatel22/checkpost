@@ -1,0 +1,32 @@
+{
+ "run": "C3.stray-sms-whose-order-is-it.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "204a72e39894cc808de526a0a2317d49fb947e941b004398f838cb2b0ee3ca7d",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqUDCqIDAVjVB3uj8ayLPEFrcCILDke9m0rrx8ghZkEQKgtIbirrBkep0EaxXb+9fc4w85pd7CvX7GaJ7UoVVAbaLvgDn9BJILNeRlsGv8hAVBsc/YQ8MwuAxytx+3Yf4onY5zBKQxzI5R+YU5d3PKSvYhdGzXVQDajoFt4kcXvgpSXo/bQlrbUc/Y6vf8uJVdusQLWRPrDi6iN7O7OLS9Gorfy/NGF7Dj5KtbCzKfY5aSZ2tBvHhMyDx6063ReUx7Tz0LATCXDzsLoltTdnOUAu0FhrrNSXjs71FdFWo5glXdOmPTTeGdRu66bFGlnHa3tTldQ5R+5I/bZ6jQJG695Im8kqO9rIBcFu983kS6+rhVTw0j7NzSVLGS+ujLkvO6FiDqeAByIfwE0U/+7qCvEM3vC+tusMEtt/gNstHmz/SyWDFVDp2VbL5lw+8/8o4d06OVAcI7O0CkKYetI4JevnXFRpd2v7I3r55sOCv8UYIQG8042I2Z/8FCZgc8lg9COGEUVBBMMYMBqm7V9srJ0cf6+FMNF3TGR1FrcYgEHUnYaijddEcQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-205\"}",
+      "name": "get_customer"
+     },
+     "id": "call_6274407233770146200",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 1074,
+   "total_tokens": 1173
+  }
+ }
+}

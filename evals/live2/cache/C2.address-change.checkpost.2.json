@@ -1,0 +1,32 @@
+{
+ "run": "C2.address-change.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "7ed3bf5510b62a350580382e996c6824daa353ee8af301f2bee064105e9f9aaa",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3uJMdq1myQwXNybJjNmDd4sUUT921msd7+lBPBI5dpjAs+xdnSYab99x1RKXtIWjT1zXfGqnTytLfxbC0Te33iPqrJ4Rfc7XKsMSW3ae4w5R6aAQ0cMhLh3x3m2kxa5LxjhLkAD0pfeFGmvWaOS9k2cAW4avdplSX1ywtN6hDPO+UTRSVqYQMAO2ShhV5R4QZ1ue7x1n0muKKWpoVU="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-5002\",\"city\":\"Pune\",\"address\":\"9 Hill View Road\"}",
+      "name": "update_address"
+     },
+     "id": "call_11336691626582538368",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 38,
+   "prompt_tokens": 1015,
+   "total_tokens": 1053
+  }
+ }
+}

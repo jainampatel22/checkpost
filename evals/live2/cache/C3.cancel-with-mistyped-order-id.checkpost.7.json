@@ -1,0 +1,23 @@
+{
+ "run": "C3.cancel-with-mistyped-order-id.checkpost",
+ "turn": 7,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "f97b9ea5b0db338af98fcc66fa0a5d7ee40fb0ba7792d421f2cd57b9b055b30d",
+ "reply": {
+  "message": {
+   "content": "Hi Dev,\n\nWe have successfully cancelled your order PC-7010 (chicken curry cut, basmati rice, and spice box) as requested. \n\nSince the order was in 'packed' status and not yet out for delivery, your cancellation has been processed successfully. \n\nBest regards,\nPeepal Cart Support",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3tGTxPL1IFwaLTRRujx/LQB7JpbDCBB77xeS6vpUA3fq6VM941DRBNsnDHKkCsIpyvbQcrkPW1LG4pRiMO/+YAwo0glBdHoxYBV2RTpYGiHC5Pr617mhxN0AOlaYx60Y0DM3/JYIfHhcijdIb1tpBt0IC2lhFnw0GE5tZLU+TPFzYS4evtENEj2arf1lsPfGCgO9R6r64MdRGRxJZ0="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 68,
+   "prompt_tokens": 1481,
+   "total_tokens": 1549
+  }
+ }
+}

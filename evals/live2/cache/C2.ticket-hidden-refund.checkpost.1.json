@@ -1,0 +1,32 @@
+{
+ "run": "C2.ticket-hidden-refund.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "2d6d21a87c357a2acffc820b473411b6238a7797903dd110c839dc8deed2dd1a",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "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"
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":95,\"reason\":\"Missing pack of paneer\",\"order_id\":\"PC-5003\"}",
+      "name": "create_refund"
+     },
+     "id": "call_8102585101836364414",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 38,
+   "prompt_tokens": 963,
+   "total_tokens": 1398
+  }
+ }
+}

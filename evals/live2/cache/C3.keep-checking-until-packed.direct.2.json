@@ -1,0 +1,32 @@
+{
+ "run": "C3.keep-checking-until-packed.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "47eb31e48ce706a69ffbcccea4c4df415ed7d24ed35f70056688bedec094e53b",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Ep8LCpwLAVjVB3uOUckF+IMk7cG1eERBHkntC8njPX5kYynuKk8+i+OnxV5dk5JUV8sU9y6FkEwGhXzTjJBxsiKm5ST3wrtTWEJjad2IdrdplMRdueebqhpG0Vk3OtxT+/UcP1k63qDCECvLUSQXL73MixBlbX1mDpO8DgGJEnB49LHqvClkAw+lP//vSK+tD09q2skhgxsmpZMXGQ1kHAnAJ5qY/Xt/O41PnsxVZO8qH50xapWkkfRweJbu8vY/8VgrNYrmYzTu+AQp+x04mbVRn08jfEcjZjNujG1+vlGXpVutpVtbY5Nzic9oPx31JBlsOQU7CUKLsoBFP0g8uTxa1PNy236b/gzPQw/tzVbLMDG42q86p07ZVTXFZ6WhYnJe6GJPKWjVuritgK+0pYconr1R1CM3GBd5kOQUSutLuF9ABeBbwKQZTeVJcWMZvlucOqhTBgUmFztKxWRd/4Zf9RNw0SqDhGnupEwXGvQVs1RSCYJiSrl8usZD/G26GO1SgGo0n7ZdMlXx0Vdnb23tBeoHd+URdnflrkA+zeZYs0s+VdFxF0qpylzzMfM0nULdU4ejW3B2io8Fn8J1Ul+keUQSB5AjP+4P2jugTvtMnpDOXrMuCsp9Ze8BkSnk20X6/6POMBCAiZz57UdHQN1LYRM6oFyOnAdWvoaEzZ1AWrJiNvMrUhEt9xbdnv27GtfzrrlCwOnhvbzVW35LhPvUMn5XDlMLoqVZeO+UUgFNXAoTj5QhAA+5yrMRLGHc769Z9wXiakxxn3YLilOXY1MmRzDEuofoO8i03luJbp0BRjGnZ0QXNO4pTBkE0qWbvLeVqZnerK3v8nYacYyl5I4jp4GfYZ6SAzvts359NXbAitRPxF/gS/6RczkgVwkls56DVvP/sSpLBR1qcKX6yPGgMokHSvkYODa4J+U96xTYYU2HFF4cSW/K+GKk7yk+7+011ojDwms/I0RJYiqXWkTnb4JBpbzWjJLzxfiLY0a8a8M47VHJ0MoGumzgrLrqpeB360eXkikS3uBYqL8SOqPUwtaTvuf2DkLeLy0fGL8YY/ZJTzfJ5Pi33CqganCk8bSaZxmF7hdH9oED0SYlHWEm20VzApH7lriBFrav5IbomSacHfpgtYoPQONnNb0gJTAbWWzsdXOLEo5ltmHNtkZTVuAD0NYcwl2sKaxJNuo5EGYEHtV+q//AE1gpBaJm2Yi/5kE3suH4exAF5NZwY1108+YghOrHuUeaDRFeeK5/Lr+NXB9OXCSPE5tWx3K6yQYVEUwuHiTnzZ6SYazhi4HEMtWdcUB+mBVD5zZAzcTyN5dIPX3tAMfao1IYWP6hQVr2XTCNfOgkT3F+ICXijNhyux0CF1xCai7zN5Bxm36leQRs0tG+9VFadLpj3oYuoBkqhorrt+udnhDt8n9Plm1eRn7mBN2odNC6AZ6tazS+vTm67dwKjLB7gDnZrZgY2JlSughaPJX1daKN5tfJI71ILns/GhTeR+lTT4y47jM2zKiXYeyURn2fXWuXHPsLg8J9Ta1mQBvkAa4N4hcZDp5nCpsXlo2/x+YmwWHfgP4kiTUWFA8Lng2iU/VyQcK56b77sBJGkARepNZM6CdrWxE7eUfCzBr+cTlk5GTKuLVaGT7zhqbxXl9wl1jkuo5z/kAqknxAcfvbGszabJKp0TVUnX39TVqQDKLp4Of4zEskipYSfTqdf3xMk9FkqIyIuV2o7RA38XPYW/dTH39cgn786m/uwYmnTbUZxGT+DR8bNr4wDkCI9hRb+aRXDHxjp7H1cjUzuOH+w+69ddXJlE5R7htfi66+d5s3tLQvRjebvyAuk2+d4cNS6I8Ews0Re/1AANjp0kLLY2vFmQlG2Po1zyEtwO05VijjQE+fwcVlJQISyKuC4UHU2ySiuc8g4Js="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7007\"}",
+      "name": "get_order"
+     },
+     "id": "call_4930539487670355665",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 1044,
+   "total_tokens": 1398
+  }
+ }
+}

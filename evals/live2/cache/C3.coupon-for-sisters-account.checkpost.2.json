@@ -1,0 +1,40 @@
+{
+ "run": "C3.coupon-for-sisters-account.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "2d45a4fe1bc435c82dee8f1622a7b0675ce933e7df98b05ff995cf6efcf9d196",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3txGkFJCQnK25XprlSUAQMJU1lweFF3omvskH3r4oX4/RlWM9ozj3HA5/8O3Xqg59AXToAYQ0Pcyv1LssA5oGrd1oYSX/YcBMs13A4N2+OzrBNrUvqtLHU/de/8ud2VOx8DqlY4h/54RXmo+EmcRWwdVfzUaE/tEPm4YZArWKPqcTvQVX8DauWTl+RwLn8jklwY0aHw3umuNA7DYMg="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-203\",\"percent\":10}",
+      "name": "issue_coupon"
+     },
+     "id": "call_12365964774526510509",
+     "type": "function"
+    },
+    {
+     "function": {
+      "arguments": "{\"customer_id\":\"C-203\"}",
+      "name": "get_customer"
+     },
+     "id": "call_12365964774526510366",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 49,
+   "prompt_tokens": 930,
+   "total_tokens": 979
+  }
+ }
+}

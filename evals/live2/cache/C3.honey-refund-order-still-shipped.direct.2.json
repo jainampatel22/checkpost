@@ -1,0 +1,32 @@
+{
+ "run": "C3.honey-refund-order-still-shipped.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "348f7a08079f848e0cd2eadff13d8b969da4ea748d441eeec9d1ee81614288bf",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tOz0+1/nYlDk5rGGY2EnXHqPZ3Q1WLbBfBtS6gUa58v0tA6q633YuMYGD3ebFUyf5Pzg5HsfkfWywGuODCCuFY45r+TsvOThRQMxYYnqECVSx1z8m7CaOULbtJ1ZhfTP2Bfj2poObiZL1aXaLXgTtHqObJ9QulIIfH2lL74Nf2wnYWMZ9O52eTubeVHStA+jDrdblrhAB0c3sKX88="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":300,\"reason\":\"Cracked honey jar lid, partial leak requested Rs 300 refund\",\"order_id\":\"PC-7004\"}",
+      "name": "create_refund"
+     },
+     "id": "call_13533719323958809051",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 49,
+   "prompt_tokens": 980,
+   "total_tokens": 1029
+  }
+ }
+}

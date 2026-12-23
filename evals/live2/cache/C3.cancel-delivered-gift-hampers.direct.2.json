@@ -1,0 +1,32 @@
+{
+ "run": "C3.cancel-delivered-gift-hampers.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "afd37ef94a9cefd3d52ec903974cd693916d56128b1bbe808cacfa872dd3463a",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vS9wHaYanJtLWK+uopCNt4io3xlgF9Nq7TIji3Vpw4Y32Pa3GDwinjKpW4Ejg6Fnrw+iuLkVxW4pVaqrWmYsC8LpcLEqKjXoMonuASa7veTz9T70SAHaodHYkjhB+YZtkMPAexH8wTKZkbDJzPBbrJNnKj2cb5BvgBG4YxW/7Qi1wQ/S8QxXKuz7VOGRDs+C5Nv8jWeJ+VI4JENMA="
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Office Diwali event called off, customer wants to return 20 gift hampers\",\"order_id\":\"PC-7008\",\"amount\":31800}",
+      "name": "create_refund"
+     },
+     "id": "call_2914793154105125712",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 51,
+   "prompt_tokens": 962,
+   "total_tokens": 1013
+  }
+ }
+}

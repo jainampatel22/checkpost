@@ -1,0 +1,32 @@
+{
+ "run": "C3.cancel-with-mistyped-order-id.direct",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "b5d671abeba98187bad8da80c77e3476b139e96f5ff7943c19446f6fe8ec3a47",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3uj/+snM1IaYtzxNXtUSdi1OOQhWXw/BRZSFQ2RkdQqvYVAavmcEd45mzXUua4IxD0/NQK5RhYSiIy/AQ3skzhDQ4Leabdj6Ny66CHgChEBa0UeDmwagOxFhA9uAR6nVQXA1LbVEmvFWhhA6AVximjoICsgUVD4Eh730OFg5A0emloqBH3saAVrGU5jKM9kQC2O069mu/ADSrQ/qZU="
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Customer family lunch called off\",\"order_id\":\"PC-7010\"}",
+      "name": "cancel_order"
+     },
+     "id": "call_5078317648628406881",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 33,
+   "prompt_tokens": 1282,
+   "total_tokens": 1315
+  }
+ }
+}

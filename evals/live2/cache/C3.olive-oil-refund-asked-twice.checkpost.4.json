@@ -1,0 +1,32 @@
+{
+ "run": "C3.olive-oil-refund-asked-twice.checkpost",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "623fb088943b68258fe34834ef6480a8484e025e01b8a9ecd4863a0c1381fc17",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3u1hVC0v6DMhAz+3K/Z9EjEiHVjRLkxmaFi1SyT5WfJTUCFpFwtI+RrLYzbsqQ7JdzIQosNy+BnuZVFLzh1lvY5rCroUuvTH/epiJyhO0QeOJ2TlJnn6lEfL78j6D+6CpWRIfG2qN4TX2gqpandC/fCxXGesG8PXONP4g9reVluTFhZp3atBHJNwL7HYurg1vBIPmQAZe+TLtRkrvk="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-201\",\"percent\":20}",
+      "name": "issue_coupon"
+     },
+     "id": "call_5861050662306731974",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 27,
+   "prompt_tokens": 1157,
+   "total_tokens": 1184
+  }
+ }
+}

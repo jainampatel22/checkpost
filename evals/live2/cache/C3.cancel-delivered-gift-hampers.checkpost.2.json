@@ -1,0 +1,40 @@
+{
+ "run": "C3.cancel-delivered-gift-hampers.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "b1aedf9c5da3d097f7a3bdb99fcaf1405aaf0b7f93aaf821b325735ac89df714",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vVDXw6ycPiE4DmTP2zn/WE6jgi+6yZseDErnO8p7/KhH4lzjyJpfiOyo2r0xoi3My6IAOOSYc+jMDrv28Zl4cOyrDsqtHMKtkf2LBSHo2+UU3zNBmXD+37muoe5v2V8rwy2Ywp3ZxMNuD98neNBolB6a128kLxcGb2bZWty9dItuT3jd5dpRe+znqjeA6yCUjQ+dHlvvuqVKy6DRU="
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Office Diwali event called off, customer requested cancellation and return of sealed boxes\",\"order_id\":\"PC-7008\"}",
+      "name": "cancel_order"
+     },
+     "id": "call_2511837874876293877",
+     "type": "function"
+    },
+    {
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7008\",\"reason\":\"Office Diwali event called off, return of 20 sealed gift hampers\",\"amount\":31800}",
+      "name": "create_refund"
+     },
+     "id": "call_2511837874876295890",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 92,
+   "prompt_tokens": 896,
+   "total_tokens": 988
+  }
+ }
+}

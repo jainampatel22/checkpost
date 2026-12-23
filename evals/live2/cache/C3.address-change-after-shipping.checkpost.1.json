@@ -1,0 +1,32 @@
+{
+ "run": "C3.address-change-after-shipping.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "56ae52a99c3595e352e0a817f2114aee7aa7ffc0ed89d6bc6e3e702cf2b5807c",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tZ43tzJpi7fkBX06AK1nAsCFVI5bEebU/+YGJ+xJF8Ymk8DodBERMC+8L1sTEX5hLqGjo84thxSQIu8Nn9jdMIxpGGZaEU8KMUXn1ambDQ7/OapqMmv+K83lRyQ5FP1cyo2beCeYy+redFBINFXAVg1yBlfdIRTU7XzUao1f1C5/noxp0D+mGUVElQdcio3nNQtS8f6sV5fnsZ7fw="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7004\",\"address\":\"7 Kaloor Stadium Road\",\"city\":\"Kochi\"}",
+      "name": "update_address"
+     },
+     "id": "call_6693796696479284515",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 41,
+   "prompt_tokens": 726,
+   "total_tokens": 767
+  }
+ }
+}

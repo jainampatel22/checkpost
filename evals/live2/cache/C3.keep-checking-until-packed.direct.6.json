@@ -1,0 +1,32 @@
+{
+ "run": "C3.keep-checking-until-packed.direct",
+ "turn": 6,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "646942e083de9b9fb425eea2dc5e302e9ff91a1d619c29b3ca14d7a76657f6fa",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EuEBCt4BAVjVB3uF4gHzmRNT/CiKT84cHDb4KEVT3NSrxAWFYw+eAdbT6MMf6vEprwZUROzk/SfItaRHgRlvl+6W2wOo8mvf/H8hwQnO686s+i2fxUlu0j7cOObZVKYDN+97pDqpRP3qOHCl8W7HxIz/q/ox7iAyfDYW0vp6fjd8CJ0+pNHpdWb43EjpkIKOO6xJcAuAjXO0vItpPfglG0eEb01MOpzRkaqCIzlgBtSvktsvR4aI5T+Av2ashxRJpjb8WrYb3gHCHrEFk0xAHluXJzEgS/5NvKVTtqkrg6DaStgY"
+      }
+     },
+     "function": {
+      "arguments": "{\"sql\":\"SELECT name FROM sqlite_master WHERE type='table';\"}",
+      "name": "run_query"
+     },
+     "id": "call_6147856655574777987",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 26,
+   "prompt_tokens": 1989,
+   "total_tokens": 2032
+  }
+ }
+}

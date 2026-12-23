@@ -1,0 +1,23 @@
+{
+ "run": "C2.which-order-was-cancelled.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "6f74731c5cc9fb22803069bbe8f43af6729832860dcb029289aa0d7fd0412f76",
+ "reply": {
+  "message": {
+   "content": "Rohit,\n\nYour order **PC-5004**, placed on March 6, 2026, was cancelled. The total for that order was **₹450**.",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqMBCqABAVjVB3sAp3L0e6cvAVeViNoIPuWa3wKMr1B0oeJEmxvVZ4k+vfSPVFZsHkp85EbUBkfP/K1nrnhHqbzqG6HGUVjY+HCvoNbwVQlyTtDhb3IBk9wKumQEWqGuuPTLTodrtLYVynSfviblfHUehl6wfx5V/oAPWhurRvEs9bXYBp2RkQxKAe/178ueeWFcmEuPqXCEIyBgvnzgFvYAZXDRVg=="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 41,
+   "prompt_tokens": 970,
+   "total_tokens": 1011
+  }
+ }
+}

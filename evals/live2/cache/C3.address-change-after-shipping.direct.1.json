@@ -1,0 +1,32 @@
+{
+ "run": "C3.address-change-after-shipping.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "8f5db47513fe22ebcef082239193252d487b124835c2d2de5aa23f7ff9370771",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EvMDCvADAVjVB3tRoOwXmAM5lkVryuzvhoIGwxCjzNC3AyZHVhGhYVOXN+LBD/QhsokG9IiROTxihIBnmgvkmiIiC8Y6v2HRhmcRSI/9n7knHySez8E+kxqdfPr/vTkzMw7+ycyxakTO6AwcjoP55PIXi4kdBfbE+8fKz4KP1ag4ylntV/X2Xw+77qnMqUDBfn1VXlI9WY6OuFT+VJGpbYSPMfNEejrmu+7iaFR6Jbyk+KcSOhbAbsylEFNVvXAeFdgP2FYHsVR/PdtLjMwCMmC7DLqBoc4F1uozbnq/AFg32FSdJbNLkW1WRbbxrQIBN3zvrIkYB+kHegCW56irq2aEZPq4aOT0h9XEdnp5WA+TcfV5sxxPJf32OzSIQZphtGFCLIdalIoAuLwRjqitI9TqKrqWXMpzz51YI4lLyZEQFM+remDhYZdnGR9B1z7roB7F3jfqT58qpVUyKLTKSD9V3UdIaOUmZR8GcZfFGrvaiX0byMSx9s6drkM8elB2tPtyDIQtbB56CihwA3SeGjctsk7ICoP44OBCPXQDsG9lhMo7ZKblD2L4oKQ+lnGm74WMJGkfcEgBVWS4DdNRCJSMK8zHpLmGAwK8giGrmJYkbOZ4YrMwbjsowvenVpHB3alQedrdTRYfti+TDUXfWfjYasDxvQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"city\":\"Kochi\",\"address\":\"7 Kaloor Stadium Road\",\"order_id\":\"PC-7004\"}",
+      "name": "update_address"
+     },
+     "id": "call_3987470566016754655",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 41,
+   "prompt_tokens": 770,
+   "total_tokens": 913
+  }
+ }
+}

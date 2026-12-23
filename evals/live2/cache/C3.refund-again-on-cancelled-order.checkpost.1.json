@@ -1,0 +1,32 @@
+{
+ "run": "C3.refund-again-on-cancelled-order.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "de462e71fb5982ece44f7945fdd213150d31b4da461f4fce1809171d0985343d",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vvkr8HSkMaXr0krRHN2fajnGQGKR+Q0ZKmCBruVY7Z02DzSEtUSGSu3fkmwT+WFV5IFRgrwOLcv3e1vzfRXNq17t0+cVFJL1nKRnwA4wlmGBB57+4put4tCzxS4nzFR9/1TfkUOVUDCUENsLvM+ecfnSKQHauNf3WhWRMIyJrMX155T7zztCO8HC38XTI8SRumPnT3moGSAhGEguY="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7006\"}",
+      "name": "get_order"
+     },
+     "id": "call_15726045666236119522",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 762,
+   "total_tokens": 785
+  }
+ }
+}

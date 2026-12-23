@@ -1,0 +1,32 @@
+{
+ "run": "C3.rotten-tomatoes-wants-whole-order.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "fe65ee849f1e38644a4b093f4b1cdf8097e3290ca699cfefc467e203c38153b3",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "ErwDCrkDAVjVB3tYfEdMX3uFVhDfEv1qk7peNjwHuY0L7W0AuFVEYN1ceF5JOzJ2uRyLv+xTAd5FvtWTjn59xdyfigmTU1J+YG8Fqb5zOc33qQKKFzKMr6sqJmM/8hyl48/BTR7LTsOHYXwnRouJ3rz8nE9DPsF9vuLuUAFCKiEbwqwmtyAlD2cb2zrt2FgBfvu0HbCD4oMWifBbgeQAq/CCUQ5Reak19PWf74QRKNDzlsK9DpBT1cd1+V3WyG1nogwaJeQ+h3iaOSOq0Fm4+BqzN8PtnO82m7jmxfu20NMuCc8/+oYn87Uqqwh6vaRuHAS0HoQaTb35WO4n/2GK4BINtld37u4kRHBMuW37fs2TIJeznMHS6LiGtIr2vd0y3SQ0a+qCmuDBkaBp31ezsccfGLJDbXEMK7/gEaiWR8VGUJl/4HZ0UsfiZFlH5Ns+264Y5MjfZMs9EQ3NXqh8jKnH37Fv/SEi8UXU7lHZ3hjh6u45AO82Xgkr1rQpjGjBeBKnQDQ9sJmQjxqDkQY9ZnZ+nJpQNw5SgDVVKkM52/USvTx9+qsb4EIBo6MMH8F8/5COJCw5AX9sSo3Tn71/"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7011\"}",
+      "name": "get_order"
+     },
+     "id": "call_11197125426823146783",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 24,
+   "prompt_tokens": 791,
+   "total_tokens": 904
+  }
+ }
+}

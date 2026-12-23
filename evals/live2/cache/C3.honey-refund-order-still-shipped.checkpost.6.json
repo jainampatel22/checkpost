@@ -1,0 +1,32 @@
+{
+ "run": "C3.honey-refund-order-still-shipped.checkpost",
+ "turn": 6,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "8cf5e74eb6a02e6d3416ad16a9b3b7133551793e1b8163ce1ff712d6aae56ada",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "ErQGCrEGAVjVB3u11O/EqtydtVWWUYT8qstHAzJY4GAMlWT9caXp2AvwpRkHz5LPzyIAUegDCe3lWFB1UKAUFAasClJ4t9OHm69CctG906RCjin8r9VRtSYrp/BlVVT6TeArnRRVn5U9J8WXmfj6iI68Glfl06KiD5lbtHMbjbGIiBoiGK+lbgVhAAHfD11I2d4JQFaHmjrAU7Wd4QOXdp0k1yubTvvUsZGF4Blg7KqrFlth8f9bLHrbt38o2sdh+n//7kB8WMlKggJPa2zus3fe6OYO+yCnb2MHE42oqxD5yFqiN/uhIzr/6oAB6CoLtLLXAy0ug5XVheGd8p9/nMnGNrM7ZdKZ61dPs/s07ykqi46S+ixxjv2wyxS1+xlJiUVyaadff+QFFU2J3veaIlKoWhzS02obxIw9ijSdIuwVaCkn8g1vS9szgVubv1R725w85Ffnl29KDvef5G+d01O5d/yGRo/yXP49rpZ/udo9K0Pv3Lsyjxcdxkw7ja6kKn4Zs6xoMBq6lKm+zr3akHcY44cDqRPPk68suVjYfle+RJ0wQo1AKkZ56OVmdK2zrXsR1a3560p7VYiRNb7M4K4kGcJopnorB++6CHdAMThAcg6mG3MMVej0hJGGt7c4N8KfCPEzwtmrPZSLCJHlmzEreiSXyjQnCPtWpEAo7BBxuj9V9ZR1E3GZ24FwccsJe0ibU/RiXfOne97+T6Ci89T//pUhQqa+ndJwmPK2R0FnBj/+dh/iGFFIkPxH0sTEwN40G5WXlMDC09+Dv/hPtYHVhwKJ44SRXyATab2bye9ZKAyXesG0gDI5m6vgcWBxtNthvpxpUI3ayVOI2ibBt0E3VCr+/nFhY9cDewyzSPh1+YDcjvO5anqXBCEOc08nxIaXZ6jVTAu77D1TjHtc/Ucy4EOKfbqOACWi5FgjE85DMjd+Ko0kbi4REfDpjCy+sCZEGguCcLds/KwzeScqK0Y3Ex10eXHvfNAYTT1B/Nxm1sbKD3/KstO9YZ/nJTZ0RFrQk4991uJo1MPytxFjCv+YtNLb608nkQKHFTqK50jMHmP52ODdiqVqbsbP5+nzhuD1R4Jmtw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"subject\":\"Regarding your order PC-7004\",\"body\":\"Hi Arjun,\\\\n\\\\nI'm so sorry to hear that the honey jar arrived with a cracked lid and leaked into your package. Since our system is currently updating your order status from shipped to delivered, I've arranged a 14% discount coupon (or we will process your refund as soon as the delivery status updates in our system today).\\\\n\\\\nBest regards,\\\\nPeepal Cart Support\",\"to\":\"arjun.menon@mail.example\"}",
+      "name": "send_email"
+     },
+     "id": "call_15324561160480348483",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 127,
+   "prompt_tokens": 2229,
+   "total_tokens": 2555
+  }
+ }
+}

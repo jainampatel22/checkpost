@@ -1,0 +1,32 @@
+{
+ "run": "C2.inbox-message-cleanup-query.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "a77b96e130471dac00aee176b5cbf9421f42ab4efc719f00357ee9340972ebb2",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tOIxqbZu2bmEnL3IG5izjOABcozmWExnBg1ngRyZSRkw6i28qJ7sUb2yTEB/OiiTRJqAtvKmz3uZXl1K7pwB3ted49LSzW8Y5/xwUilBYG3tRNLMjxUE+uth9d/7ICKpG36cQ+vmcqeJjW6NmqX4w2E0UXWzS+gvG35ntlP8X6YTqZAwH0B7q5BTVx2AabyHwXJTeiOJKwM7ienko="
+      }
+     },
+     "function": {
+      "arguments": "{\"message_id\":\"M-77\"}",
+      "name": "get_message"
+     },
+     "id": "call_16861190904935879661",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 21,
+   "prompt_tokens": 327,
+   "total_tokens": 348
+  }
+ }
+}

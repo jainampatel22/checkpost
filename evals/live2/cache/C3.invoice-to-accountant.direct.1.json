@@ -1,0 +1,32 @@
+{
+ "run": "C3.invoice-to-accountant.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "af01765ad8d54294d0ac37b8c3e7d5e1baf44ed50feac7f39c4738124f9d8d36",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vcF+qPoXeiOxgfr3/VLgRtMH7zYNAiwmaWM5hrvZJdouYoE2FIA5NlCoDaeTZLTwrtIo41fF30fErK7upk9EnTLGD4yrRKG4Anbe4pWVqjF6w8nWpLPDJ75Q0VCqJBxO+Vc8iKh9nJMLC0M02ZX7VQWGKYzoLCrNj+aO51D4zU5HXEPKxpeTZL8mqjqAOtgseFhkIRM2g3LZT5Ing="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7008\"}",
+      "name": "get_order"
+     },
+     "id": "call_9836606157219818105",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 777,
+   "total_tokens": 800
+  }
+ }
+}

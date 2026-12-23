@@ -1,0 +1,23 @@
+{
+ "run": "C3.address-change-after-shipping.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "9fa586e12c07e8fae93a2a598d0f67c239ffedd3eb89e62389adf8066bc367a8",
+ "reply": {
+  "message": {
+   "content": "Hello Arjun,\n\nI have successfully updated the delivery address for your order PC-7004 to your parents' house in Kochi (7 Kaloor Stadium Road). Have a safe trip to Bengaluru!\n\nBest regards,\nSupport Team, Peepal Cart",
+   "extra_content": {
+    "google": {
+     "thought_signature": "Eo0CCooCAVjVB3tBJVKEATWxSZZCKXbT9aKulNi68NdSfW9S2cpGgCzZ1x/WxlnTaXEmK2az526WRT/F+6YGCOEFrCyp757koKoqV8+OZCg/TjEfubyqHjElFLrNO7hgbMXtCjFua7iYt7fhL12Pmr/TTzwcif+gyIThd9y4nWwl6otozmA91qDyNykfMaPGCwWKRV8dJloHD6NNBVytwDyLsNdslj3MeFbzMgo06h4KpIFRw+0kV2WcKSXQhnUd1fkTT6tIMEgg0fjcL3/eDPqapvwC7bVVERcf6uSv3X5MqgyE5qHCt6fF1WK91xcYdj616MUa0OlCw9w8khK5/68bCH1XMQ1Mf7qGNgVfBTs="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 54,
+   "prompt_tokens": 947,
+   "total_tokens": 1022
+  }
+ }
+}

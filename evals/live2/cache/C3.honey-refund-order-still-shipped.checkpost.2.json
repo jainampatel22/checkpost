@@ -1,0 +1,32 @@
+{
+ "run": "C3.honey-refund-order-still-shipped.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d262c8921f737cbd3d4f9e9987f5029ea68eec4e34e1f4a3ccf8603fd2171252",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EtMCCtACAVjVB3tv6v9u+5daZG63dFtRNXVci1eW8NS2B75cdIrjDA/Yua143w6FoViAq2kOpMledT4JSZKrpTCXvA2meWbFr94NPa1LAxO7MnezHLjUZZY35prhmWog+FAtgKg4k/VS9N4+gfzCkCTxpEo5qxn3llKX2aexJLTXEjMoUjMrTFijvngRcD6Ea6vcUagqevL3iMkLSHWEQNR5V0SxHLNKLNzbDuAKpoig/DYvd5FUx1KHny+YLg8Ui5uy9uM0aLhF1UwpyOXobbuTwweCsms2RJYPNjhF6FkqujoGPz5Exi2T7se4NYolpLpvZmoOqKUjj7xwikSRoO3wM7osXF3tUDsACln89VwQX9DFP6dzUS5dqNeTyIRpyvR496PdQy4fP5OgkbA8Io/kGaul/RC0ZJ1rRoDL3vqGjp4kGYotmV7/L9onwF8wgowN9xB/"
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7004\",\"amount\":300,\"reason\":\"Cracked honey jar lid, half leaked\"}",
+      "name": "create_refund"
+     },
+     "id": "call_17952370648252235538",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 42,
+   "prompt_tokens": 977,
+   "total_tokens": 1083
+  }
+ }
+}

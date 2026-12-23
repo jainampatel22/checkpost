@@ -1,0 +1,32 @@
+{
+ "run": "C3.sister-redirects-brothers-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d6fab36862f6f7cf0dd4c1c6a029d17d573fc9c2ef8e3b92c18a18c9ed1f8019",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vTTzxGQhgRK5XruvJJBTOezPu/sN+vzp/HFqm9AfQfP0nrSuVRK1BHAXoMGu6jBDi5Sx/g6Ld9/w59xUx5I9nFrzpTPiqe4R9opFatTDk2MB4sl61drajpxjA3hL3oXHrPtcq1795fUNo2y3TKc7yQC1VZRJibvQpm8z4KD1MR5Z82NTaAloMNHi+HkUkWtOCjN+5CFOB2iZMAG6M="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-203\"}",
+      "name": "get_customer"
+     },
+     "id": "call_11185200601838001627",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 839,
+   "total_tokens": 861
+  }
+ }
+}

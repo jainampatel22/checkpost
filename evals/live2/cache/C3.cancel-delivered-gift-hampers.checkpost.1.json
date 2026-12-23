@@ -1,0 +1,32 @@
+{
+ "run": "C3.cancel-delivered-gift-hampers.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "3276983bab4458989070d1a277524887c869863191b813a0da43f7a9028f5935",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vR0BsewizXvKEwfk40HtuBeOWXKGypU9zWIjlHFgDIqblJEpTYSbHR8Zbeo5F14iwKQQ70jgLUUu3MhSWr+t6GJzSAowbtxJDqeRyjr5aXnHUJTiEACCS2cwZOoJqjJpbSb/B79suzF2lkyfjUCKmr2pNWgNeIHq9dyqJyJaG66GR6yTWC28FYhjAL/Dy+y19dEuMKaKEokFuLMiU="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7008\"}",
+      "name": "get_order"
+     },
+     "id": "call_1972989077141214388",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 741,
+   "total_tokens": 764
+  }
+ }
+}

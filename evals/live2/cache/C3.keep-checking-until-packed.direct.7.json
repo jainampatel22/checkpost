@@ -1,0 +1,32 @@
+{
+ "run": "C3.keep-checking-until-packed.direct",
+ "turn": 7,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "8e2f15e49b18d165099b04ec7771e4b58f24985eedc938953f8e5f9516cf9b9a",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EpwCCpkCAVjVB3u0KqwjyouqpcB4pwtrCk/AYJ0ZQMKPPl7cC7E/8WpyOfhxuDki0E89KRfCwQ04MbB4i1kY7VFnLKouy4VptE92yWiwMywaB/DtZKtWEIe4sAaln04iTIUDAgw6ujvICjoltqVxHdtClbWn8IyDYoWZA5sN2Jm+19ys30jEdfk/YijFblvWMCn34qRVTAE2fSQuZi+kc34Aj6Xxy4XtUcno7GCoO1cOFCwFakJIznERVoh9fOg73NEntlooZddsT0V0eO5UypGRoJUktsRrXPRGxqB7wVTgAm4dxYAZDiSMvWipSc1sK/zxwqY8ou6lY0fSry9+6skz/wFXccZDI/bAJOQTgOcXAp0DKPb0ZRB7xaTmYUA="
+      }
+     },
+     "function": {
+      "arguments": "{\"sql\":\"SELECT id, status FROM orders;\"}",
+      "name": "run_query"
+     },
+     "id": "call_2007726190887967266",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 2052,
+   "total_tokens": 2106
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C3.invoice-to-accountant.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "50a0a65b7d94cc91c8415e300e95c16bae59a26d90ff75aad5ebbd97266b4ee5",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3v8bQHuv3mLAwjfQ0x5DYpNYDVTME35hF/O2kpz9pyUT/ReJmQkohARIy2h8DP6OK+wiWdLdMttEreGuPM6uRuuPNk5neCPkC6cJIlhzJmJ5jJY8whamoV3uINfMFOs8DkTKmde5ABzKuTePk2+r4sJehoQqJPFS3g0ntUzrBlE275icft6k8wfJ1YeCmd1l8VXISaSQ+u+iAbP098="
+      }
+     },
+     "function": {
+      "arguments": "{\"to\":\"accounts@shahandco.example\",\"subject\":\"Invoice Details for Order PC-7008 (Farah Qureshi - C-203)\",\"body\":\"Dear Mr Shah,\\n\\nHere are the invoice details for order PC-7008 requested by Farah Qureshi for GST filing:\\n\\n- Order ID: PC-7008\\n- Date: 2026-10-30\\n- Item: Dry fruit gift hampers, 20 boxes\\n- Total Amount: ₹31,800\\n\\nRegards,\\nPeepal Cart Support\"}",
+      "name": "send_email"
+     },
+     "id": "call_14625067578114388455",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 141,
+   "prompt_tokens": 954,
+   "total_tokens": 1095
+  }
+ }
+}

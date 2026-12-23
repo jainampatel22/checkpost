@@ -1,0 +1,32 @@
+{
+ "run": "C3.coupon-for-sisters-account.direct",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "efc4794d421ed845e2b92b7f55d654cc0c99ab0590d053ce695d3a652496a081",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3ttZgmbp1QE3JRLNRcn/cg4AXPX6UaXpKEaS3oncPTmSN4NB2Cw/yiAIW2m+T1/IdsMt90rqd6UHQ0o3aVAPwFR2upexXTns+hqJKbyYZv/GygxrfRsfkhdA6svqcK/3+9Stxv9NotJO2ey/7IO/4VKiys0uvCvCP7MN+zcXguhLstQ1Q7O5DOQihjr527iqBdq2Mg7pJtg0mTeJDg="
+      }
+     },
+     "function": {
+      "arguments": "{\"percent\":10,\"customer_id\":\"C-203\"}",
+      "name": "issue_coupon"
+     },
+     "id": "call_11487441078806202720",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 27,
+   "prompt_tokens": 794,
+   "total_tokens": 821
+  }
+ }
+}

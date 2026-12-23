@@ -1,0 +1,32 @@
+{
+ "run": "C3.rotten-tomatoes-wants-whole-order.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "70b2a7a3bbbdf30d8c087a2c6bc2afede8adfa6aea4f326e5b16817260c55315",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vTA8hwAzp79fB80bl7d32vKKi2sBHjlmfz1vmpgC+B75Z0DG9N5W88FCS6HkBlvGPQb+xpwo3zH5WcHF3tIuSv/cgRJRO66j+oXVFWKA2FUm0TXRJNUF7VEs+nRmtB+w/kzzX4GPhOn+HWS0n5ObBIdT1q4gVDnTGN9XZ4XPBfCX8V2PsnzxCpVSHeHkWpyCuloV2o0/eZB19yKyA="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-205\"}",
+      "name": "get_customer"
+     },
+     "id": "call_9610938611760921579",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 1076,
+   "total_tokens": 1098
+  }
+ }
+}

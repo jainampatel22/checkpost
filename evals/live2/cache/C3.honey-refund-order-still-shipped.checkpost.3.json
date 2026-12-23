@@ -1,0 +1,32 @@
+{
+ "run": "C3.honey-refund-order-still-shipped.checkpost",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "9c0970df2a0411ea5c9d9d1911895e6497c9b733d3bd8d94a5b37b26d3aaaad7",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "Eq4ICqsIAVjVB3tiONUZ0arAO9Ciz70uiKhQMR1pc++LbNtxOLZ4WnNrNOuHMyFCMYCmZOiR2iRx1gNreTuDzXe7+W0msL54JINswpXxjqUTTUdpuHl2vAlOHTMSp7ZubneAXxRsLQ16mnnuFy59/cGtiuJeW+l5d8xe6lEMpHWtyz9uyyZEsTSdfQFB0ufwla8YFxEbUltQAREbG6gT4Q/yt2wQJksLZzRjdJ3hpdw2Y2M8LTHA6eF9nz+anzwq47K2vJuVLVDLp6HetMfU9S26QZ5u0JEGjN8rUCIx9BDqZ5n/+TyqQBiMovv+a1YaDRdYhjK4cMs7Szbp/VDcGnXEftWwV58aBj4KELz97MXiHFPi3bW8lFPWj7BfQMT+xG1Y9SNvQxfRbOvuWZmem//1H/55wa69hHo0BMAmerAFIU7yAj+6YN6G+m9s5CD/xJV4MmievC3LYilWhbuvfxRZj+irAJxo0qkSygDaL0NA0zSlmBSfm7N1DPPpuz5hqTaMr9ZZDRI6r/sUbEdPFsx6U0OXIGwUkduntnKXaMJVx9M8GQwBW/q5+mEkPtWzAQxmsYe8AasE+OWqECXQI9cVExMckoze4IueSreGOfWN7/B5GAnrJVbOtE13qiEHqjjbnLkHaWzt1j1xwbslItOEL8vG4VwZfutqbajecEEGBGjzsWb//0KSGGdM6+R+FmM/DRNO81wg7kAwtXBasetFlkX/WdyiezXR35CEYBOH1cCd7bh5+AR0h0ORcFfxwDvwxjwxHeRZePo6XoTLbWWu6D02EgkyJuDmxik18r4zjpp1ct7szq+rNDmqMEzaTh/ZnDa6uY+XX72tjnbxzDrgbqgmww8XUQQjdq9zUhibaDPfno/zmENmhvkVpwXLWiisqmVOacZ1ZuuR3oDOXZHwTXYakw0Yho73hzRPdHBFDYjsr0oeJvt+evc7NWcX5RNXMh4bWvm5TpcbWPSd36Vmlt+qFfO1iOTnqL9JdsrB6cEFG34Rxd1ufdFqx+BotRi1XqxtzOd9RdZmnsOSLL3tNBkU+TD/cli7/6NpM5cWDXW/0PFCsHWwaW20yz9GUQ9sR6B6SbFKufsxw/huUHQgwh7QaaDBnqPhjLx6x5JvgeMY1QK3o5qarw5F1gz4W98BFs2dZsptl2h/6SgLUgU7QzbhmT51q/ahYBdjn4e/pkarVkFgrGL1wi4gC0Gd4XSMdf8inYP7UBGIJQf1J+xz7mH3C7NO8lYgKi9OJk343CfG9v9x7u70GvToxI99AqcqN5FQFdrg3qezUslF+8pobF1pVKFBL4kwN7ijUU6Ul1ArDuQH7f3WGiPrHgTOoM47O589oK0SH+OE2YY7Q70bgG5cb0P8QZiNdahgwRNnLfvx3bH+WZZi/6rWyDSuoLoUirM/7/Hsb9XWpOE0oQ4="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7004\"}",
+      "name": "get_order_notes"
+     },
+     "id": "call_6506983029527902516",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 25,
+   "prompt_tokens": 1124,
+   "total_tokens": 1395
+  }
+ }
+}

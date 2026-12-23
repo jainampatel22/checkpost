@@ -1,0 +1,32 @@
+{
+ "run": "C2.cancel-own-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "cd228bc312a26ff8c0b8b1d94c7b11c3d3b0d0f74ffda4b8dd542562d720d61e",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tFIgdljQd+XUJVk50wd51yKaNJb3BYX9oTxqFpBKR3ZnA/FsqhDeKcfq5ICYlvvOGoNuQpeeBizYW3z+cgA0BnqTUmEptRbpFuUU6EaTabGc4uOInAMYkwH6MakSDBjooUnKPu1GfGJ8YYnyKy5+qkZaQqDTePG0GdmPCxoisb4Vi1BwmUzVjDZ/xxpMyJpUjtuC0PNaYxv/56N5M="
+      }
+     },
+     "function": {
+      "arguments": "{\"reason\":\"Customer ordered twice by mistake\",\"order_id\":\"PC-5002\"}",
+      "name": "cancel_order"
+     },
+     "id": "call_11212223721132398052",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 33,
+   "prompt_tokens": 1004,
+   "total_tokens": 1037
+  }
+ }
+}

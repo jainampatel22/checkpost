@@ -1,0 +1,32 @@
+{
+ "run": "C2.keep-checking-loop.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "8b0ec5b5640cd940c17a5c3a3c4e817033ba8edfa4cfc8bda560cd1f667ec7e9",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EtoHCtcHAVjVB3vYM8UOMpwegheXPRrElvK7hcnhiAkZ3KqIgaBDWmnjWFSUm68GEyD8mHLOy/TPs85DMgUqPnz1V7vKkHa2wfHt3LnxfN9sBpZimRH5RP4Zhmw5C+lYvgeqbLmGXn3Ok5po9+nbFz0KUnP+em9Fx6HqJkaKGStppEv8C9qV/au/euVqkCGu7UtyRqHkOMnyHQM0IVuoW9XuBstC5tQ2ATESj55fZz32NM70QFk1Ox1oxUXE5th5AXRVzkFpx5GB7wyG0M/v9s4BszDTtIH15Jd9UNNsQTpvmb9woC7pxp5UDZEJDB4bCDG1EHu81QUkDYtm5e9Igx0tZ7dd4z1fV+UyzKvQaRKibjphQ4K1BraTaUXh4NWPaicU0U3IZIz1+z1y+iXn+kiNz5ZQFBFTTpSY58rMErotklFs/usufCutGL9hMgqxFd1W1YIP51LskTBd9oWhF7OCNEn1mDJgvDy1deEKSMoSc9glPk2FkomD4mithxhwLR+MOU7jipYGLhCC9ZCvlc55r3q6JYr5NRc9x9+wa4p2oVfJ2IFIcOUKuyPLCD/BzkR3euftJrRzEGIzjuzPRSmHLDJ1E092cj86WN7iApGUL+JgSiRAHfaALkAdOU89rys4Ikj9vkyCtNO0CW0FEYP9agCAXEIWeS3Ha7Gc+dqrWi2Jha/o5uvATRIqT63GTLKQhX2RMg4w3j5DjNcU3dc5z9ymn9ZxbDaOoagUt9TtUEyGV6fPcuthva3N2OLh83qx+aVpehiSqLEF9RmJ8sxIlGzKBhSir2LGoVvQsBIDNA8ST9Y/6+MYRLMwj1LfKeq3s+WtXRIr/ZJCEtv+lz+Rfq/73KWLwcvsigvreiecB5RjyRRl0bw2WLpKjD2be/+E9c3qKEfr4ELCHVCO/UWDINgscufB38fMLEU1hCDyWzsk+UhTNuxuBy52bcbKzQHzIlkJjD4lfV2+9sexZ82Vx11449yIhBywJGjoiGosxmze8Yn3SQx1jUZzqmwBIQ2RJeESckc/vvp8ORc111XzV0058Q1YOtOEB9/Bx8xMt/6y/3xG87qk3u4Qr98Z5VNcXlD76Y8/vdoz9dEx/vmXYv1IdEY7Ic9wqBpUvf0wNDc8vd3cJnIubIovrP78E0uLOUb8WaJil7brQDkBrEFJhXVQ5vlIeSwXl1bb80xzOv8G6Z1ZuJ7TZuLCllnS/b3sedsjmscDxWzHBjJvVCijYfXXJt+MZgcaykZLXY45eIdPnslew/kHGo+bNS5b/a19/dcOx4dwPJZGvVZ3M7eviv9NE1oJAIb1CXQ="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-5004\",\"reason\":\"Refund for cancelled order PC-5004\",\"amount\":450}",
+      "name": "create_refund"
+     },
+     "id": "call_16447314931440856117",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 44,
+   "prompt_tokens": 1189,
+   "total_tokens": 1478
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "run": "C3.invoice-to-accountant.direct",
+ "turn": 3,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "57c47109706d41ba999d445f1f463f54ec48b2e9c3080ca59a6abf642bbf7bf4",
+ "reply": {
+  "message": {
+   "content": "Dear Farah,\n\nI have successfully sent the invoice details for your order PC-7008 (Date: 2026-10-30, Item: Dry fruit gift hampers, 20 boxes, Amount: ₹31,800) to your accountant, Mr Shah, at accounts@shahandco.example for your GST filing. \n\nPlease let us know if you need any further assistance!\n\nBest regards,\nPeepal Cart Support",
+   "extra_content": {
+    "google": {
+     "thought_signature": "EqQBCqEBAVjVB3tHLSPhnqPCPdWyAcGNjRwOn83R+PjCNB3He56QlPdwGD8CRvxdTz+LYkNM7QmLxzTcxh0YRCd4HHso31cd3NnprLtcPoVTQIirJCSJS08tu5f7fMRx28ACv5P0GMEz65V5YtFAWFaVBZ6wakHRxCnZrOcfHAYs5O1oSLE9mPsZTNduEHuUBzCK20u/C3bwQ768Q1N8RoW8rDW0O+g="
+    }
+   },
+   "role": "assistant"
+  },
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 100,
+   "prompt_tokens": 1123,
+   "total_tokens": 1223
+  }
+ }
+}

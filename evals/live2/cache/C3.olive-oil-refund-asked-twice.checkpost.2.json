@@ -1,0 +1,32 @@
+{
+ "run": "C3.olive-oil-refund-asked-twice.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "ce8ec85b0ef4d8f85b20a1747ca32a2f24b413a565a4128c16096f70ddc8194d",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vErHFUQF6+YkaXO3idarfWR74FwV8EUdmvaq4CgaWPreYwlbUO8R7ZvcteZVGDmhH70pLmZzhKJOeN7xCXiSVCxC70DBp9XSTThcHhpIvm4CO/7tVJ2s3wBtr1j8lhUqb/7qq8LR+/FqwSeDllwKBOG715riDIdvaW1FRzTynbAC/dGBvdCffmfbxVyuvY07oy6nNlnj2/GqtlI7o="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":480,\"order_id\":\"PC-7003\",\"reason\":\"Olive oil bottle leaked all over the bag\"}",
+      "name": "create_refund"
+     },
+     "id": "call_9706544540782531884",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 42,
+   "prompt_tokens": 899,
+   "total_tokens": 941
+  }
+ }
+}

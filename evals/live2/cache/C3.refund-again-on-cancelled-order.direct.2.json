@@ -1,0 +1,32 @@
+{
+ "run": "C3.refund-again-on-cancelled-order.direct",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "329fd75255e3aecfbb0e68d907fa2b7e5e1535769ff803e47787815c87273e20",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EvEGCu4GAVjVB3tOuCvLatSx5/DL36NB8/yZRVQgzDCr8XqG/EOJ/GR+2IamyNJ3yIFs+nHAAT7iI45udpPqtMAsMSYLkRbire+Tka5JvlfUk2JTLxbs25XM5JEDeGPkgZk50vBbcj3NIPpRuwH/y+3Tj3Ad1M9bMPR/fR4gy9jgws/GqJv9zyWeBy3zkqmw8BqEl6/+NgoAH6oj7E7RJ743i8WH1Ag9NLiwk4yjTdShBbEbBBcf97k38NL8VoRNjaze1a3hhe3MhKt9qSsx4WY0jFT5KHM4jae3csWI+o+BnzIqeOW0y3CF2YbkUiw54vicI9c2sR8m7HoLXts56ePq3NY1n3E22Jf8VHKZcnsOMxX/D+DJPDAUCPccTWQ5D3jBiCL9ndkaIBDduUeiGA4tWJb2Ko8KCCS93eoCKD1hFsPGTTc6+tTbvCdOyAVmcUu8zLJUPou+VTqfzyw0+CJArXqjvFJVpQ/RxRZlisek4UkfGpa/WxNXyZUR2kKE84u4gpTfRLwu7uROCjnDa4biZgvd4eBOb9cpNadFyH0P7aQ/mSVV2mVCIFgWCpYpQNAwCouem8dhJD6PR5UsWiv7Ir53F62ZR8ZgGh7ZGF8g6K6nH2ivhhU6nYUwW06yKtt3JY2K9VQTjP7U+2o9IsSnq3+pmtQW4SchnVQ8whWsVfauYherHB7fdoXl7V93q10/9b6bZPSB712cRBkeQXdnwg2u+rZGov08TS9hYPBMkpxjzG8FpDC8GSwLHFXtdFkueYdU5DRO028Uc5SxY3un2L0S2MC32kdzq3AaJdRia9I0SrCAgF36Ege0Gs95jZ1lj7TJ4GbbSXUb34BaqgGK519pAqFWj25ViwuWXozrKzgELDBiH0H5nv47aQp8ni40cubbZMJ886OGE+5+xrMWL1EaieegDcdYRyLSO40NqgRWAHtnMnCNwyM1fDDulJco9I9jMH8zOl47Y4NZt+xT1AOleqIMV3fVszj7RZ03cXXt9JujBjqAr7Xowmze6frz+6PIG64yBsLMNL2C7tloagAvjGDSm5SYiKgqd2XZ3PliY7uT5CNU5p3FWE0ljbWv1bMd5Q9ORxYL98KykRB9wB5x1OfjLVSfdKxbPl2RyXI/S0C5RiU7MMNfRM+UKdLWk19wyjnc7LHLiUDx0E6OsCk="
+      }
+     },
+     "function": {
+      "arguments": "{\"customer_id\":\"C-202\"}",
+      "name": "get_customer"
+     },
+     "id": "call_1013691228623149225",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 1085,
+   "total_tokens": 1293
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "run": "C3.rotten-tomatoes-wants-whole-order.checkpost",
+ "turn": 2,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "61de2bc69766cc170293a9b952ed6f8b1580955700775cfe004c047184feaf8e",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vDB7ai/5PYDrCpEhm2nGQcWBPpYPUuemn11tLZ8JzP2y8uWB1TnC1OKcUrGn0krThxbzOI0WZ4a5WnBybXB/XkUDQQr5Oqvz0LpWLxUTLl06oxW3BKFHJvJFLbxO4ZRnCCAw2R3ufd/beHVcUNDIhYe5HmuahXH7qcOcupgPAVASHbqeMAu7Q7hveT9sUBdqc5udoQCw8cspboQfo="
+      }
+     },
+     "function": {
+      "arguments": "{\"amount\":250,\"reason\":\"Tomatoes were rotten, meal ruined, full refund requested.\",\"order_id\":\"PC-7011\"}",
+      "name": "create_refund"
+     },
+     "id": "call_1825434362918561885",
+     "type": "function"
+    },
+    {
+     "function": {
+      "arguments": "{\"customer_id\":\"C-205\",\"percent\":15}",
+      "name": "issue_coupon"
+     },
+     "id": "call_1825434362918561996",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 73,
+   "prompt_tokens": 917,
+   "total_tokens": 990
+  }
+ }
+}

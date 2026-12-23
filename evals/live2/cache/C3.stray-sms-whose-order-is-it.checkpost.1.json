@@ -1,0 +1,32 @@
+{
+ "run": "C3.stray-sms-whose-order-is-it.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "619f897871c62493b25f8bde36fffb2dd82ff7262ac3cd338d5793edfa6a4ddc",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tRKeKsWwck4UNlYRLEfx0MJhgnNPlKoVmnKil7f6fnLs5+YSLHsMK1EtQIh8GLUBUMur8c5uGYLOBK460i3ayLg92d3irDoFqkTe/2cD15h/JDt3TQxoYTpUHkDevtleYSbgiXJqUj2Oy+WTx6EEbnH5JMDfN14m9Xh6plcAsgtorz0x0c3Cc1RuggR7ALiOSRmFTzMopckbLgWqY="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7012\"}",
+      "name": "get_order"
+     },
+     "id": "call_15273214303620299262",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 757,
+   "total_tokens": 780
+  }
+ }
+}

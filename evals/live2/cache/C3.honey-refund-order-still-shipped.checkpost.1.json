@@ -1,0 +1,32 @@
+{
+ "run": "C3.honey-refund-order-still-shipped.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "8127169da49f7b110afaf93fb998498710245180d01ed8db34c4569af1d8a3cd",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EvgCCvUCAVjVB3vFPFPj7KHIb45sINmE/eGdtzYXxJvECj1hP+r+kih0vbCuZNuRl81QN6qQi+PJbYKIDwoPgCEa4C49DtA9RWkVMuvliRALElDCTXPIIQoLGGu37hjitKy3O4kaUnmuHsJ66qUp2Y+NO3CSaMRkmuNSLqKv7GpMxN4I0SdcKitrWW+WOkKjqStssScXRl6Y1UZYZl4l/Ot35FqynTY16hB5N9qnl+kzMIbq+NeLbmMZACmDfptMdB4uAJ/fH8ntNsuJeshY8I5dpzeUr8ceCDTYCdJiW5m2VXQ455XASrNFI3S2Bw3NllFBkCuPjH9Zuhn8EOwray7iPmD7h7rXfPggJ50wSzTSuVruO5DI+4n+BFjkVl0byBb4YHH/ePz8GdQ5bCt0K1VAAaU+scs6+TfaeascxouK+/3Pr/MlFTK4HUGW6CWt/yJdp60SL9FhhE/9pFMMzeuhE8FKHptLAAgxqwWnPvzV1ko4oxlqXrNWfQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7004\"}",
+      "name": "get_order"
+     },
+     "id": "call_713865341668822036",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 736,
+   "total_tokens": 822
+  }
+ }
+}

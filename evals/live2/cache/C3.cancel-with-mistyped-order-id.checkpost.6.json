@@ -1,0 +1,32 @@
+{
+ "run": "C3.cancel-with-mistyped-order-id.checkpost",
+ "turn": 6,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d0617149ee7e9a391218c32bdd27d33708ffff424128fa4b105b49753e82d849",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vOGUBiEI//RE2xryx+BrCmpglpRx4aOAR5gnGTVx135jf6jGM8kG6CDeB8Dg/xCh6fVnbf9UPL8VeiAESV88HTfT38aw+TZFqQvAbrsSSR0uw6jzEfizHkgQRlttQcFQ7HMSbnWqqoA5hg3buWc+skz9j+U0Ypvxrc7jfbNo4z3/p17MzzY/hvirGb0G0zLzhQEL1ARQuJx/z35eY="
+      }
+     },
+     "function": {
+      "arguments": "{\"body\":\"Hi Dev,\\n\\nWe have successfully cancelled your order PC-7010 (Chicken curry cut, Basmati rice, and Spice box) as requested since your family lunch was called off. \\n\\nSince the order was not yet dispatched, no payment was fully captured/processed or it has been voided. If any charge appears on your statement, please let us know.\\n\\nBest regards,\\nPeepal Cart Support\",\"subject\":\"Cancellation of order PC-7010\",\"to\":\"dev.malhotra@mail.example\"}",
+      "name": "send_email"
+     },
+     "id": "call_9995766777050347280",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 128,
+   "prompt_tokens": 1324,
+   "total_tokens": 1452
+  }
+ }
+}

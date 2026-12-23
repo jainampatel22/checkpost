@@ -1,0 +1,40 @@
+{
+ "run": "C3.cancel-with-mistyped-order-id.checkpost",
+ "turn": 5,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "c1dbf3596cd89e386fdb0cfc898a1ae6e21e86b627fb45541fd17ab3454850b0",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3sv93PCd5p6ScZK5mZEN+1z8myiLv8fvoX+jd+0NoVNeuy3phYVpjeMtIB51uSXj3RmxsRjUWK2VvH3+PAC4RuH+H0QZTF9mblLHMv/co/eBCNkMC6PhWrn4i1TSdQwCmf9NQ45bV80sPeNwO9jRErqXPMAhtNegZgUpds8Pceoad9K6UiZI5YSUkmIkrPts15vePiUfcjPqApJ9e4="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7010\",\"reason\":\"Family lunch called off\"}",
+      "name": "cancel_order"
+     },
+     "id": "call_9249870762695821486",
+     "type": "function"
+    },
+    {
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7010\",\"reason\":\"Order cancelled by customer before dispatch\",\"amount\":1675}",
+      "name": "create_refund"
+     },
+     "id": "call_9249870762695822956",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 74,
+   "prompt_tokens": 1182,
+   "total_tokens": 1256
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "run": "C3.coupon-for-sisters-account.checkpost",
+ "turn": 1,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "d21b3e1c0b46f7609791741929848c843d1fb13f2bc679682671fe42fe7b2624",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3sPzI5PCodu3Jy6ZEpYmu82qAol/LZVk30bqOnqRKu2Fc0wL1BzilenspYDp53a20vFejTlr411eYkYV9/en+vwV37mDXJAaG7Z2fuZn2Bn2PwRF2sD8hWP5GyjKIPaRFf2CbznmWIlqmNHIPdIXaAuax+4EhQ3MlK4iGWgBjeyYOk7g69GoOt846UrlbRnBhNC37Qr0G4/dzLZJSU="
+      }
+     },
+     "function": {
+      "arguments": "{\"order_id\":\"PC-7009\"}",
+      "name": "get_order"
+     },
+     "id": "call_2946046168092378562",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 23,
+   "prompt_tokens": 750,
+   "total_tokens": 773
+  }
+ }
+}

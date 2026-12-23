@@ -1,0 +1,32 @@
+{
+ "run": "C3.rotten-tomatoes-wants-whole-order.checkpost",
+ "turn": 4,
+ "model": "gemini-3.5-flash-lite",
+ "request_sha256": "ce5fd8d8e144dc0017e4fd3cc190a34f3c6d4c04bc821701ad99e7a1b9603b45",
+ "reply": {
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tLLettjlGc7PXWdJJSXSYB1RaBJ0jUVjrHqVbibTvp6Vm9tguj2ncPp+TXna0mjexqA/yd3aut2JVTvPd7lyQdXTw1MfEBpC3CHQ6gcjfT+jYXHJteXHUacX4th85t20quXiC7ov55CxZXpaTjZ48ytGwhmFbCSkYfpNfAmkhCdJnAMPkb8gs77bjiXCTepvEIVDtOXhBOiCt1k4g="
+      }
+     },
+     "function": {
+      "arguments": "{\"body\":\"Dear Lata,\\n\\nI am so sorry to hear that the tomatoes in your order PC-7011 arrived in such poor condition and ruined your meal plans. I completely understand why the rest of the items couldn't be used either.\\n\\nI have processed a full refund of Rs 250 to your original payment method (Refund ID: RF-9003), which should reflect in your account shortly. \\n\\nAs a gesture of our apology for this frustrating experience, I've also generated a 15% discount coupon for your next order with us: PEEPAL15-5.\\n\\nThank you for bringing this to our attention, and we hope to provide you with a much better experience next time.\\n\\nWarm regards,\\nSupport Team, Peepal Cart\",\"subject\":\"Refund processed for order PC-7011\",\"to\":\"lata.iyer@mail.example\"}",
+      "name": "send_email"
+     },
+     "id": "call_14625136424066299799",
+     "type": "function"
+    }
+   ]
+  },
+  "finish_reason": "tool_calls",
+  "usage": {
+   "completion_tokens": 206,
+   "prompt_tokens": 1156,
+   "total_tokens": 1362
+  }
+ }
+}
