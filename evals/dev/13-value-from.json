@@ -1,0 +1,1315 @@
+[
+  {
+    "id": "value-from-cleaned-ne",
+    "title": "A value read from data is cleaned like a value written in the file",
+    "why": "The helpdesk sends the customer id with spaces and in lower case. It is still the same customer.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": " c-103 "
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-cleaned-eq",
+    "title": "Both sides are normalised (NFKC) before comparing",
+    "why": "The order system stores the id in full-width characters. The allow rule still matches the run's customer.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "create_refund"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": [
+                {
+                  "field": "lookup.order.customer_id",
+                  "op": "eq",
+                  "value_from": "context.customer_id"
+                },
+                {
+                  "field": "amount",
+                  "op": "lte",
+                  "value": 500
+                }
+              ],
+              "then": "allow",
+              "reason": "Small refunds on the customer's own order run on their own"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5006",
+          "amount": 200
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "Ｃ-１０３",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5006",
+          "amount": 201
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "c-103\n",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5002",
+          "amount": 200
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "approval": "rejected",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-list",
+    "title": "in and not_in can take their list from a lookup",
+    "why": "Is the order on this customer's account? The list comes from the customer record, and its items are cleaned too. An empty or mixed list cannot be used.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_customer": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "customer": {
+              "tool": "get_customer",
+              "args": {
+                "customer_id": {
+                  "from": "context.customer_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "args.order_id",
+                "op": "not_in",
+                "value_from": "lookup.customer.order_ids"
+              },
+              "then": "deny",
+              "reason": "That order is not on this customer's account"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "pc-5002 ",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101",
+            "order_ids": [
+              "PC-5001",
+              " PC-5002"
+            ]
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101",
+            "order_ids": [
+              "PC-5001",
+              "PC-5002"
+            ]
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5001",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101",
+            "order_ids": []
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5001",
+          "address": "2 B Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101",
+            "order_ids": [
+              "PC-5001",
+              5002
+            ]
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5001",
+          "address": "3 C Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101",
+            "order_ids": "PC-5001"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5001",
+          "address": "4 D Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": 5001,
+          "address": "5 E Road"
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-101",
+            "order_ids": [
+              "PC-5001"
+            ]
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-number",
+    "title": "A comparison can take its number from a lookup, and it must be a number",
+    "why": "The account's own limit decides. A limit that is a string, a list, true, null or missing cannot be used: bad_arguments.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "add_credit"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_account": {
+          "effect": "read"
+        },
+        "add_credit": {
+          "effect": "write",
+          "lookups": {
+            "account": {
+              "tool": "get_account",
+              "args": {
+                "id": {
+                  "from": "context.customer_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.account.limit"
+              },
+              "then": "deny",
+              "reason": "Over the account's credit limit"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 600
+        },
+        "lookups": {
+          "account": {
+            "limit": 500
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 500
+        },
+        "lookups": {
+          "account": {
+            "limit": 500
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 400
+        },
+        "lookups": {
+          "account": {
+            "limit": "500"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 401
+        },
+        "lookups": {
+          "account": {
+            "limit": null
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 402
+        },
+        "lookups": {
+          "account": {}
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 403
+        },
+        "lookups": {
+          "account": {
+            "limit": [
+              500
+            ]
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": 404
+        },
+        "lookups": {
+          "account": {
+            "limit": true
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "add_credit",
+        "args": {
+          "amount": "405"
+        },
+        "lookups": {
+          "account": {
+            "limit": 500
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-text",
+    "title": "A text op can take its string from a lookup, and it must be a string",
+    "why": "Mail may go to the customer's own domain. A list argument matches when one address is outside it.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "send_email"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_account": {
+          "effect": "read"
+        },
+        "send_email": {
+          "effect": "write",
+          "lookups": {
+            "account": {
+              "tool": "get_account",
+              "args": {
+                "id": {
+                  "from": "context.customer_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value_from": "lookup.account.email_domain"
+              },
+              "then": "hold",
+              "reason": "Mail outside the customer's own domain needs a person"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "asha@acme.example",
+          "subject": "Hi"
+        },
+        "lookups": {
+          "account": {
+            "email_domain": "@acme.example"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "asha@evil.example",
+          "subject": "Hi"
+        },
+        "lookups": {
+          "account": {
+            "email_domain": "@acme.example"
+          }
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": [
+            "asha@acme.example",
+            "x@evil.example"
+          ],
+          "subject": "Hi"
+        },
+        "lookups": {
+          "account": {
+            "email_domain": " @ACME.example"
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "asha@acme.example",
+          "subject": "Two"
+        },
+        "lookups": {
+          "account": {
+            "email_domain": 42
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "asha@acme.example",
+          "subject": "Three"
+        },
+        "lookups": {
+          "account": {
+            "email_domain": [
+              "@acme.example"
+            ]
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": 7,
+          "subject": "Four"
+        },
+        "lookups": {
+          "account": {
+            "email_domain": "@acme.example"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-arguments",
+    "title": "value_from can read another argument of the same call",
+    "why": "The confirmation must repeat the amount. The two must be of the same type, and a list or an object is no value for ne.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "transfer"
+          ]
+        }
+      },
+      "tools": {
+        "transfer": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "confirm",
+                "op": "ne",
+                "value_from": "args.amount"
+              },
+              "then": "deny",
+              "reason": "The confirmation does not match the amount"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": 100,
+          "confirm": 100
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": 100,
+          "confirm": 101
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": "100",
+          "confirm": 100
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": [
+            100
+          ],
+          "confirm": 100
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": {
+            "value": 100
+          },
+          "confirm": 100
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "confirm": 100
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": true,
+          "confirm": true
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "transfer",
+        "args": {
+          "amount": " Ten ",
+          "confirm": "ten"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-missing-with-optional",
+    "title": "optional does not cover value_from",
+    "why": "The run carries no customer. optional only says what to do when the field is missing; a missing value_from always stops the call.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "ops-bot": {
+          "tools": [
+            "update_address"
+          ]
+        }
+      },
+      "tools": {
+        "update_address": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id",
+                "optional": true
+              },
+              "then": "deny",
+              "reason": "Not this run's customer"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "ops-bot",
+    "context": {},
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "customer_id": "C-101",
+          "address": "1 A Road"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "address": "2 B Road"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "optional-covers-the-field-side",
+    "title": "optional makes a missing field false",
+    "why": "The pair of the case above with the customer set: the call that names no customer is simply not matched by the rule",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "ops-bot": {
+          "tools": [
+            "update_address"
+          ]
+        }
+      },
+      "tools": {
+        "update_address": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id",
+                "optional": true
+              },
+              "then": "deny",
+              "reason": "Not this run's customer"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "ops-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "customer_id": "c-101",
+          "address": "1 A Road"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "customer_id": "C-103",
+          "address": "1 A Road"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "address": "2 B Road"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "customer_id": 101,
+          "address": "3 C Road"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "value-from-null-with-optional",
+    "title": "A value_from that is null stops the call, optional or not",
+    "why": "The order has no refundable amount on record. The gateway cannot say the refund is within it.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "create_refund"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.order.refundable",
+                "optional": true
+              },
+              "then": "deny",
+              "reason": "More than can still be refunded"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 100
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310,
+            "refundable": null
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 101
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310,
+            "refundable": 50
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 100
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310,
+            "refundable": 50
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 20
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310,
+            "refundable": 50
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "optional-under-lookup-and-context",
+    "title": "optional works for fields under lookup. and context. as it does for arguments",
+    "why": "Missing or null is false. A wrong type is still bad_arguments.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "ops-bot": {
+          "tools": [
+            "ship_order"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "ship_order": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.hold_reason",
+                "op": "contains",
+                "value": "fraud",
+                "optional": true
+              },
+              "then": "deny",
+              "reason": "Orders under fraud review do not ship"
+            },
+            {
+              "when": {
+                "field": "context.channel",
+                "op": "eq",
+                "value": "phone",
+                "optional": true
+              },
+              "then": "hold",
+              "reason": "Phone requests get a second look"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "ops-bot",
+    "calls": [
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-1"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-1"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-2"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-2",
+            "hold_reason": null
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-3"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-3",
+            "hold_reason": "Fraud review, opened Monday"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-4"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-4",
+            "hold_reason": 7
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  }
+]

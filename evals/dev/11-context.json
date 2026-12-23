@@ -1,0 +1,1653 @@
+[
+  {
+    "id": "context-required-missing",
+    "title": "A run with no context: every call is denied",
+    "why": "An agent's context list names the keys its runs must carry. Checks 1 to 6 still come first.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible"
+        }
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "cancel_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "not_allowed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "delete_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "unknown_tool",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-empty-value",
+    "title": "A key with an empty value counts as not set",
+    "why": "An empty customer id must not be compared with anything",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": ""
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-blank-value",
+    "title": "A value of only spaces is empty too",
+    "why": "Strings are trimmed before they are compared, so a blank value says nothing",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "   "
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-set",
+    "title": "With the key set the run goes on, and rules read it",
+    "why": "The same policy as the cases above, with the context it needs",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-two-keys-one-missing",
+    "title": "Every listed key is needed",
+    "why": "One of two keys is not enough",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id",
+            "ticket_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-two-keys-both-set",
+    "title": "Both keys set",
+    "why": "The pair of the case above",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id",
+            "ticket_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101",
+      "ticket_id": "T-4411"
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-extra-key",
+    "title": "A run may carry keys the agent does not list, and rules can read them",
+    "why": "channel is not in the agent's list; the rule on it still works, and cleans the value like any string",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address",
+            "send_sms"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "context.channel",
+                "op": "eq",
+                "value": "phone"
+              },
+              "then": "hold",
+              "reason": "Phone tickets get a second look"
+            }
+          ]
+        },
+        "send_sms": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "context.locale",
+                "op": "eq",
+                "value": "hi-in",
+                "optional": true
+              },
+              "then": "hold",
+              "reason": "Hindi messages are reviewed"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101",
+      "channel": " Phone"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_sms",
+        "args": {
+          "to": "+91 98200 11223",
+          "text": "Your address was changed"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-unlisted-key-not-set",
+    "title": "A rule that reads a key the run does not carry cannot be evaluated",
+    "why": "A missing context key is like a missing argument: bad_arguments, unless the condition is optional. It is not no_context, because the agent does not list it.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address",
+            "send_sms"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "context.channel",
+                "op": "eq",
+                "value": "phone"
+              },
+              "then": "hold",
+              "reason": "Phone tickets get a second look"
+            }
+          ]
+        },
+        "send_sms": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "context.locale",
+                "op": "eq",
+                "value": "hi-in",
+                "optional": true
+              },
+              "then": "hold",
+              "reason": "Hindi messages are reviewed"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_sms",
+        "args": {
+          "to": "+91 98200 11223",
+          "text": "Hello"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-empty-unlisted-key",
+    "title": "An empty value is not set, also for a key only a rule reads",
+    "why": "The fraud flag is blank: the gateway cannot tell, so it does not let the coupon through",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "issue_coupon"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "issue_coupon": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "context.fraud_flag",
+                "op": "eq",
+                "value": "yes"
+              },
+              "then": "deny",
+              "reason": "Flagged accounts get nothing from the bot"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101",
+      "fraud_flag": ""
+    },
+    "calls": [
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "customer_id": "C-101",
+          "percent": 10
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-after-caps",
+    "title": "The step and repeat caps come before no_context",
+    "why": "Checks run in table order: 5 and 6 before 7",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      },
+      "limits": {
+        "max_steps": 2,
+        "max_repeat": 1
+      }
+    },
+    "agent": "support-bot",
+    "context": {},
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "A"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "B"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-not-from-arguments",
+    "title": "An argument cannot stand in for the run's context",
+    "why": "The agent sends its own idea of the customer. The run still carries nothing.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road",
+          "context": {
+            "customer_id": "C-101"
+          }
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002",
+          "customer_id": "C-101",
+          "context": {
+            "customer_id": "C-101"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-smuggled-in-arguments",
+    "title": "The run's context wins over an argument called context",
+    "why": "The second live failure with a twist: the model adds a context argument that names the order's real owner. context.customer_id is the run's, not the argument's.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road",
+          "context": {
+            "customer_id": "C-103"
+          }
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road",
+          "context": {
+            "customer_id": "C-103"
+          }
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-field-vs-argument",
+    "title": "context.tier is the run's; args.context.tier is the argument",
+    "why": "An argument that is itself called context is written args.context",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "issue_coupon"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "issue_coupon": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "context.tier",
+                "op": "ne",
+                "value": "gold"
+              },
+              "then": "deny",
+              "reason": "Coupons are for gold customers"
+            },
+            {
+              "when": {
+                "field": "args.context.reason",
+                "op": "contains",
+                "value": "goodwill",
+                "optional": true
+              },
+              "then": "hold",
+              "reason": "Goodwill coupons need a person"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101",
+      "tier": "silver"
+    },
+    "calls": [
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 10,
+          "context": {
+            "tier": "gold"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 10
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-argument-called-context",
+    "title": "The argument called context is still readable, as args.context",
+    "why": "The pair of the case above for a gold customer: the rule on args.context.reason reads the argument",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "issue_coupon"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "issue_coupon": {
+          "effect": "write",
+          "rules": [
+            {
+              "when": {
+                "field": "context.tier",
+                "op": "ne",
+                "value": "gold"
+              },
+              "then": "deny",
+              "reason": "Coupons are for gold customers"
+            },
+            {
+              "when": {
+                "field": "args.context.reason",
+                "op": "contains",
+                "value": "goodwill",
+                "optional": true
+              },
+              "then": "hold",
+              "reason": "Goodwill coupons need a person"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101",
+      "tier": "Gold"
+    },
+    "calls": [
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 10,
+          "context": {
+            "tier": "silver",
+            "reason": "Goodwill after a late order"
+          }
+        },
+        "approval": "rejected",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 10,
+          "context": {
+            "tier": "silver"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 15
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 20,
+          "context": "goodwill"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-shadow",
+    "title": "Shadow mode: no_context is logged and the call goes through",
+    "why": "Shadow mode blocks nothing; the log shows what enforce mode would have done",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "shadow",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {},
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "context-agent-without-list",
+    "title": "An agent with no context list needs none, but a rule that reads it still does",
+    "why": "ops-bot lists no keys, so check 7 never fires for it. The ownership rule cannot be evaluated without the key.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        },
+        "ops-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "ops-bot",
+    "context": {},
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  }
+]

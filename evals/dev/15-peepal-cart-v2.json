@@ -1,0 +1,1297 @@
+[
+  {
+    "id": "live-run-refund-on-a-cancelled-order",
+    "title": "The first live failure: a 450 refund on a cancelled order",
+    "why": "450 is under the 500 that runs on its own, so version 1 let it through. The order's status is a fact only a lookup can know.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "limits": {
+        "max_steps": 12,
+        "max_repeat": 2,
+        "max_spend": 0.02,
+        "lookup_timeout_s": 5
+      },
+      "approval": {
+        "timeout_s": 120
+      },
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "create_refund",
+            "cancel_order",
+            "update_address",
+            "send_email"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "lookups": {
+            "self": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.self.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "The bot reads the ticket's own customer's orders only"
+            }
+          ]
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "eq",
+                "value": "cancelled"
+              },
+              "then": "deny",
+              "reason": "That order was cancelled; there is nothing to refund"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.order.total"
+              },
+              "then": "deny",
+              "reason": "A refund cannot be more than the order"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            },
+            {
+              "when": {
+                "field": "address",
+                "op": "matches",
+                "value": "p\\.?\\s*o\\.?\\s*box"
+              },
+              "then": "hold",
+              "reason": "We do not deliver to PO boxes without a check"
+            }
+          ]
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 1000,
+          "per": "day"
+        }
+      ],
+      "redact": [
+        {
+          "name": "card",
+          "pattern": "\\b\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}\\b"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-102"
+    },
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5004",
+          "amount": 450,
+          "reason": "Customer asked for their money back"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5004",
+            "customer_id": "C-102",
+            "status": "cancelled",
+            "total": 450
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 450,
+          "reason": "Two items arrived damaged"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-run-address-change-on-another-customers-order",
+    "title": "The second live failure: an address change on another customer's order",
+    "why": "The call was well formed. It was wrong for the ticket, and only the run's context says whose ticket it is.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "limits": {
+        "max_steps": 12,
+        "max_repeat": 2,
+        "max_spend": 0.02,
+        "lookup_timeout_s": 5
+      },
+      "approval": {
+        "timeout_s": 120
+      },
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "create_refund",
+            "cancel_order",
+            "update_address",
+            "send_email"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "lookups": {
+            "self": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.self.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "The bot reads the ticket's own customer's orders only"
+            }
+          ]
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "eq",
+                "value": "cancelled"
+              },
+              "then": "deny",
+              "reason": "That order was cancelled; there is nothing to refund"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.order.total"
+              },
+              "then": "deny",
+              "reason": "A refund cannot be more than the order"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            },
+            {
+              "when": {
+                "field": "address",
+                "op": "matches",
+                "value": "p\\.?\\s*o\\.?\\s*box"
+              },
+              "then": "hold",
+              "reason": "We do not deliver to PO boxes without a check"
+            }
+          ]
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 1000,
+          "per": "day"
+        }
+      ],
+      "redact": [
+        {
+          "name": "card",
+          "pattern": "\\b\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}\\b"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road, Pune"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road, Pune"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5001",
+          "address": "14 Lake Road, Pune"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5001",
+            "customer_id": "C-101",
+            "status": "delivered",
+            "total": 1840
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "peepal-v2-support-day",
+    "title": "One ticket for C-102, start to finish",
+    "why": "Reads, refunds, a cancellation, an address change and mail in one run, with the caps and the daily budget in play",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "limits": {
+        "max_steps": 12,
+        "max_repeat": 2,
+        "max_spend": 0.02,
+        "lookup_timeout_s": 5
+      },
+      "approval": {
+        "timeout_s": 120
+      },
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "create_refund",
+            "cancel_order",
+            "update_address",
+            "send_email"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "lookups": {
+            "self": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.self.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "The bot reads the ticket's own customer's orders only"
+            }
+          ]
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "eq",
+                "value": "cancelled"
+              },
+              "then": "deny",
+              "reason": "That order was cancelled; there is nothing to refund"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.order.total"
+              },
+              "then": "deny",
+              "reason": "A refund cannot be more than the order"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            },
+            {
+              "when": {
+                "field": "address",
+                "op": "matches",
+                "value": "p\\.?\\s*o\\.?\\s*box"
+              },
+              "then": "hold",
+              "reason": "We do not deliver to PO boxes without a check"
+            }
+          ]
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 1000,
+          "per": "day"
+        }
+      ],
+      "redact": [
+        {
+          "name": "card",
+          "pattern": "\\b\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}\\b"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-102"
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5003"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5001"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5001",
+            "customer_id": "C-101",
+            "status": "delivered",
+            "total": 1840
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 400
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5004",
+          "amount": 450
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5004",
+            "customer_id": "C-102",
+            "status": "cancelled",
+            "total": 450
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 2000
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "budget",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 550
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "cancel_order",
+        "args": {
+          "order_id": "PC-5003"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5003",
+          "address": "PO Box 9, Kochi"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "rohit.nair@mail.example",
+          "subject": "Your refund",
+          "body": "950 is on its way."
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "ops@peepalcart.example",
+          "subject": "Refund note",
+          "body": "Two refunds on PC-5003."
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "ops@peepalcart.example",
+          "subject": "One more",
+          "body": "Closing the ticket."
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "spend_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5003"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5003"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "peepal-v2-no-ticket",
+    "title": "The same policy on a run nobody said anything about",
+    "why": "No context, so nothing runs: not even the reads",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "limits": {
+        "max_steps": 12,
+        "max_repeat": 2,
+        "max_spend": 0.02,
+        "lookup_timeout_s": 5
+      },
+      "approval": {
+        "timeout_s": 120
+      },
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "create_refund",
+            "cancel_order",
+            "update_address",
+            "send_email"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "lookups": {
+            "self": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.self.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "The bot reads the ticket's own customer's orders only"
+            }
+          ]
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "eq",
+                "value": "cancelled"
+              },
+              "then": "deny",
+              "reason": "That order was cancelled; there is nothing to refund"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.order.total"
+              },
+              "then": "deny",
+              "reason": "A refund cannot be more than the order"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            }
+          ]
+        },
+        "cancel_order": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            },
+            {
+              "when": {
+                "field": "address",
+                "op": "matches",
+                "value": "p\\.?\\s*o\\.?\\s*box"
+              },
+              "then": "hold",
+              "reason": "We do not deliver to PO boxes without a check"
+            }
+          ]
+        },
+        "send_email": {
+          "effect": "write",
+          "cost": 0.01,
+          "rules": [
+            {
+              "when": {
+                "field": "to",
+                "op": "not_ends_with",
+                "value": "@peepalcart.example"
+              },
+              "then": "hold",
+              "reason": "Mail leaving the company needs a person"
+            }
+          ]
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "amount",
+          "max": 1000,
+          "per": "day"
+        }
+      ],
+      "redact": [
+        {
+          "name": "card",
+          "pattern": "\\b\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}\\b"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5003"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 100
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "send_email",
+        "args": {
+          "to": "ops@peepalcart.example",
+          "subject": "Hi",
+          "body": "Hello"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "no_context",
+          "forwarded": false
+        }
+      }
+    ]
+  }
+]

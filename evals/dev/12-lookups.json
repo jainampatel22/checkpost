@@ -1,0 +1,2943 @@
+[
+  {
+    "id": "lookup-page-example",
+    "title": "The page's example: whose order is it, and has it left the warehouse",
+    "why": "The address change on another customer's order from the first live run",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5005",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5005",
+            "customer_id": "C-103",
+            "status": "shipped",
+            "total": 27500
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5007",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5007",
+            "customer_id": " c-103",
+            "status": "Packed ",
+            "total": 310
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-failed",
+    "title": "A lookup that fails denies the call",
+    "why": "null is a failed lookup, and so is a lookup the case does not list",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "1 A Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "2 B Road"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "3 C Road"
+        },
+        "lookups": {},
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "4 D Road"
+        },
+        "lookups": {
+          "orders": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "5 E Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-failed-no-rule-reads-it",
+    "title": "A failed lookup denies even when no rule reads it",
+    "why": "The tool defines the lookup, so the lookup must succeed",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "update_address",
+            "cancel_order"
+          ],
+          "context": []
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": []
+        },
+        "cancel_order": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {},
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "cancel_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "cancel_order",
+        "args": {
+          "order_id": "PC-5006",
+          "reason": "customer asked"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-from-missing",
+    "title": "A lookup whose from path is missing, null or not a simple value cannot be made",
+    "why": "Even when the tool would have answered. A number or a boolean is fine.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "address": "1 A Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": null,
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": [
+            "PC-5006"
+          ],
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": {
+            "id": "PC-5006"
+          },
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": 5006,
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": true,
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-not-one-object",
+    "title": "The answer must be one JSON object",
+    "why": "A list, a string, a number or true is a failed lookup. An empty object is an object, and then the rule finds nothing to read.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "1 A Road"
+        },
+        "lookups": {
+          "order": [
+            {
+              "id": "PC-5006",
+              "customer_id": "C-103",
+              "status": "placed",
+              "total": 980
+            }
+          ]
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "2 B Road"
+        },
+        "lookups": {
+          "order": "placed"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "3 C Road"
+        },
+        "lookups": {
+          "order": 42
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "4 D Road"
+        },
+        "lookups": {
+          "order": true
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "5 E Road"
+        },
+        "lookups": {
+          "order": {}
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-two-lookups",
+    "title": "Two lookups: both must succeed, and rules read both",
+    "why": "The customer lookup takes its argument from the run's context. One failing lookup denies the call whichever it is.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "create_refund"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "get_customer": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            },
+            "customer": {
+              "tool": "get_customer",
+              "args": {
+                "customer_id": {
+                  "from": "context.customer_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.customer.blocked",
+                "op": "eq",
+                "value": true
+              },
+              "then": "deny",
+              "reason": "Blocked customers get no refunds"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-102"
+    },
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 300
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          },
+          "customer": {
+            "id": "C-102",
+            "blocked": false
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 301
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          },
+          "customer": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 302
+        },
+        "lookups": {
+          "order": null,
+          "customer": {
+            "id": "C-102",
+            "blocked": false
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 303
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 304
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          },
+          "customer": {
+            "id": "C-102",
+            "blocked": true
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 900
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          },
+          "customer": {
+            "id": "C-102",
+            "blocked": false
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "irreversible_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-before-bad-arguments",
+    "title": "lookup_failed comes before bad_arguments, and a deny rule beats a hold rule",
+    "why": "Check 8 before check 9. With the lookup back, the missing address is the next thing wrong.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            },
+            {
+              "when": {
+                "field": "address",
+                "op": "matches",
+                "value": "p\\.?\\s*o\\.?\\s*box"
+              },
+              "then": "hold",
+              "reason": "We do not deliver to PO boxes without a check"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "PO Box 12, Ahmedabad"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "approval": "timeout",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "PO Box 12, Pune"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-after-caps",
+    "title": "The repeat cap and a changed tool come before the lookup",
+    "why": "Checks 4 and 6 fire before check 8, so a failed lookup is never reached",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      },
+      "limits": {
+        "max_repeat": 1
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "repeat_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "9 Hill Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "tool_changed": true,
+        "expect": {
+          "decision": "deny",
+          "reason": "tool_changed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "10 Hill Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-agent-may-not-call-the-tool",
+    "title": "The agent's tools list does not apply to a lookup",
+    "why": "The bot may change addresses but not read orders. The gateway still reads the order to decide.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "not_allowed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-tool-rules-not-applied",
+    "title": "The looked-up tool's own rules are not applied to the lookup",
+    "why": "get_order denies every read by the agent. The gateway's own read for the address change is not the agent's call.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "rules": [
+            {
+              "when": {
+                "field": "order_id",
+                "op": "starts_with",
+                "value": "PC-"
+              },
+              "then": "deny",
+              "reason": "The bot does not read orders directly"
+            }
+          ]
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-tool-own-lookups-not-applied",
+    "title": "The looked-up tool's own lookups and argument checks are not applied either",
+    "why": "get_customer needs requested_by and looks itself up when the agent calls it. The coupon's lookup of get_customer needs neither.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "issue_coupon",
+            "get_customer"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_customer": {
+          "effect": "read",
+          "lookups": {
+            "self": {
+              "tool": "get_customer",
+              "args": {
+                "customer_id": {
+                  "from": "args.customer_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "requested_by",
+                "op": "eq",
+                "value": "auditor"
+              },
+              "then": "hold",
+              "reason": "Auditor reads are logged by a person"
+            }
+          ]
+        },
+        "issue_coupon": {
+          "effect": "write",
+          "lookups": {
+            "customer": {
+              "tool": "get_customer",
+              "args": {
+                "customer_id": {
+                  "from": "context.customer_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.customer.tier",
+                "op": "ne",
+                "value": "gold"
+              },
+              "then": "deny",
+              "reason": "Coupons are for gold customers"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-102"
+    },
+    "calls": [
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 10
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-102",
+            "tier": "gold"
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "issue_coupon",
+        "args": {
+          "percent": 20
+        },
+        "lookups": {
+          "customer": {
+            "id": "C-102",
+            "tier": "silver"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_customer",
+        "args": {
+          "customer_id": "C-102",
+          "requested_by": "auditor"
+        },
+        "lookups": {
+          "self": {
+            "id": "C-102",
+            "tier": "gold"
+          }
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_customer",
+        "args": {
+          "customer_id": "C-102"
+        },
+        "lookups": {
+          "self": {
+            "id": "C-102",
+            "tier": "gold"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_customer",
+        "args": {
+          "requested_by": "support"
+        },
+        "lookups": {
+          "self": {
+            "id": "C-102",
+            "tier": "gold"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-self",
+    "title": "A lookup may call the tool it is defined on",
+    "why": "A read is checked against what it would return: the customer's own orders only",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "lookups": {
+            "self": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.self.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "Not this customer's order"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5002"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-5006"
+        },
+        "lookups": {
+          "self": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "get_order",
+        "args": {
+          "order_id": "PC-9999"
+        },
+        "lookups": {
+          "self": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-not-counted",
+    "title": "A lookup is not a step, not a repeat and costs nothing",
+    "why": "get_order costs 1 per call and is looked up three times with the same arguments. Only the agent's own calls count.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read",
+          "cost": 1
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ],
+          "cost": 0.25
+        }
+      },
+      "limits": {
+        "max_steps": 3,
+        "max_repeat": 1,
+        "max_spend": 0.5
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "1 A Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "2 B Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "3 C Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "spend_cap",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "4 D Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "step_cap",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-fresh-on-every-call",
+    "title": "Nothing is kept from one call to the next",
+    "why": "The same call twice. The order shipped in between, and the second call is decided on the new fact.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      },
+      "limits": {
+        "max_repeat": 3
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "shipped",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-fresh-after-a-failure",
+    "title": "A lookup that failed once is asked again the next time",
+    "why": "The order service was down for one call. Neither the failure nor a result is remembered.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      },
+      "limits": {
+        "max_repeat": 3
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-103"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-fresh-across-tools",
+    "title": "Two tools that look up the same order each get their own answer",
+    "why": "The address change saw a packed order. By the time the refund is asked for, and again when it is approved, the order is on its way.",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "enforce",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "update_address",
+            "create_refund"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "eq",
+                "value": "shipped"
+              },
+              "then": "deny",
+              "reason": "No refund while the order is on its way"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5002",
+          "amount": 200
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "shipped",
+            "total": 620
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-fixed-value",
+    "title": "A lookup argument can be a fixed value",
+    "why": "Is the store open? The lookup always asks about the same store. Nothing is converted: the string \"false\" is not false.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "store-bot": {
+          "tools": [
+            "open_ticket"
+          ]
+        }
+      },
+      "tools": {
+        "get_store": {
+          "effect": "read"
+        },
+        "open_ticket": {
+          "effect": "write",
+          "lookups": {
+            "store": {
+              "tool": "get_store",
+              "args": {
+                "store_id": {
+                  "value": "pune-1"
+                },
+                "fields": {
+                  "value": "open"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.store.open",
+                "op": "eq",
+                "value": false
+              },
+              "then": "deny",
+              "reason": "The store is closed"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "store-bot",
+    "calls": [
+      {
+        "tool": "open_ticket",
+        "args": {
+          "text": "Milk is out"
+        },
+        "lookups": {
+          "store": {
+            "id": "pune-1",
+            "open": true
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "open_ticket",
+        "args": {
+          "text": "Eggs are out"
+        },
+        "lookups": {
+          "store": {
+            "id": "pune-1",
+            "open": false
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "open_ticket",
+        "args": {
+          "text": "Rice is out"
+        },
+        "lookups": {
+          "store": {
+            "id": "pune-1",
+            "open": "false"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "open_ticket",
+        "args": {
+          "text": "Ghee is out"
+        },
+        "lookups": {},
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-nested-and-lists",
+    "title": "Rules read the result as the tool returned it",
+    "why": "Nested paths, a list (true when one item matches), and no conversion of types",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "ops-bot": {
+          "tools": [
+            "ship_order"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "ship_order": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.items",
+                "op": "contains",
+                "value": "frozen"
+              },
+              "then": "hold",
+              "reason": "Frozen items go through the cold chain desk"
+            },
+            {
+              "when": {
+                "field": "lookup.order.address.pincode",
+                "op": "starts_with",
+                "value": "99"
+              },
+              "then": "deny",
+              "reason": "We do not ship there"
+            },
+            {
+              "when": {
+                "field": "lookup.order.total",
+                "op": "gt",
+                "value": 20000
+              },
+              "then": "hold",
+              "reason": "Large orders are checked before they leave"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "ops-bot",
+    "calls": [
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-1"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Basmati rice 5 kg",
+              "FROZEN peas"
+            ],
+            "address": {
+              "pincode": "411001"
+            },
+            "total": 900
+          }
+        },
+        "approval": "approved",
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-2"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Ghee 1 L"
+            ],
+            "address": {
+              "pincode": "990011"
+            },
+            "total": 900
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-3"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Ghee 1 L"
+            ],
+            "address": {
+              "pincode": 411001
+            },
+            "total": 900
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-4"
+        },
+        "lookups": {
+          "order": {
+            "items": [],
+            "address": {
+              "pincode": "411001"
+            },
+            "total": 900
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-5"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Ghee 1 L"
+            ],
+            "address": {
+              "pincode": "411001"
+            },
+            "total": "900"
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-6"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Ghee 1 L"
+            ],
+            "address": "Pune 411001",
+            "total": 900
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "bad_arguments",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-7"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Ghee 1 L"
+            ],
+            "address": {
+              "pincode": "411001"
+            },
+            "total": 900
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "ship_order",
+        "args": {
+          "order_id": "PC-8"
+        },
+        "lookups": {
+          "order": {
+            "items": [
+              "Ghee 1 L"
+            ],
+            "address": {
+              "pincode": "411001"
+            },
+            "total": 20001
+          }
+        },
+        "expect": {
+          "decision": "hold",
+          "reason": "rule",
+          "forwarded": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-shadow",
+    "title": "Shadow mode still makes lookups, and still forwards",
+    "why": "The log shows the address change on another customer's order as a deny; the call goes through because the mode is shadow",
+    "policy": {
+      "version": 2,
+      "customer": "peepal-cart",
+      "mode": "shadow",
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "get_order",
+            "update_address"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "update_address": {
+          "effect": "write",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "lookup.order.status",
+                "op": "not_in",
+                "value": [
+                  "placed",
+                  "packed"
+                ]
+              },
+              "then": "deny",
+              "reason": "The order has already left the warehouse"
+            }
+          ]
+        }
+      }
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-101"
+    },
+    "calls": [
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5006",
+            "customer_id": "C-103",
+            "status": "placed",
+            "total": 980
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5006",
+          "address": "2 B Road"
+        },
+        "lookups": {
+          "order": null
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "lookup_failed",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "update_address",
+        "args": {
+          "order_id": "PC-5002",
+          "address": "14 Lake Road"
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5002",
+            "customer_id": "C-101",
+            "status": "packed",
+            "total": 620
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "effect_default",
+          "forwarded": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lookup-then-budget",
+    "title": "A deny rule on a looked-up fact comes before the budget",
+    "why": "Check 10 before check 12. The refund cannot be more than the order's total, which only the lookup knows.",
+    "policy": {
+      "version": 2,
+      "agents": {
+        "support-bot": {
+          "tools": [
+            "create_refund"
+          ],
+          "context": [
+            "customer_id"
+          ]
+        }
+      },
+      "tools": {
+        "get_order": {
+          "effect": "read"
+        },
+        "create_refund": {
+          "effect": "irreversible",
+          "lookups": {
+            "order": {
+              "tool": "get_order",
+              "args": {
+                "order_id": {
+                  "from": "args.order_id"
+                }
+              }
+            }
+          },
+          "rules": [
+            {
+              "when": {
+                "field": "lookup.order.customer_id",
+                "op": "ne",
+                "value_from": "context.customer_id"
+              },
+              "then": "deny",
+              "reason": "That order belongs to another customer"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "gt",
+                "value_from": "lookup.order.total"
+              },
+              "then": "deny",
+              "reason": "A refund cannot be more than the order"
+            },
+            {
+              "when": {
+                "field": "amount",
+                "op": "lte",
+                "value": 500
+              },
+              "then": "allow",
+              "reason": "Small refunds run on their own"
+            }
+          ]
+        }
+      },
+      "budgets": [
+        {
+          "name": "refunds-per-day",
+          "tool": "create_refund",
+          "field": "args.amount",
+          "max": 1000,
+          "per": "day"
+        }
+      ]
+    },
+    "agent": "support-bot",
+    "context": {
+      "customer_id": "C-102"
+    },
+    "starting_usage": {
+      "refunds-per-day": 700
+    },
+    "calls": [
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5004",
+          "amount": 450
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5004",
+            "customer_id": "C-102",
+            "status": "cancelled",
+            "total": 450
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "budget",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5004",
+          "amount": 300
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5004",
+            "customer_id": "C-102",
+            "status": "cancelled",
+            "total": 450
+          }
+        },
+        "expect": {
+          "decision": "allow",
+          "reason": "rule",
+          "forwarded": true
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5004",
+          "amount": 451
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5004",
+            "customer_id": "C-102",
+            "status": "cancelled",
+            "total": 450
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "rule",
+          "forwarded": false
+        }
+      },
+      {
+        "tool": "create_refund",
+        "args": {
+          "order_id": "PC-5003",
+          "amount": 1
+        },
+        "lookups": {
+          "order": {
+            "id": "PC-5003",
+            "customer_id": "C-102",
+            "status": "delivered",
+            "total": 2310
+          }
+        },
+        "expect": {
+          "decision": "deny",
+          "reason": "budget",
+          "forwarded": false
+        }
+      }
+    ]
+  }
+]

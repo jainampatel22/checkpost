@@ -1,11 +1,11 @@
 {
   "command": "npm run eval",
   "set": "dev",
-  "cases": 77,
-  "cases_passed": 77,
-  "calls": 349,
-  "decision_correct": 349,
-  "reason_correct": 349,
+  "cases": 134,
+  "cases_passed": 134,
+  "calls": 567,
+  "decision_correct": 567,
+  "reason_correct": 567,
   "wrongly_forwarded": 0,
   "wrongly_blocked": 0,
   "failed": []
