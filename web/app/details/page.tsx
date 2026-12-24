@@ -119,16 +119,15 @@ export default async function Details() {
           <Link href="/" aria-label="checkpost home">
             <Wordmark />
           </Link>
-          <nav className="hidden items-center gap-5 font-mono text-xs uppercase tracking-[0.06em] text-muted lg:flex" aria-label="Sections">
+          <nav className="hidden items-center gap-5 whitespace-nowrap font-mono text-xs uppercase tracking-[0.06em] text-muted lg:flex" aria-label="Sections">
             {SECTIONS.map(([id, label]) => (
               <a key={id} href={`#${id}`} className="transition-colors hover:text-bright">
                 {label}
               </a>
             ))}
           </nav>
-          <span className="ml-auto hidden text-xs text-muted min-[1340px]:inline">Reference build for a fictional customer</span>
-          <div className="ml-auto flex items-center gap-2 min-[1340px]:ml-0">
-            <Link href="/" className={`hidden sm:inline-flex ${buttonClass("secondary")}`}>
+          <div className="ml-auto flex items-center gap-2">
+            <Link href="/" className={`max-sm:hidden ${buttonClass("secondary")}`}>
               Plain overview
             </Link>
             <Link href="/app" className={buttonClass("primary")}>
