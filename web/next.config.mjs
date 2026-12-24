@@ -9,7 +9,7 @@ const nextConfig = {
   outputFileTracingRoot: repoRoot,
   // read with fs at request time, so the file tracer has to be told about them
   outputFileTracingIncludes: {
-    "/**/*": ["../config/*.yaml", "../evals/results/*.json", "../evals/live/results.json"],
+    "/**/*": ["../config/*.yaml", "../evals/results/*.json", "../evals/live/results.json", "../evals/live2/results.json", "../drills/results.json", "../examples/fixtures/*.json", "./demo/*.yaml"],
   },
 };
 

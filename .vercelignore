@@ -1,0 +1,13 @@
+evals/live/cache
+evals/live2/cache
+evals/blind
+evals/blind-v2
+docs/*.png
+tests
+web/tests
+web/var
+web/.next
+dist
+var
+.env
+.env.*

@@ -14,7 +14,7 @@ import { ready } from "@/lib/runtime";
 
 export const dynamic = "force-dynamic";
 
-const GITHUB = "https://github.com/jainampatel22";
+const GITHUB = "https://github.com/jainampatel22/checkpost";
 const LINKEDIN = "https://www.linkedin.com/in/pateljainam";
 const WRAP = "mx-auto max-w-[1120px] px-5 sm:px-8";
 /** Body text of this page: larger than the console's, with a line length a person can read. */

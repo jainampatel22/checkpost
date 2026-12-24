@@ -16,7 +16,7 @@ import { ready } from "@/lib/runtime";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Technical details · checkpost" };
 
-const GITHUB = "https://github.com/jainampatel22";
+const GITHUB = "https://github.com/jainampatel22/checkpost";
 const LINKEDIN = "https://www.linkedin.com/in/pateljainam";
 const NOT_RUN = "not run";
 const WRAP = "mx-auto max-w-[1200px] px-5 sm:px-8";
