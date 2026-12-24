@@ -67,6 +67,8 @@ export interface GateCall {
   time: string;
   tool: string;
   args: string;
+  /** the arguments as stored, for a page that puts the call into words */
+  input: Record<string, unknown>;
   /** what the gateway fetched itself before it decided */
   lookups: { name: string; tool: string; args: string; ok: boolean }[];
   /** the context and looked-up values the deciding rule read */
@@ -117,6 +119,7 @@ export function gateLog(rt: Runtime): GateLog | null {
       time: clock(c.created_at).replace(" UTC", ""),
       tool: c.tool,
       args: flat(c.args),
+      input: typeof c.args === "object" && c.args !== null ? (c.args as Record<string, unknown>) : {},
       lookups: c.facts.decision.map((l) => ({ name: l.name, tool: l.tool, args: flat(l.args ?? {}), ok: l.ok })),
       read: c.facts.read.map((r) => ({ path: r.path, value: r.found ? (typeof r.value === "string" ? r.value : JSON.stringify(r.value)) : "missing" })),
       decision: c.decision,

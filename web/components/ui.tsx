@@ -59,6 +59,16 @@ export function buttonClass(variant: keyof typeof BUTTON = "secondary", size: ke
   return `inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-mono font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${SIZE[size]} ${BUTTON[variant]}`;
 }
 
+const PLAIN = {
+  primary: "bg-hold text-page hover:bg-hold-hi",
+  secondary: "border border-strong text-bright hover:border-muted hover:bg-raised",
+};
+
+/** The buttons of the plain page: Plex Sans, sentence case, a little larger. */
+export function plainButtonClass(variant: keyof typeof PLAIN = "secondary") {
+  return `inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-5 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${PLAIN[variant]}`;
+}
+
 export function Button({
   children,
   onClick,
