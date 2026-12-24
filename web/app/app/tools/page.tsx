@@ -18,7 +18,7 @@ export default async function ToolsPage() {
       <PageHeader
         crumb="Tools"
         title="Tools"
-        description="A pin is a hash of a tool's name, description and input schema, taken when a person last reviewed it. A tool that no longer matches its pin is denied until someone accepts the new definition. A lookup is a call the gateway makes itself to a read tool, to get a fact a rule needs."
+        description="Everything the assistant is able to do, one tool each. A tool whose definition has changed since a person last reviewed it is blocked until someone accepts the new one. A lookup is a question checkpost asks a read-only tool itself, to get a fact a rule needs."
         action={page.canPin ? <ToolsActions drift={page.drift} anyChanged={changed.length > 0} /> : undefined}
       />
 

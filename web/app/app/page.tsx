@@ -17,7 +17,7 @@ export default async function OverviewPage() {
       <PageHeader
         crumb="Overview"
         title="Overview"
-        description={`Every tool call the agents made, and what the policy did with it. ${o.runs} runs, ${o.openRuns} still open.${c.shadowWouldStop > 0 ? ` In shadow mode, ${n(c.shadowWouldStop)} more would have been stopped.` : ""}`}
+        description={`Everything the assistants tried to do, and what the rules answered. ${o.runs} runs, ${o.openRuns} still open.${c.shadowWouldStop > 0 ? ` In shadow mode, ${n(c.shadowWouldStop)} more would have been stopped.` : ""}`}
         action={
           <Link href="/app/try" className={buttonClass("primary")}>
             Try it
@@ -49,7 +49,7 @@ export default async function OverviewPage() {
       />
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <Panel label="Recent decisions" description="Newest first. Arguments are shown as stored, after redaction. The fact column is the context or looked-up value that decided, when one did." flush>
+        <Panel label="Recent decisions" description="Newest first. Each row leads with the answer in a sentence. The fact column is the value that decided it, when one did. Arguments are shown as stored, with private data removed." flush>
           {o.recent.length === 0 ? <EmptyState>No calls yet. Run a scripted agent on the Try it page, or point an MCP client at checkpost.</EmptyState> : <CallsTable calls={o.recent} />}
         </Panel>
 

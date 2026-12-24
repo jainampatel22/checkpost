@@ -216,11 +216,12 @@ export default function ExplainBox({ agents, tools, canFetch }: { agents: Policy
           <div className="mb-3" data-explain-result>
             <div className="flex flex-wrap items-center gap-2.5">
               <DecisionTag decision={out.verdict.decision} />
-              <span className="font-mono text-xs text-bright">{out.verdict.reason}</span>
-              <span className="font-mono text-xs text-muted">check {out.verdict.check} of 16</span>
               {out.shadow && <Tag>shadow mode: forwarded anyway</Tag>}
             </div>
-            <p className="mt-2 text-sm text-bright">{out.verdict.detail}</p>
+            <p className="mt-2 text-[15px] leading-snug text-bright">{out.verdict.detail}</p>
+            <p className="mt-1.5 font-mono text-[11px] text-muted">
+              check {out.verdict.check} of 16 <span className="text-faint">·</span> {out.verdict.reason}
+            </p>
 
             {(out.missing_context.length > 0 || out.lookups.length > 0 || out.rule) && (
               <div className="mt-3 space-y-2" data-explain-facts>

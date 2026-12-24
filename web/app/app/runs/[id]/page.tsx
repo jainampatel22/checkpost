@@ -89,15 +89,14 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
                     <DecisionTag decision={c.decision} />
                     <StatusTag status={c.status} />
                     {run.mode === "shadow" && c.decision !== "allow" && <Tag>shadow: forwarded anyway</Tag>}
-                    <span className="label !text-body">
-                      check {c.check_no} · {c.reason}
-                    </span>
                     <span className="ml-auto font-mono text-[11px] text-muted">{clock(c.created_at)}</span>
                   </div>
                   <div className="space-y-2.5 px-4 py-3">
-                    <p className="text-sm text-bright">{c.detail}</p>
+                    <p className="text-[15px] leading-snug text-bright" data-call-sentence>
+                      {c.detail}
+                    </p>
                     <p className="text-xs leading-relaxed text-muted">
-                      Decided by check {c.check_no} of 16{check ? `: ${check.label.toLowerCase()}` : ""}
+                      Decided by check {c.check_no} of 16{check ? `: ${check.label.toLowerCase()}` : ""} · <span className="font-mono text-[11px]">{c.reason}</span>
                       {c.facts.ruleText && (
                         <>
                           {" "}

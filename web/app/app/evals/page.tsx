@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default function EvalsPage() {
   return (
     <>
-      <PageHeader crumb="Evals" title="Evals" description="Every number here is read from a result file that an eval command wrote and that is committed in the repo. Nothing on this page is typed in by hand." />
+      <PageHeader crumb="Evals" title="Evals" description="How well it works, measured. Every number here is read from a result file that a test command wrote and that is committed in the repo. Nothing on this page is typed in by hand." />
       <EvalsView evals={readEvals()} />
     </>
   );

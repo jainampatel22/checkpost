@@ -62,8 +62,8 @@ export default async function PolicyPage({ searchParams }: { searchParams: Promi
         title="Policy"
         description={
           <>
-            The file the gateway loaded: <span className="font-mono text-xs text-bright">{names.v2}</span>. Every decision in this console comes from it. No model is involved.
-            {usesFacts && " Its rules read three things: the arguments of the call, what the run is about, and facts the gateway fetches before it decides."}
+            The rules, as written in <span className="font-mono text-xs text-bright">{names.v2}</span>. Every answer in this console comes from this file. No AI model takes part.
+            {usesFacts && " A rule can read three things: what the assistant asked for, what the run is about, and facts that are looked up before the answer is given."}
           </>
         }
       />

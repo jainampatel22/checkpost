@@ -397,11 +397,11 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
                       </p>
                       {c && c.facts.decision.length > 0 && <LookupList lookups={c.facts.decision} label="gateway fetched" />}
                       {c && (
-                        <p className="text-xs leading-relaxed text-bright">
-                          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
+                        <p className="text-sm leading-snug text-bright">
+                          {c.detail}{" "}
+                          <span className="whitespace-nowrap font-mono text-[11px] text-muted">
                             check {c.check_no} · {c.reason}
-                          </span>{" "}
-                          {c.detail}
+                          </span>
                         </p>
                       )}
                       {c && c.facts.read.length > 0 && <ReadValues read={c.facts.read} />}

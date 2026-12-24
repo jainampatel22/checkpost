@@ -8,13 +8,13 @@ import { DecisionTag, LINK, StatusTag, TABLE, TD, TH, TR, Tag, argsLine } from "
 export default function CallsTable({ calls }: { calls: CallView[] }) {
   return (
     <div className="max-h-[720px] overflow-auto">
-      <table className={`${TABLE} min-w-[820px] table-fixed`}>
+      <table className={`${TABLE} min-w-[920px] table-fixed`}>
         <colgroup>
           <col className="w-[136px]" />
           <col />
-          <col className="w-[196px]" />
-          <col className="w-[200px]" />
-          <col className="w-[196px]" />
+          <col className="w-[290px]" />
+          <col className="w-[190px]" />
+          <col className="w-[176px]" />
         </colgroup>
         <thead>
           <tr>
@@ -47,6 +47,9 @@ export default function CallsTable({ calls }: { calls: CallView[] }) {
                   <span className="flex items-center gap-1.5">
                     <DecisionTag decision={c.decision} />
                     {c.mode === "shadow" && <Tag>shadow</Tag>}
+                  </span>
+                  <span className="mt-1 line-clamp-2 font-sans text-[13px] leading-snug text-bright" title={c.detail}>
+                    {c.detail}
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-muted" title={`check ${c.check_no} of 16: ${c.reason}`}>
                     check {c.check_no} · {c.reason}

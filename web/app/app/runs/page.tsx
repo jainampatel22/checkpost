@@ -12,7 +12,7 @@ export default async function RunsPage() {
   const runs = listRuns(await ready());
   return (
     <>
-      <PageHeader crumb="Runs" title="Runs" description="One run is one session of one agent, about one thing: its context says what. Open a run to replay it call by call, with the facts behind each decision." />
+      <PageHeader crumb="Runs" title="Runs" description="One run is one piece of work by one assistant, such as one customer ticket. Open a run to replay it step by step, with the facts behind each answer." />
       <Panel label={`${runs.length} ${runs.length === 1 ? "run" : "runs"}, newest first`} flush>
         {runs.length === 0 ? (
           <EmptyState>No runs yet. Run a scripted agent on the Try it page.</EmptyState>

@@ -26,7 +26,7 @@ export default async function TryPage({ searchParams }: { searchParams: Promise<
       <PageHeader
         crumb="Try it"
         title="Try it"
-        description="A scripted agent makes a fixed list of tool calls against a copy of the Peepal Cart shop that runs inside this page's server. Play the same calls with no gateway, with version 1 rules that read only the arguments, and with version 2 rules that also read the run's context and facts fetched from the shop."
+        description="Play one customer ticket three ways and compare: with nothing in front of the assistant, with the first version of the rules, and with the second version, which also looks up the facts in the shop. The assistant is scripted, so it does the same thing every time, against a copy of the made-up Peepal Cart shop."
       />
       <TryItPanel scenarios={DEMO_SCENARIOS_V2} policies={policyNames(rt)} initial={ticket} />
       <p className="mt-5 max-w-4xl text-xs leading-relaxed text-muted">

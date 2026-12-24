@@ -7,7 +7,7 @@ export default function ApprovalsPage() {
       <PageHeader
         crumb="Approvals"
         title="Approvals"
-        description="Calls the policy held. The agent is waiting on each one. Approve it, reject it with a note, or change the arguments and approve. Each one shows what the run is about and the facts the gateway fetched. At approval the facts are fetched again, and a call they no longer allow is refused."
+        description="Actions that are waiting for a person. The assistant waits until you answer. Approve one, reject it with a note, or change it and then approve. When you approve, the facts are looked up again, and the action is refused if they no longer allow it."
       />
       <ApprovalsQueue />
     </>
