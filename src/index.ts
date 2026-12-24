@@ -18,7 +18,7 @@ export { makeRedactor } from "./redact.ts";
 export type { Redactor } from "./redact.ts";
 
 export { SCHEMA, Store, dayOf } from "./store.ts";
-export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, LookupRecord, RunRow } from "./store.ts";
+export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, LookupRecord, RunRow, StoreOptions } from "./store.ts";
 export { GENESIS, entryHash, verifyEntries } from "./audit.ts";
 export type { AuditEntry, ChainReport } from "./audit.ts";
 

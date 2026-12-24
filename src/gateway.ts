@@ -45,6 +45,8 @@ export interface GatewayOptions {
   policyProblem?: () => string | null;
   /** how often to ask the store whether a person answered */
   pollMs?: number;
+  /** the clock that says which day a `per: day` budget is counted against; the system clock by default */
+  now?: () => Date;
   log?: (line: string) => void;
 }
 
@@ -190,7 +192,7 @@ export class Gateway {
 
   /** Today in the policy's time zone: the day a `per: day` budget is counted against. */
   private today(): string {
-    return dayOf(new Date(), this.o.policy.timezone);
+    return dayOf(this.o.now?.() ?? new Date(), this.o.policy.timezone);
   }
 
   /** Park the call, wait for a person, and act on the answer. Anything but a clean approval is not forwarded. */

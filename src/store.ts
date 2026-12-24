@@ -94,8 +94,18 @@ export interface ApprovalRow {
   created_at: string; expires_at: string; decided_at: string | null;
 }
 
-const newId = (prefix: string) => `${prefix}_${randomBytes(4).toString("hex")}`;
-const now = () => new Date().toISOString();
+/**
+ * Where the store gets its ids and its time. Both have a default: random ids and the system clock. A caller that
+ * needs the same store contents twice (a demo rebuilt from a recorded list of actions) gives its own.
+ */
+export interface StoreOptions {
+  /** an id for a new row, starting with the prefix: "run", "call" or "ap" */
+  newId?: (prefix: string) => string;
+  /** the time every timestamp and every expiry check is read from */
+  now?: () => Date;
+}
+
+const randomId = (prefix: string) => `${prefix}_${randomBytes(4).toString("hex")}`;
 const json = (v: unknown) => (v === undefined || v === null ? null : JSON.stringify(v));
 const parse = (s: unknown) => (typeof s === "string" ? JSON.parse(s) : null);
 
@@ -115,9 +125,13 @@ export class Store {
   private depth = 0;
   /** the database file as it was when it was opened: its path and its identity on disk */
   private file: { path: string; id: string } | null = null;
+  private newId: (prefix: string) => string;
+  private clock: () => Date;
 
   /** `redact` is applied to arguments, results and audit bodies before they are written. */
-  constructor(path: string, redact: Redactor = (v) => v) {
+  constructor(path: string, redact: Redactor = (v) => v, options: StoreOptions = {}) {
+    this.newId = options.newId ?? randomId;
+    this.clock = options.now ?? (() => new Date());
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
@@ -132,6 +146,10 @@ export class Store {
 
   close(): void {
     this.db.close();
+  }
+
+  private now(): string {
+    return this.clock().toISOString();
   }
 
   /**
@@ -173,7 +191,7 @@ export class Store {
   audit(runId: string | null, kind: string, body: unknown): void {
     this.transaction(() => {
       const head = this.head();
-      const entry = { seq: head.seq + 1, ts: now(), run_id: runId, kind, body: JSON.stringify(this.redact(body ?? {})), prev_hash: head.hash };
+      const entry = { seq: head.seq + 1, ts: this.now(), run_id: runId, kind, body: JSON.stringify(this.redact(body ?? {})), prev_hash: head.hash };
       const hash = entryHash(entry);
       this.db.prepare("INSERT INTO audit (seq, ts, run_id, kind, body, prev_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?)")
         .run(entry.seq, entry.ts, entry.run_id, entry.kind, entry.body, entry.prev_hash, hash);
@@ -203,10 +221,10 @@ export class Store {
 
   /** `context` is what the run is about (version 2 policies read it). It is fixed here, for the whole run. */
   startRun(run: { agent: string; customer: string; mode: string; context?: Record<string, string> }): string {
-    const id = newId("run");
+    const id = this.newId("run");
     const context = run.context && Object.keys(run.context).length > 0 ? (this.redact(run.context) as Record<string, string>) : null;
     this.transaction(() => {
-      this.db.prepare("INSERT INTO runs (id, agent, customer, mode, started_at, context) VALUES (?, ?, ?, ?, ?, ?)").run(id, run.agent, run.customer, run.mode, now(), json(context));
+      this.db.prepare("INSERT INTO runs (id, agent, customer, mode, started_at, context) VALUES (?, ?, ?, ?, ?, ?)").run(id, run.agent, run.customer, run.mode, this.now(), json(context));
       this.audit(id, "run_started", { agent: run.agent, customer: run.customer, mode: run.mode, ...(context ? { context } : {}) });
     });
     return id;
@@ -214,7 +232,7 @@ export class Store {
 
   endRun(id: string): void {
     this.transaction(() => {
-      this.db.prepare("UPDATE runs SET ended_at = ? WHERE id = ? AND ended_at IS NULL").run(now(), id);
+      this.db.prepare("UPDATE runs SET ended_at = ? WHERE id = ? AND ended_at IS NULL").run(this.now(), id);
       this.audit(id, "run_ended", {});
     });
   }
@@ -232,7 +250,7 @@ export class Store {
 
   /** An id for a call that is about to be decided, so the lookups made for it can name it before its row exists. */
   newCallId(): string {
-    return newId("call");
+    return this.newId("call");
   }
 
   /**
@@ -240,14 +258,14 @@ export class Store {
    * fetched for the decision; each one already has its own `lookup` entry in the audit log (see logLookup).
    */
   recordCall(call: { id?: string; runId: string; step: number; tool: string; args: unknown; verdict: Verdict; status: CallStatus; lookups?: LookupRecord[] }): string {
-    const id = call.id ?? newId("call");
+    const id = call.id ?? this.newId("call");
     const v = call.verdict;
     const args = this.redact(call.args);
     const lookups = call.lookups?.length ? this.redact(call.lookups) : null;
     this.transaction(() => {
       this.db.prepare(
         "INSERT INTO calls (id, run_id, step, tool, args, decision, reason, detail, check_no, rule, budget, status, created_at, lookups) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      ).run(id, call.runId, call.step, call.tool, JSON.stringify(args), v.decision, v.reason, v.detail, v.check, json(v.rule), json(v.budget), call.status, now(), json(lookups));
+      ).run(id, call.runId, call.step, call.tool, JSON.stringify(args), v.decision, v.reason, v.detail, v.check, json(v.rule), json(v.budget), call.status, this.now(), json(lookups));
       this.audit(call.runId, "call_decided", { call: id, step: call.step, tool: call.tool, args, verdict: v, status: call.status });
     });
     return id;
@@ -275,7 +293,7 @@ export class Store {
       if (!row) throw new Error(`no call with id ${id}`);
       this.db.prepare(
         "UPDATE calls SET status = ?, forwarded = MAX(forwarded, ?), sent_args = COALESCE(?, sent_args), result = COALESCE(?, result), error = COALESCE(?, error), finished_at = COALESCE(?, finished_at) WHERE id = ?",
-      ).run(change.status, change.forwarded ? 1 : 0, json(sent), json(result), change.error ?? null, change.done ? now() : null, id);
+      ).run(change.status, change.forwarded ? 1 : 0, json(sent), json(result), change.error ?? null, change.done ? this.now() : null, id);
       this.audit(row.run_id, kind, { call: id, status: change.status, ...(sent !== undefined ? { sent_args: sent } : {}), ...(result !== undefined ? { result } : {}), ...(change.error ? { error: change.error } : {}) });
     });
   }
@@ -293,8 +311,8 @@ export class Store {
 
   /** Park a held call for a person. The call row moves to `waiting`. */
   createApproval(a: { callId: string; runId: string; agent: string; tool: string; args: unknown; verdict: Verdict; timeoutS: number }): ApprovalRow {
-    const id = newId("ap");
-    const created = new Date();
+    const id = this.newId("ap");
+    const created = this.clock();
     const expires = new Date(created.getTime() + a.timeoutS * 1000).toISOString();
     const args = this.redact(a.args);
     this.transaction(() => {
@@ -333,7 +351,7 @@ export class Store {
       if (answer.edit && !answer.approve) throw new Error("an edit only makes sense with an approval");
       const status: ApprovalStatus = answer.approve ? "approved" : "rejected";
       this.db.prepare("UPDATE approvals SET status = ?, edit = ?, note = ?, decided_by = ?, decided_at = ? WHERE id = ?")
-        .run(status, json(answer.edit), answer.note ?? null, answer.by ?? null, now(), id);
+        .run(status, json(answer.edit), answer.note ?? null, answer.by ?? null, this.now(), id);
       this.audit(row.run_id, `approval_${status}`, { approval: id, call: row.call_id, by: answer.by, note: answer.note, edited: answer.edit !== undefined });
       return this.getApproval(id)!;
     });
@@ -342,7 +360,7 @@ export class Store {
   /** The gateway stops waiting (timeout, or the agent cancelled). Returns the row as it now stands: a person may have answered a moment earlier. */
   closeApproval(id: string, status: "timeout" | "cancelled"): ApprovalRow {
     return this.transaction(() => {
-      const done = this.db.prepare("UPDATE approvals SET status = ?, decided_at = ? WHERE id = ? AND status = 'pending'").run(status, now(), id);
+      const done = this.db.prepare("UPDATE approvals SET status = ?, decided_at = ? WHERE id = ? AND status = 'pending'").run(status, this.now(), id);
       const row = this.getApproval(id);
       if (!row) throw new Error(`no approval with id ${id}`);
       if (done.changes > 0) this.audit(row.run_id, `approval_${status}`, { approval: id, call: row.call_id });
@@ -352,7 +370,7 @@ export class Store {
 
   /** Close every pending approval whose time is up (its gateway may be gone). Returns the ids it closed. */
   expireStale(): string[] {
-    const rows = this.db.prepare("SELECT id FROM approvals WHERE status = 'pending' AND expires_at <= ?").all(now()) as { id: string }[];
+    const rows = this.db.prepare("SELECT id FROM approvals WHERE status = 'pending' AND expires_at <= ?").all(this.now()) as { id: string }[];
     return rows.map((r) => r.id).filter((id) => this.closeApproval(id, "timeout").status === "timeout");
   }
 

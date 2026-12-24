@@ -287,3 +287,65 @@ describe("the audit chain", () => {
     expect(store.verifyChain().ok).toBe(false);
   });
 });
+
+describe("a given id source and clock", () => {
+  /** Two stores fed the same ids and the same time, and the same writes. */
+  function twin() {
+    let n = 0;
+    let at = Date.parse("2026-05-01T10:00:00.000Z");
+    const s = new Store(":memory:", card, { newId: (prefix) => `${prefix}_${String(++n).padStart(4, "0")}`, now: () => new Date(at) });
+    const runId = s.startRun({ agent: "bot", customer: "test", mode: "enforce", context: { customer_id: "C-1" } });
+    const callId = s.recordCall({ id: s.newCallId(), runId, step: 1, tool: "create_refund", args: { amount: 700 }, verdict: hold, status: "decided" });
+    const approval = s.createApproval({ callId, runId, agent: "bot", tool: "create_refund", args: { amount: 700 }, verdict: hold, timeoutS: 60 });
+    at += 30_000;
+    s.decideApproval(approval.id, { approve: true, by: "asha" });
+    s.updateCall(callId, "call_forwarded", { status: "forwarded", forwarded: true, done: true });
+    s.endRun(runId);
+    return { s, runId, callId, approval, later: (ms: number) => (at += ms) };
+  }
+
+  test("ids come from the source, in the order they are asked for", () => {
+    const { s, runId, callId, approval } = twin();
+    expect([runId, callId, approval.id]).toEqual(["run_0001", "call_0002", "ap_0003"]);
+    s.close();
+  });
+
+  test("every timestamp comes from the clock, and the expiry is counted from it", () => {
+    const { s, runId, callId, approval } = twin();
+    expect(s.getRun(runId)).toMatchObject({ started_at: "2026-05-01T10:00:00.000Z", ended_at: "2026-05-01T10:00:30.000Z" });
+    expect(s.getCall(callId)).toMatchObject({ created_at: "2026-05-01T10:00:00.000Z", finished_at: "2026-05-01T10:00:30.000Z" });
+    expect(approval).toMatchObject({ created_at: "2026-05-01T10:00:00.000Z", expires_at: "2026-05-01T10:01:00.000Z" });
+    expect(s.getApproval(approval.id)!.decided_at).toBe("2026-05-01T10:00:30.000Z");
+    expect(s.listAudit().map((e) => e.ts)).toEqual([...Array(3).fill("2026-05-01T10:00:00.000Z"), ...Array(3).fill("2026-05-01T10:00:30.000Z")]);
+    s.close();
+  });
+
+  test("the same writes give the same rows and the same audit chain, hash for hash", () => {
+    const a = twin();
+    const b = twin();
+    expect(b.s.listAudit()).toEqual(a.s.listAudit());
+    expect(b.s.listCalls(b.runId)).toEqual(a.s.listCalls(a.runId));
+    expect(b.s.verifyChain()).toEqual(a.s.verifyChain());
+    expect(a.s.verifyChain().ok).toBe(true);
+    a.s.close();
+    b.s.close();
+  });
+
+  test("a held call expires by the given clock, not by the system clock", () => {
+    let at = Date.parse("2026-05-01T10:00:00.000Z");
+    const s = new Store(":memory:", card, { now: () => new Date(at) });
+    const runId = s.startRun({ agent: "bot", customer: "test", mode: "enforce" });
+    const callId = s.recordCall({ runId, step: 1, tool: "create_refund", args: {}, verdict: hold, status: "decided" });
+    const approval = s.createApproval({ callId, runId, agent: "bot", tool: "create_refund", args: {}, verdict: hold, timeoutS: 60 });
+    expect(s.expireStale()).toEqual([]);
+    at += 60_000;
+    expect(s.expireStale()).toEqual([approval.id]);
+    s.close();
+  });
+
+  test("without options the ids are random and the time is now", () => {
+    const { runId } = oneCall();
+    expect(runId).toMatch(/^run_[0-9a-f]{8}$/);
+    expect(Math.abs(Date.parse(store.getRun(runId)!.started_at) - Date.now())).toBeLessThan(5000);
+  });
+});

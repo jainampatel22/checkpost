@@ -166,6 +166,20 @@ describe("budgets are checked again when a person approves", () => {
   });
 });
 
+describe("a given clock", () => {
+  test("a per-day budget is booked on the day the given clock says", async () => {
+    const p = shop({ budgets: [{ name: "refunds-per-day", tool: "create_refund", field: "amount", max: 500, per: "day" }] });
+    let at = new Date("2026-03-10T23:59:00.000Z");
+    const g = gateway(p, { now: () => at });
+    expect((await g.call(refund(300))).isError).toBeUndefined();
+    expect(store.dayUsage("2026-03-10")).toEqual({ "refunds-per-day": 300 });
+    expect(text(await g.call(refund(300)))).toContain("refunds-per-day");
+    at = new Date("2026-03-11T00:01:00.000Z");
+    expect((await g.call(refund(300))).isError).toBeUndefined();
+    expect(store.dayUsage("2026-03-11")).toEqual({ "refunds-per-day": 300 });
+  });
+});
+
 describe("shadow mode", () => {
   test("everything is forwarded, nothing waits, and the log shows what enforce mode would have done", async () => {
     const g = gateway(shop({ mode: "shadow" }));
