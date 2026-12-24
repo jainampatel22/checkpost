@@ -65,7 +65,8 @@ async function ask(path: string, init: { body?: unknown; keep?: boolean; cookies
   } catch {
     // a page
   }
-  const instance = response.headers.get("x-checkpost-instance") ?? json?.instance ?? null;
+  // an API answer names its process in a header; the run page carries it in the markup
+  const instance = response.headers.get("x-checkpost-instance") ?? json?.instance ?? /data-instance="([0-9a-f]+)"/.exec(text)?.[1] ?? null;
   if (instance) seen.set(instance, (seen.get(instance) ?? 0) + 1);
   if (init.keep) {
     for (const line of response.headers.getSetCookie()) {
@@ -79,7 +80,11 @@ async function ask(path: string, init: { body?: unknown; keep?: boolean; cookies
   return { status: response.status, text, json, instance, timing: response.headers.get("server-timing") };
 }
 
-/** What a person reads on a page: no scripts, no styles, no tags. */
+/**
+ * What a person reads on a page: no scripts, no styles, no tags. A page is streamed, and the pieces do not
+ * always arrive in the same order, so two pages are compared by their words, sorted.
+ */
+const words = (html: string) => visible(html).split(" ").sort().join(" ");
 const visible = (html: string) =>
   html
     .replace(/<(script|style|template)[\s\S]*?<\/\1>/g, " ")
@@ -162,7 +167,7 @@ check(seen.size >= WANT_INSTANCES, `only ${seen.size} different process(es) answ
 
 // 3. while the call is held: every process shows it waiting
 const runView = (got: Got) => JSON.stringify(got.json);
-const pageView = (got: Got) => visible(got.text);
+const pageView = (got: Got) => words(got.text);
 const reads = (approvalId: string | null): Read[] => [
   { name: "the run", path: `/api/runs/${runId}`, view: runView },
   { name: "the approvals list", path: "/api/approvals", view: runView },
@@ -176,6 +181,7 @@ const heldRun = held.get("the run")?.json;
 const pending = (held.get("the approvals list")?.json?.pending ?? []) as { approval: { id: string; run_id: string; tool: string } }[];
 const mine = pending.find((p) => p.approval.run_id === runId);
 check(heldRun?.live?.done === false && !heldRun?.run?.ended_at, "the held run does not show as still going");
+check(visible(held.get("the run page")?.text ?? "").includes("still open"), "the run page does not show the held run as still open");
 check(pending.length === 4, `the queue shows ${pending.length} waiting calls, not the 3 seeded ones and this one`);
 if (!check(Boolean(mine), "the held call of this run is not in the approvals list")) process.exit(1);
 const approvalId = mine!.approval.id;
@@ -194,7 +200,8 @@ check(doneRun?.chain?.ok === true, "the audit chain of the run does not verify")
 check(doneCall?.approval?.status === "approved" && doneCall?.approval?.decided_by === "probe", "the held call does not show the answer");
 check(doneCall?.outcome?.state === "forwarded", `the outcome of the held call is ${doneCall?.outcome?.state}`);
 check((queue?.pending ?? []).length === 3 && !(queue?.pending ?? []).some((p: { approval: { id: string } }) => p.approval.id === approvalId), "the answered call is still in the queue");
-check(visible(after.get("the run page")?.text ?? "").includes(runId), "the run page does not show the run");
+const pageText = visible(after.get("the run page")?.text ?? "");
+check(pageText.includes(runId) && /ended \d\d:\d\d:\d\d/.test(pageText), "the run page does not show the run as ended");
 
 // 5. somebody else does not see this run
 const stranger = await ask(`/api/runs/${runId}`, { cookies: false });

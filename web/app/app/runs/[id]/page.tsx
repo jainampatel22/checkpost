@@ -6,7 +6,7 @@ import { DecisionTag, HazardStripe, Json, KpiRail, Label, Note, NUM, Panel, Stat
 import { CHECKS } from "@/lib/checks";
 import { runDetail } from "@/lib/data";
 import { clock, n, shortHash } from "@/lib/format";
-import { ready } from "@/lib/runtime";
+import { INSTANCE, ready } from "@/lib/runtime";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,8 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   const broken = new Set(chain.problems.map((p) => p.seq));
   return (
     <>
+      {/* which server process rendered this page: scripts/probe-hosted.ts counts them */}
+      <span hidden data-instance={INSTANCE.id} />
       <PageHeader
         crumb="Runs"
         title={label ?? "Run"}
