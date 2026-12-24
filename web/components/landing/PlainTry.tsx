@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { keepIds } from "@/components/landing/ids";
 import { Tag, plainButtonClass, type Tone } from "@/components/ui";
+import { isFull, sendChange } from "@/lib/client";
 
 /** One situation the visitor can play, already in everyday words. Built on the server from the demo's scenarios. */
 export interface Situation {
@@ -119,6 +120,7 @@ export default function PlainTry({ situations }: { situations: Situation[] }) {
   const [on, setOn] = useState<Side | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
   const [answered, setAnswered] = useState<string[]>([]);
   const answeredNow = useRef<string[]>([]);
   const epoch = useRef(0);
@@ -133,16 +135,28 @@ export default function PlainTry({ situations }: { situations: Situation[] }) {
     setOn(null);
     setBusy(false);
     setError(null);
+    setFull(false);
   };
 
-  const start = useCallback(async (rules: "off" | "v2", scenario: string) => {
-    const response = await fetch("/api/try", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario, rules }) });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error ?? "The run did not start.");
-    return body;
-  }, []);
+  /** The answer of a change that did not go through, as a sentence for the visitor. */
+  const refused = async (response: Response, fallback: string) => {
+    const body = await response.json().catch(() => ({}));
+    if (isFull(body)) setFull(true);
+    return isFull(body) ? "This demo is full for this visit. Reset it to start again." : ((body as { error?: string }).error ?? fallback);
+  };
 
-  const run = useCallback(async () => {
+  const reset = async () => {
+    await sendChange("/api/demo/reset").catch(() => {});
+    pick(situation?.id ?? "");
+  };
+
+  const start = async (rules: "off" | "v2", scenario: string) => {
+    const response = await sendChange("/api/try", { scenario, rules });
+    if (!response.ok) throw new Error(await refused(response, "The run did not start."));
+    return response.json();
+  };
+
+  const run = async () => {
     if (!situation) return;
     const mine = ++epoch.current;
     const alive = () => epoch.current === mine;
@@ -161,12 +175,23 @@ export default function PlainTry({ situations }: { situations: Situation[] }) {
     };
     const checked = async () => {
       const body = await start("v2", situation.id);
-      for (let done = false; !done && alive(); ) {
-        const detail = await (await fetch(`/api/runs/${body.runId}`, { cache: "no-store" })).json();
+      // the server may answer with the whole run at once; the lines still appear one at a time
+      const read = async () => {
+        const response = await fetch(`/api/runs/${body.runId}`, { cache: "no-store" });
+        const detail = await response.json();
+        if (!response.ok) throw new Error(detail.error ?? "The run could not be read.");
+        return detail;
+      };
+      let detail = await read();
+      for (let shown = 0, done = false; !done && alive(); ) {
         const calls = (detail.calls ?? []) as StoredCall[];
-        done = detail.live ? detail.live.done : Boolean(detail.run?.ended_at);
-        if (alive()) setOn({ done, lines: calls.map((c) => withCheckpost(situation.steps[c.step - 1]!, c, answeredNow.current)) });
-        if (!done) await sleep(450);
+        shown = Math.min(calls.length, shown + 1);
+        const caughtUp = shown >= calls.length;
+        done = caughtUp && (detail.live ? detail.live.done : Boolean(detail.run?.ended_at));
+        if (alive()) setOn({ done, lines: calls.slice(0, shown).map((c) => withCheckpost(situation.steps[c.step - 1]!, c, answeredNow.current)) });
+        if (done) break;
+        await sleep(450);
+        if (caughtUp && alive()) detail = await read();
       }
     };
     try {
@@ -175,13 +200,13 @@ export default function PlainTry({ situations }: { situations: Situation[] }) {
       if (alive()) setError((e as Error).message);
     }
     if (alive()) setBusy(false);
-  }, [situation, start]);
+  };
 
   const answer = async (approvalId: string, action: "approve" | "reject") => {
     answeredNow.current = [...answeredNow.current, approvalId];
     setAnswered(answeredNow.current);
-    const response = await fetch(`/api/approvals/${approvalId}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, by: "visitor" }) });
-    if (!response.ok) setError(((await response.json().catch(() => ({}))) as { error?: string }).error ?? "That did not work.");
+    const response = await sendChange(`/api/approvals/${approvalId}`, { action, by: "visitor" });
+    if (!response.ok) setError(await refused(response, "That did not work."));
   };
 
   if (!situation) return null;
@@ -224,6 +249,11 @@ export default function PlainTry({ situations }: { situations: Situation[] }) {
               <p role="alert" className="mt-3 border-l-2 border-l-deny pl-3 text-sm text-bright">
                 {error}
               </p>
+            )}
+            {full && (
+              <button type="button" onClick={reset} className={`${plainButtonClass("secondary")} mt-3 !h-9 !px-4 !text-sm`} data-reset>
+                Reset the demo
+              </button>
             )}
           </div>
         </div>

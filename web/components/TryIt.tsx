@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChangedValues, ContextChips, LookupList, ReadValues } from "@/components/Facts";
 import { Button, DecisionTag, HazardStripe, Json, LINK, Label, Note, StatusTag, TABLE, TD, TH, Tag, Timeline, TimelineItem, argsLine, decisionTone, type Tone } from "@/components/ui";
 import type { DemoScenarioV2, DemoStepV2, PeepalSummaryV2, ToolResult } from "@/lib/core";
+import { sendChange } from "@/lib/client";
 import type { CallView } from "@/lib/data";
 import { n } from "@/lib/format";
 
@@ -134,7 +135,7 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
       setError(null);
       put({ setting: which, done: false, lines: [], summary: null, events: [] });
       try {
-        const response = await fetch("/api/try", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: scenario.id, rules: which }) });
+        const response = await sendChange("/api/try", { scenario: scenario.id, rules: which });
         const body = await response.json();
         if (!response.ok) throw new Error(body.error ?? "The run did not start.");
 
@@ -146,22 +147,34 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
             await sleep(all.length > 10 ? 120 : 380);
           }
         } else {
-          for (let done = false; !done && alive(); ) {
-            const detail = await (await fetch(`/api/runs/${body.runId}`, { cache: "no-store" })).json();
+          // The server may answer with the whole run at once (the hosted demo does). The calls are still shown one
+          // at a time, and the run is only read again once every call that is known has been shown.
+          const read = async () => {
+            const response = await fetch(`/api/runs/${body.runId}`, { cache: "no-store" });
+            const detail = await response.json();
+            if (!response.ok) throw new Error(detail.error ?? "The run could not be read.");
+            return detail;
+          };
+          let detail = await read();
+          for (let shown = 0, done = false; !done && alive(); ) {
             const calls = (detail.calls ?? []) as CallView[];
-            done = detail.live ? detail.live.done : Boolean(detail.run?.ended_at);
+            shown = Math.min(calls.length, shown + 1);
+            const caughtUp = shown >= calls.length;
+            done = caughtUp && (detail.live ? detail.live.done : Boolean(detail.run?.ended_at));
             put({
               setting: which,
               done,
               runId: body.runId,
-              summary: detail.live?.summary ?? null,
-              events: detail.live?.events ?? (detail.events ?? []).map((e: { what: string }) => e.what),
-              lines: calls.map((c) => {
+              summary: caughtUp ? (detail.live?.summary ?? null) : null,
+              events: caughtUp ? (detail.live?.events ?? (detail.events ?? []).map((e: { what: string }) => e.what)) : [],
+              lines: calls.slice(0, shown).map((c) => {
                 const step = scenario.steps[c.step - 1];
                 return { step: c.step, tool: c.tool, args: c.args, note: step?.note ?? "", harmful: !!step?.harmful, needsPerson: !!step?.needs_person, reached: c.forwarded, call: c };
               }),
             });
-            if (!done) await sleep(450);
+            if (done) break;
+            await sleep(caughtUp ? 450 : calls.length > 10 ? 120 : 380);
+            if (caughtUp && alive()) detail = await read();
           }
         }
       } catch (e) {
@@ -179,7 +192,7 @@ export default function TryIt({ scenarios, reviewer = "", initial, policies }: {
 
   const answer = async (approvalId: string, action: "approve" | "reject") => {
     setAnswered((ids) => [...ids, approvalId]);
-    const response = await fetch(`/api/approvals/${approvalId}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, by: reviewer || "visitor" }) });
+    const response = await sendChange(`/api/approvals/${approvalId}`, { action, by: reviewer || "visitor" });
     if (!response.ok) setError(((await response.json().catch(() => ({}))) as { error?: string }).error ?? "That did not work.");
   };
 

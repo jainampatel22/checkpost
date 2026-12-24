@@ -20,8 +20,8 @@ type ReviewerCtx = { reviewer: string; setReviewer: (v: string) => void };
 const Reviewer = createContext<ReviewerCtx>({ reviewer: "", setReviewer: () => {} });
 export const useReviewer = () => useContext(Reviewer);
 
-type Health = { demo: boolean; publicDemo: boolean; pending: number };
-const HealthCtx = createContext<Health>({ demo: true, publicDemo: false, pending: 0 });
+type Health = { demo: boolean; publicDemo: boolean; sessions: boolean; pending: number };
+const HealthCtx = createContext<Health>({ demo: true, publicDemo: false, sessions: false, pending: 0 });
 export const useHealth = () => useContext(HealthCtx);
 
 function isActive(path: string, href: string) {
@@ -69,14 +69,14 @@ function ReviewerInput() {
 
 export default function Shell({ children }: { children: ReactNode }) {
   const [reviewer, setReviewerState] = useState("");
-  const [health, setHealth] = useState<Health>({ demo: true, publicDemo: false, pending: 0 });
+  const [health, setHealth] = useState<Health>({ demo: true, publicDemo: false, sessions: false, pending: 0 });
   useEffect(() => {
     setReviewerState(localStorage.getItem("reviewer") ?? "");
     let alive = true;
     const load = () =>
       fetch("/api/health", { cache: "no-store" })
         .then((r) => r.json())
-        .then((h) => alive && setHealth({ demo: !!h.demo, publicDemo: !!h.public_demo, pending: Number(h.pending) || 0 }))
+        .then((h) => alive && setHealth({ demo: !!h.demo, publicDemo: !!h.public_demo, sessions: !!h.sessions, pending: Number(h.pending) || 0 }))
         .catch(() => {});
     load();
     const timer = setInterval(load, 4000);
@@ -108,7 +108,7 @@ export default function Shell({ children }: { children: ReactNode }) {
                 </span>
                 <ResetButton />
               </span>
-              <span className="flex items-center gap-1 md:gap-2" title={health.demo ? "A throwaway store, seeded when the server starts. Scripted agent, no model key." : "Reading the store named by CHECKPOST_DB"}>
+              <span className="flex items-center gap-1 md:gap-2" title={health.demo ? (health.sessions ? "Your own throwaway copy of the seeded demo. Scripted agent, no model key." : "A throwaway store, seeded when the server starts. Scripted agent, no model key.") : "Reading the store named by CHECKPOST_DB"}>
                 <Tag>{health.demo ? "demo mode" : "attached to a store"}</Tag>
                 <Link href="/" className={buttonClass("ghost")}>
                   Back to site
@@ -117,9 +117,9 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
           </header>
           <main className="mx-auto max-w-[1720px] px-4 pb-16 pt-5 lg:px-6">
-            {health.publicDemo && (
+            {health.sessions && (
               <Note role="note" tone="hold" className="mb-4">
-                Public demo: data resets when the server restarts.
+                Public demo: what you do here is kept in your own browser for a few hours, and other visitors do not see it.
               </Note>
             )}
             {children}

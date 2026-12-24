@@ -6,6 +6,7 @@ import { useReviewer } from "@/components/app/Shell";
 import { Button, EmptyState, HazardStripe, INPUT, Json, LINK, Label, Note, Panel, Skeleton, StatusTag, TABLE, TD, TH, TR, Tag, argsLine, type Tone } from "@/components/ui";
 import type { ApprovalView } from "@/lib/data";
 import type { FactRead, FetchedFact } from "@/lib/facts";
+import { sendChange } from "@/lib/client";
 import { clock, countdown } from "@/lib/format";
 
 type Queue = { pending: ApprovalView[]; decided: ApprovalView[] };
@@ -67,11 +68,7 @@ function PendingCard({ item, onAnswered }: { item: ApprovalView; onAnswered: (id
     setError(null);
     setCheckedOn([]);
     setReadThen([]);
-    const response = await fetch(`/api/approvals/${approval.id}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, by: reviewer || "dashboard", note, ...(withEdit ? { args } : {}) }),
-    });
+    const response = await sendChange(`/api/approvals/${approval.id}`, { action, by: reviewer || "dashboard", note, ...(withEdit ? { args } : {}) });
     const body = await response.json().catch(() => ({}));
     setBusy(false);
     if (!response.ok) return setCheckedOn(body.facts ?? []), setReadThen(body.read ?? []), setError(body.error ?? "That did not work.");
@@ -89,9 +86,15 @@ function PendingCard({ item, onAnswered }: { item: ApprovalView; onAnswered: (id
             asked by <span className="font-mono text-bright">{approval.agent}</span>
             {item.label && ` · ${item.label}`}
           </span>
-          <span className="ml-auto font-mono text-xs text-muted" title="A held call nobody answers is denied when this runs out">
-            {countdown(item.secondsLeft)} left
-          </span>
+          {item.secondsLeft === null ? (
+            <span className="ml-auto font-mono text-xs text-muted" title="In this demo a held call waits until you answer it. A real gateway denies it when the time in the policy file runs out.">
+              waits for you
+            </span>
+          ) : (
+            <span className="ml-auto font-mono text-xs text-muted" title="A held call nobody answers is denied when this runs out">
+              {countdown(item.secondsLeft)} left
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-px bg-hairline lg:grid-cols-2">
