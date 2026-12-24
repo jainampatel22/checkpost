@@ -855,6 +855,7 @@ From the running app in demo mode (`web/`):
 | ![Dashboard overview](docs/3-dashboard-overview.png) | ![Approvals queue](docs/4-approvals.png) |
 | ![Replay of one run](docs/5-run-replay.png) | ![Evals page](docs/6-evals.png) |
 | ![Landing page on a phone](docs/7-mobile-landing.png) | ![The same ticket under three rule settings](docs/8-try-versions.png) |
+| ![Technical details page, with the gate log](docs/9-details.png) | |
 
 ## Known gaps
 

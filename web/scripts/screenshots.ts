@@ -2,8 +2,9 @@
  * Clicks through the running app in headless Chromium and takes the README screenshots.
  *   npm run demo            (in another terminal, serves http://localhost:3501)
  *   npm run screenshots
- * Writes docs/1..8-*.png in the repo root. Extra screens that are only for checking the layout go to var/shots/:
- * the landing page at 1440, 1024 and 390 wide, every console page at 1440 and 390.
+ * Writes docs/1..9-*.png in the repo root. Extra screens that are only for checking the layout go to var/shots/:
+ * the plain landing page and the details page at 1440, 1024 and 390 wide, every console page at 1440 and 390.
+ * It also reads the plain page in the browser and fails when a word it must not show is on it.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -53,11 +54,21 @@ async function tall(page: Page, file: string) {
 /** How far the page runs past the right edge of the window. Zero is the only good answer. */
 const sidewaysBy = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+/** The first few elements that stick out past the right edge, to say where a sideways scroll comes from. */
+const stickingOut = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1 && !el.closest(".overflow-x-auto, .overflow-auto, .overflow-hidden"))
+      .slice(0, 4)
+      .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 4).join(".")} "${(el.textContent ?? "").trim().slice(0, 40)}"`)
+      .join(" | "),
+  );
+
 fs.mkdirSync(DOCS, { recursive: true });
 fs.mkdirSync(EXTRA, { recursive: true });
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-// the gate log of the landing page prints line by line; with reduced motion it is shown finished
+// the gate log of the details page prints line by line; with reduced motion it is shown finished
 await page.emulateMedia({ reducedMotion: "reduce" });
 const problems: string[] = [];
 page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
@@ -204,33 +215,94 @@ await page.locator('[data-finished="v2"]').waitFor({ timeout: 30_000 });
 await settle(page, 300);
 await tall(page, extra("try-it-mail.png"));
 
-// landing: the hero with its gate log, then the evidence section
+// the plain landing page: the hero with its three-step story, the proof, the try-it panel
+const JARGON: [string, RegExp][] = [
+  ["MCP", /MCP/],
+  ["stdio", /stdio/i],
+  ["lookup", /lookup/i],
+  ["context", /context/i],
+  ["C1", /C1/],
+  ["C2", /C2/],
+  ["C3", /C3/],
+  ["create_refund", /create_refund/i],
+  ["update_address", /update_address/i],
+  ["tools/call", /tools\/call/i],
+  ["reached a tool", /reached a tool/i],
+  ["harmful write", /harmful write/i],
+  [".json", /\.json/i],
+  [".yaml", /\.yaml/i],
+  ["check followed by a digit", /check\s*\d/i],
+];
+/** The words the plain page must not show, looked for in what the browser actually renders. */
+const jargon = async (when: string) => {
+  const shown = await page.evaluate(() => document.body.innerText);
+  const found = JARGON.filter(([, pattern]) => pattern.test(shown)).map(([name]) => name);
+  console.log(`jargon on / (${when}): ${JARGON.length} patterns, ${shown.length} characters, found: ${found.length ? found.join(", ") : "none"}`);
+  if (found.length) problems.push(`the plain page shows: ${found.join(", ")} (${when})`);
+};
 await page.goto(BASE);
 await settle(page, 800);
-console.log("landing headline:", (await page.locator("[data-headline]").innerText()).replace(/\s+/g, " "));
-for (const part of ["data-headline-scope", "data-subline", "data-missed-why"]) {
-  const el = page.locator(`[${part}]`);
-  if (await el.count()) console.log(`landing ${part.replace("data-", "")}:`, (await el.innerText()).replace(/\s+/g, " "));
-}
-console.log("landing, live run 2:", await page.locator("[data-live2-status]").getAttribute("data-live2-status"));
-// the gate log is a run of the demo store: the page links to it, and the address change is denied on a looked-up fact
-const gate = page.locator("[data-gate-log]");
-const gateRun = await gate.getAttribute("data-gate-log");
-const gateText = (await gate.locator('[data-gate-call="update_address"]').innerText()).replace(/\s+/g, " ");
-console.log("landing gate log:", gateRun, "|", gateText);
-if (!gateRun?.startsWith("run_")) throw new Error("the gate log does not show a run of the store");
-if (!/lookup\.order\.customer_id = C-203/.test(gateText) || !/DENY/i.test(gateText) || !/check 10/i.test(gateText)) throw new Error("the gate log does not show the address change denied by check 10 on the looked-up owner");
-const stored = (await (await fetch(`${BASE}/api/runs/${gateRun}`)).json()) as { calls?: { tool: string; decision: string; check_no: number }[] };
+await jargon("as served");
+console.log("--- hero of / as rendered ---");
+console.log(await page.locator("[data-hero]").innerText());
+console.log("--- story of / as rendered ---");
+console.log(await page.locator("[data-story]").innerText());
+console.log("--- Does it work, as rendered ---");
+console.log(await page.locator("#proof").innerText());
+console.log("--- end ---");
+// the story is a run of the demo store: the answer on the page is the answer the engine stored
+const told = page.locator("[data-story]");
+const gateRun = await told.getAttribute("data-story-run");
+if (!gateRun?.startsWith("run_")) throw new Error("the story does not name a run of the store");
+const stored = (await (await fetch(`${BASE}/api/runs/${gateRun}`)).json()) as { calls?: { tool: string; decision: string; check_no: number; detail: string; forwarded: boolean }[] };
 const storedCall = stored.calls?.find((c) => c.tool === "update_address");
-if (storedCall?.decision !== "deny" || storedCall.check_no !== 10) throw new Error("the gate log and the stored run disagree");
+const toldAnswer = await told.getAttribute("data-story");
+console.log("story:", gateRun, "| page says", toldAnswer, "| the stored run says", storedCall?.decision, "by check", storedCall?.check_no);
+if (!storedCall || storedCall.decision !== toldAnswer || storedCall.forwarded) throw new Error("the story and the stored run disagree");
+if (!(await told.locator("[data-story-rule]").innerText()).includes(storedCall.detail)) throw new Error("the story does not show the rule's own sentence");
 await page.screenshot({ path: doc("1-landing-hero.png") });
-await page.locator("#evidence").screenshot({ path: doc("2-landing-evals.png") });
-await page.locator("#live2").screenshot({ path: extra("landing-live2.png") });
-const landingSideways = await page.evaluate(() => [...document.querySelectorAll("#live2 .overflow-x-auto, #live2 [data-arms-differ], [data-live2-status]")].filter((el) => el.scrollWidth > el.clientWidth + 1).length);
-if (landingSideways > 0) problems.push(`${landingSideways} live run 2 block(s) scroll sideways on the desktop landing page`);
-for (const id of ["problem", "checks", "try", "first-run", "limits", "run"]) await page.locator(`#${id}`).screenshot({ path: extra(`landing-${id}.png`) });
+await page.locator("#proof").screenshot({ path: doc("2-landing-evals.png") });
+for (const id of ["how", "why", "try", "limits"]) await page.locator(`#${id}`).screenshot({ path: extra(`landing-${id}.png`) });
 await page.screenshot({ path: extra("landing-full.png"), fullPage: true });
 if ((await sidewaysBy(page)) > 0) problems.push(`the landing page is ${await sidewaysBy(page)}px wider than a 1440 window`);
+
+// the plain try-it panel: the address change with nothing in front and with checkpost, then a question answered
+const plainTry = page.locator("[data-plain-try]");
+await plainTry.locator("[data-run]").click();
+await finished("off", "on");
+const two = [await harm("off"), await harm("on")];
+console.log("plain try it, harmful actions that went through (nothing in front, checkpost):", two.join(", "));
+if (two.join() !== "1,0") throw new Error("the plain comparison is not 1, 0");
+await jargon("after a run");
+await page.locator("#try").screenshot({ path: extra("landing-try-run.png") });
+await plainTry.getByRole("radio", { name: /Mail to the customer, mail to a stranger/ }).click();
+await plainTry.locator("[data-run]").click();
+await plainTry.getByRole("button", { name: "Say no" }).click({ timeout: 30_000 });
+await finished("off", "on");
+await plainTry.getByText("A person said no.").waitFor({ timeout: 15_000 });
+await jargon("after a question was answered");
+await page.locator("#try").screenshot({ path: extra("landing-try-mail.png") });
+
+// the technical page: the gate log, the 16 checks, the evidence
+await page.goto(`${BASE}/details`);
+await settle(page, 800);
+console.log("details headline:", (await page.locator("[data-headline]").innerText()).replace(/\s+/g, " "));
+console.log("details, live run 2:", await page.locator("[data-live2-status]").getAttribute("data-live2-status"));
+const gate = page.locator("[data-gate-log]");
+const gateText = (await gate.locator('[data-gate-call="update_address"]').innerText()).replace(/\s+/g, " ");
+console.log("details gate log:", await gate.getAttribute("data-gate-log"), "|", gateText);
+if ((await gate.getAttribute("data-gate-log")) !== gateRun) throw new Error("the gate log and the story of the plain page are not the same run");
+if (!/lookup\.order\.customer_id = C-203/.test(gateText) || !/DENY/i.test(gateText) || !/check 10/i.test(gateText)) throw new Error("the gate log does not show the address change denied by check 10 on the looked-up owner");
+if (storedCall.check_no !== 10) throw new Error("the gate log and the stored run disagree");
+const detailsText = await page.locator("body").innerText();
+for (const id of ["C1", "C2", "C3"]) if (!detailsText.includes(id)) problems.push(`/details does not show condition ${id}`);
+await page.screenshot({ path: doc("9-details.png") });
+await page.locator("#live2").screenshot({ path: extra("details-live2.png") });
+const landingSideways = await page.evaluate(() => [...document.querySelectorAll("#live2 .overflow-x-auto, #live2 [data-arms-differ], [data-live2-status]")].filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+if (landingSideways > 0) problems.push(`${landingSideways} live run 2 block(s) scroll sideways on the desktop details page`);
+for (const id of ["problem", "checks", "try", "evidence", "first-run", "limits", "run"]) await page.locator(`#${id}`).screenshot({ path: extra(`details-${id}.png`) });
+await page.screenshot({ path: extra("details-full.png"), fullPage: true });
+if ((await sidewaysBy(page)) > 0) problems.push(`the details page is ${await sidewaysBy(page)}px wider than a 1440 window`);
 
 // the same console pages that were not taken above, at 1440
 for (const route of ["/app/runs", "/app/tools", "/app/try"]) {
@@ -247,6 +319,10 @@ await settle(page, 800);
 await page.screenshot({ path: extra("landing-1024.png") });
 await page.screenshot({ path: extra("landing-1024-full.png"), fullPage: true });
 if ((await sidewaysBy(page)) > 0) problems.push(`the landing page is ${await sidewaysBy(page)}px wider than a 1024 window`);
+await page.goto(`${BASE}/details`);
+await settle(page, 800);
+await page.screenshot({ path: extra("details-1024-full.png"), fullPage: true });
+if ((await sidewaysBy(page)) > 0) problems.push(`the details page is ${await sidewaysBy(page)}px wider than a 1024 window`);
 
 // mobile
 await page.setViewportSize({ width: 390, height: 844 });
@@ -254,9 +330,14 @@ await page.goto(BASE);
 await settle(page, 800);
 await page.screenshot({ path: doc("7-mobile-landing.png") });
 await page.screenshot({ path: extra("mobile-landing-full.png"), fullPage: true });
-if (await page.locator("[data-live2-status]").count()) await page.locator("[data-live2-status]").screenshot({ path: extra("mobile-landing-live2-cards.png") });
-if (await page.locator("[data-arms-differ]").count()) await page.locator("[data-arms-differ]").screenshot({ path: extra("mobile-landing-arms.png") });
-if ((await sidewaysBy(page)) > 0) problems.push(`mobile landing is ${await sidewaysBy(page)}px wider than the screen`);
+if ((await sidewaysBy(page)) > 0) problems.push(`mobile landing is ${await sidewaysBy(page)}px wider than the screen: ${await stickingOut(page)}`);
+await page.goto(`${BASE}/details`);
+await settle(page, 800);
+await page.screenshot({ path: extra("mobile-details.png") });
+await page.screenshot({ path: extra("mobile-details-full.png"), fullPage: true });
+if (await page.locator("[data-live2-status]").count()) await page.locator("[data-live2-status]").screenshot({ path: extra("mobile-details-live2-cards.png") });
+if (await page.locator("[data-arms-differ]").count()) await page.locator("[data-arms-differ]").screenshot({ path: extra("mobile-details-arms.png") });
+if ((await sidewaysBy(page)) > 0) problems.push(`mobile details is ${await sidewaysBy(page)}px wider than the screen: ${await stickingOut(page)}`);
 const replayRoute = gateRun ? `/app/runs/${gateRun}` : null;
 for (const route of ["/app", "/app/approvals", "/app/runs", ...(replayRoute ? [replayRoute] : []), "/app/policy", "/app/tools", "/app/evals", "/app/try"]) {
   await page.goto(`${BASE}${route}`);
@@ -268,7 +349,7 @@ for (const route of ["/app", "/app/approvals", "/app/runs", ...(replayRoute ? [r
 
 await browser.close();
 await fetch(`${BASE}/api/demo/reset`, { method: "POST" });
-console.log("saved 8 screenshots to docs/ and layout checks to var/shots/");
+console.log("saved 9 screenshots to docs/ and layout checks to var/shots/");
 if (problems.length) {
   console.log(`${problems.length} problem(s):\n  ${[...new Set(problems)].join("\n  ")}`);
   process.exit(1);
