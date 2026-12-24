@@ -857,6 +857,22 @@ From the running app in demo mode (`web/`):
 | ![Landing page on a phone](docs/7-mobile-landing.png) | ![The same ticket under three rule settings](docs/8-try-versions.png) |
 | ![Technical details page, with the gate log](docs/9-details.png) | |
 
+## The hosted demo
+
+The same app runs at https://checkpost-demo.vercel.app on serverless functions, where any request can land on any
+of several server processes, each with its own disk and memory. So the server keeps nothing. What a visitor does
+(the runs they start, the held calls they answer, the switch on the Tools page) is kept as a short list in cookies
+in their own browser. A process that has not seen the visitor, or is behind, builds their demo again: a copy of the
+seeded history, then the list, in order. Ids are a hash of a counter and timestamps come from the list, so every
+process ends up with the same rows and the same audit chain. A request is answered only when its runs are finished
+or waiting for a person, and the browser sends changes one at a time. The limits: the list holds 40 actions, or
+what fits in two cookies, and then the demo says it is full and asks for a reset. A visit ends 12 hours after its
+last change. A held call has no time limit there, because two processes would not agree on when it ran out. The
+cookies are not signed, so a visitor can edit their own demo, and nobody else's. None of this is how an install
+keeps state: that is one gateway process and one SQLite file. `npm run demo` in `web/` is one process with one
+shared store and uses none of it (`CHECKPOST_SESSIONS=1` turns it on locally). `web/scripts/probe-hosted.ts`
+checks a deployed site from the outside.
+
 ## Known gaps
 
 Stated plainly, because a gateway that oversells itself is worse than none.
