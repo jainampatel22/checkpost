@@ -11,8 +11,9 @@ import { ready } from "@/lib/runtime";
 export const dynamic = "force-dynamic";
 
 export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const rt = await ready();
-  const detail = runDetail(rt, (await params).id);
+  const detail = runDetail(rt, id);
   if (!detail) notFound();
   const { run, label, calls, counts, spend, audit, chain, rules, policyVersion, contextNeeded, events } = detail;
   const lookupsMade = calls.reduce((sum, c) => sum + c.facts.decision.length + c.facts.approval.length, 0);

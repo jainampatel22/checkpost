@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (!isObject(args)) return json({ error: "args must be a JSON object." }, 400);
   if (context !== undefined && (!isObject(context) || Object.values(context).some((v) => typeof v !== "string"))) return json({ error: "context must be a JSON object of strings." }, 400);
   if (lookups !== undefined && !isObject(lookups)) return json({ error: "lookups must be a JSON object: one answer per lookup name." }, 400);
-  const rt = await ready();
+  const rt = await ready(request);
   if (body.fetch === true && !rt.fixture) return json({ error: "Only the demo can fetch the facts itself. Give them in lookups." }, 400);
   return json(
     explain(rt, {

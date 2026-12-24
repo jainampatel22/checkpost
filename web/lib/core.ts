@@ -11,7 +11,7 @@ export { applyEdit, lookupFacts, onApproval, simulate } from "../../src/run.ts";
 export { readLookupAnswer } from "../../src/lookup.ts";
 export { makeRedactor } from "../../src/redact.ts";
 export { Store, dayOf } from "../../src/store.ts";
-export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, LookupRecord, RunRow } from "../../src/store.ts";
+export type { ApprovalRow, ApprovalStatus, CallRow, CallStatus, LookupRecord, RunRow, StoreOptions } from "../../src/store.ts";
 export type { AuditEntry, ChainReport } from "../../src/audit.ts";
 export { compareWithLock, makeLock, readLock, toolHash, writeLock } from "../../src/pin.ts";
 export type { LockFile, ToolDefinition } from "../../src/pin.ts";

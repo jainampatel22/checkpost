@@ -180,7 +180,7 @@ export function overview(rt: Runtime): Overview {
   rt.store.expireStale();
   const runs = listRuns(rt, 200);
   const calls = runs.flatMap((r) => r.calls);
-  const day = dayOf(new Date(), rt.policy.timezone);
+  const day = dayOf(rt.now(), rt.policy.timezone);
   const usedToday = rt.store.dayUsage(day);
   return {
     counts: count(calls),
@@ -224,7 +224,8 @@ export interface ApprovalView {
   lookups: { name: string; words: string }[];
   /** can this dashboard read the tools to check an edit before accepting it? Only for a scripted run still going on here. */
   canCheckEdit: boolean;
-  secondsLeft: number;
+  /** null when held calls have no time limit (the hosted demo) */
+  secondsLeft: number | null;
   /** after the answer: what the gateway did with the call */
   outcome: ApprovalOutcome | null;
 }
@@ -265,7 +266,7 @@ function approvalView(rt: Runtime, approval: ApprovalRow, runs: RunView[]): Appr
     context: run?.run.context ?? null,
     lookups: Object.entries(tool?.lookups ?? {}).map(([name, lookup]) => ({ name, words: lookupWords(policy.version, lookup) })),
     canCheckEdit: Boolean(live && !live.done),
-    secondsLeft: Math.max(0, Math.round((Date.parse(approval.expires_at) - Date.now()) / 1000)),
+    secondsLeft: rt.settings.sessions ? null : Math.max(0, Math.round((Date.parse(approval.expires_at) - Date.now()) / 1000)),
     outcome: outcomeOf(approval, call),
   };
 }
@@ -341,7 +342,8 @@ export function toolsPage(rt: Runtime): ToolsPage {
     };
   });
   const blocked = listRuns(rt, 200).flatMap((r) => r.calls).filter((c) => c.reason === "tool_changed").length;
-  return { tools, lockPath: rt.settings.lockPath, pinning: Boolean(lock), canPin: Boolean(live), drift: rt.drift, blocked };
+  // each visitor of the hosted demo has their own lock file, and where a server keeps it says nothing
+  return { tools, lockPath: rt.settings.sessions ? "checkpost.lock.json" : rt.settings.lockPath, pinning: Boolean(lock), canPin: Boolean(live), drift: rt.drift, blocked };
 }
 
 export interface Explanation {
@@ -380,7 +382,7 @@ export function explain(rt: Runtime, input: ExplainInput): Explanation {
   const policy = input.rules === "v1" && rt.policyV1 ? rt.policyV1 : rt.policy;
   const call = { tool: input.tool, args: input.args };
   const context = input.context ?? {};
-  const usage = input.today ? rt.store.dayUsage(dayOf(new Date(), policy.timezone)) : {};
+  const usage = input.today ? rt.store.dayUsage(dayOf(rt.now(), policy.timezone)) : {};
   const known = Object.hasOwn(policy.tools, input.tool);
   const cart = input.fetch && rt.fixture ? makePeepalCartV2(rt.fixture) : null;
   // like the gateway: when one of checks 1 to 7 already denies the call, no lookup is made

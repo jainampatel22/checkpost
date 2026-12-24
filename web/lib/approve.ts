@@ -49,7 +49,7 @@ export function stateOfRun(rt: Runtime, policy: Policy, runId: string): RunState
     state = afterForward(policy, state, { tool: c.tool, args: (c.sent_args ?? c.args) as Json }, verdict);
   }
   // per-day budgets are shared by every run, so they come from the store, not from this run alone
-  const today = rt.store.dayUsage(dayOf(new Date(), policy.timezone));
+  const today = rt.store.dayUsage(dayOf(rt.now(), policy.timezone));
   const usage = { ...state.usage };
   for (const b of policy.budgets) if (b.per === "day") usage[b.name] = today[b.name] ?? 0;
   return { ...state, usage };

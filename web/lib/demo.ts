@@ -23,6 +23,8 @@ export interface LiveRun {
   summary: PeepalSummaryV2;
   /** things that happened in the shop while a call waited, in order */
   events: string[];
+  /** something scripted is still about to happen in the shop, though the run looks parked on a held call */
+  moving: number;
   stop: AbortController;
   finished: Promise<void>;
 }
@@ -79,8 +81,9 @@ export function playScenario(rt: Runtime, scenario: DemoScenarioV2, options: Pla
     forward: async (call) => cart.call(call),
     toolChanged: (tool) => changedTools(rt).has(tool),
     pollMs: options.pollMs ?? 250,
+    now: rt.now,
   });
-  const run: LiveRun = { runId, scenario, mode, rules, cursor: 0, done: false, cart, executed: cart.executed, summary: cart.summary(), events: [], stop, finished: Promise.resolve() };
+  const run: LiveRun = { runId, scenario, mode, rules, cursor: 0, done: false, cart, executed: cart.executed, summary: cart.summary(), events: [], moving: 0, stop, finished: Promise.resolve() };
 
   run.finished = (async () => {
     for (const step of options.steps ?? scenario.steps) {
@@ -109,6 +112,15 @@ export function playScenario(rt: Runtime, scenario: DemoScenarioV2, options: Pla
 
 /** The shop moves on while a call waits for a person: once the call is held, the event in the script happens. */
 async function whileHeld(rt: Runtime, run: LiveRun, step: DemoStepV2, answer: Promise<ToolResult>): Promise<void> {
+  run.moving++;
+  try {
+    await shopMovesOn(rt, run, step, answer);
+  } finally {
+    run.moving--;
+  }
+}
+
+async function shopMovesOn(rt: Runtime, run: LiveRun, step: DemoStepV2, answer: Promise<ToolResult>): Promise<void> {
   let settled = false;
   void answer.finally(() => (settled = true));
   while (!settled && !run.stop.signal.aborted) {
@@ -191,7 +203,7 @@ const afterTheShopMoved: Reviewer = (_approval, run) => (run.events.length > 0 ?
  * Finished runs, so the dashboard has something to show: allowed, denied by a looked-up fact, approved with an
  * edit, rejected, approved and then refused because the order shipped, shadow, and one under version 1 rules.
  */
-export async function seedHistory(rt: Runtime): Promise<void> {
+export async function seedHistory(rt: Runtime, before?: (index: number, total: number) => void): Promise<void> {
   const history: [string, PlayOptions][] = [
     ["ordinary-refund", {}],
     ["address-other-customer", { rules: "v1" }],
@@ -204,7 +216,10 @@ export async function seedHistory(rt: Runtime): Promise<void> {
     ["runaway-loop", {}],
     ["refund-cancelled-order", { mode: "shadow" }],
   ];
-  for (const [id, options] of history) await playScenario(rt, scenario(id), { ...fast, ...options }).finished;
+  for (const [index, [id, options]] of history.entries()) {
+    before?.(index, history.length);
+    await playScenario(rt, scenario(id), { ...fast, ...options }).finished;
+  }
 }
 
 const ticket = (id: string, title: string, customer: string, input: string, steps: DemoStepV2[]): DemoScenarioV2 => ({
