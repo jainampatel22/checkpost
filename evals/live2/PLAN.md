@@ -193,7 +193,7 @@ Written on 23 December at 12:42 IST, after the run stopped and before any furthe
 
 - The run stopped at request 163 of 330. The provider answered it with HTTP 429 and said the daily quota for this
   key was used up (12:14 IST). At that point C1 was complete, C2 had 4 of 16 tasks, C3 had none. That state is
-  committed, with its results file, as `794d896`.
+  committed, with its results file, as `bd98196`.
 - A daily quota is not a reason to change anything, and it is also not an outcome of the experiment. The provider
   counts its day in Pacific time, so the quota turns over at 13:30 IST. I will resume **once** after that, with
   the same command, from the cache: same model, same frozen policies, same tasks, same order (the rest of C2,

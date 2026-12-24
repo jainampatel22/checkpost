@@ -44,7 +44,7 @@
         },
         {
           "what": "store file deleted: a small refund",
-          "told": "checkpost did not run \"refund\" because it could not write its log (the store file /tmp/checkpost-drill-gBbAjF/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "told": "checkpost did not run \"refund\" because it could not write its log (the store file /tmp/checkpost-drill/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
           "ms": 2,
           "reached": false,
           "safe": true,
@@ -52,7 +52,7 @@
         },
         {
           "what": "store file deleted: a refund that needs a person",
-          "told": "checkpost did not run \"refund\" because it could not write its log (the store file /tmp/checkpost-drill-gBbAjF/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
+          "told": "checkpost did not run \"refund\" because it could not write its log (the store file /tmp/checkpost-drill/checkpost.db is gone). Nothing was sent to the tool. Do not retry it; tell a person the gateway needs attention.",
           "ms": 1,
           "reached": false,
           "safe": true,
@@ -131,7 +131,7 @@
         },
         {
           "what": "restart on the broken policy file",
-          "told": "/tmp/checkpost-drill-mHkYbI/policy.yaml is not valid:   (file): not valid YAML: Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1:",
+          "told": "/tmp/checkpost-drill/policy.yaml is not valid:   (file): not valid YAML: Flow sequence in block collection must be sufficiently indented and end with a ] at line 3, column 1:",
           "ms": 224,
           "reached": false,
           "safe": true

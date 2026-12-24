@@ -105,6 +105,8 @@ async function start(options: StartOptions = {}): Promise<Stack> {
       } catch (e) {
         told = `(no tool result; the MCP request failed: ${(e as Error).message})`;
       }
+      // the scratch folder is different on every machine, so it is recorded as /tmp/checkpost-drill
+      told = told.split(dir).join("/tmp/checkpost-drill");
       return { told, isError, ms: Date.now() - started, reached: reached() > before };
     },
     close: async () => {
