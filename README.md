@@ -3,6 +3,8 @@
 A gateway between an agent and its MCP tools. Every tool call is allowed, held for a person, or denied by a
 policy file. No model is involved in the decision.
 
+**Live demo:** https://checkpost-demo.vercel.app (plain-language page, technical details, and a console you can click through)
+
 **Reference build for a fictional customer.** "Peepal Cart" is an online grocery that does not exist. The orders,
 customers, card numbers and tickets are made up, and every address ends in `.example`.
 
